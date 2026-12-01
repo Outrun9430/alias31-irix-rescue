@@ -1,0 +1,149 @@
+In this directory (/usr/alias/Image), you will find some sample
+brightness tables (*.brt*) and look-up tables (*.lut*) for the film
+recorders supported by the ALIAS package.  This README supplies further
+information about each of those files.  The field "Built-in?" indicates
+whether the same information is built into the film recorder itself.
+The film recorder manufacturer may change the built-in values for
+brightness and look-up tables with each new firmware revision.
+
+5012_2K.brtZ
+	Film:		Kodak Ektachrome 100 professional / 5012
+	Film Recorder:	AGFA/Matrix QCR-Z (firmware version ID: 30/07/87 R4.21)
+	Camera Module:	M35 (35 mm cassette film)
+	Resolution:	2K
+	Built-in?:	Yes (67 102 87)
+
+5012_2K.lutZ
+	Film:		Kodak Ektachrome 100 professional / 5012
+	Film Recorder:	AGFA/Matrix QCR-Z (firmware version ID: 30/07/87 R4.21)
+	Camera Module:	M35 (35 mm cassette film)
+	Resolution:	2K
+	Built-in?:	Yes (internal LUT #3)
+
+5012_4K.brtZ
+	Film:		Kodak Ektachrome 100 professional / 5012
+	Film Recorder:	AGFA/Matrix QCR-Z (firmware version ID: 30/07/87 R4.21)
+	Camera Module:	M35 (35 mm cassette film)
+	Resolution:	4K
+	Built-in?:	Yes (130 195 171)
+
+5012_4K.lutZ
+	Film:		Kodak Ektachrome 100 professional / 5012
+	Film Recorder:	AGFA/Matrix QCR-Z (firmware version ID: 30/07/87 R4.21)
+	Camera Module:	M35 (35 mm cassette film)
+	Resolution:	4K
+	Built-in?:	Yes (internal LUT #4)
+
+6122_2K.brtZ
+	Film:		Kodak Ektachrome 100 professional / 6122
+	Film Recorder:	AGFA/Matrix QCR-Z (firmware version ID: 30/07/87 R4.21)
+	Camera Module:	M120 (4x5 inch or 100x125 mm sheet film)
+	Resolution:	2K
+	Built-in?:	No (default brightness table is for Polaroid film!)
+			(use: 66 81 102, as specified in manual)
+
+6122_2K.lutZ
+	Film:		Kodak Ektachrome 100 professional / 6122
+	Film Recorder:	AGFA/Matrix QCR-Z (firmware version ID: 30/07/87 R4.21)
+	Camera Module:	M120 (4x5 inch or 100x125 mm sheet film)
+	Resolution:	2K
+	Built-in?:	Yes (internal LUT #8)
+
+6122_4K.brtZ
+	Film:		Kodak Ektachrome 100 professional / 6122
+	Film Recorder:	AGFA/Matrix QCR-Z (firmware version ID: 30/07/87 R4.21)
+	Camera Module:	M120 (4x5 inch or 100x125 mm sheet film)
+	Resolution:	4K
+	Built-in?:	No (default brightness table is for Polaroid film!)
+			(use: 91 162 197, as specified in manual)
+
+6122_4K.lutZ
+	Film:		Kodak Ektachrome 100 professional / 6122
+	Film Recorder:	AGFA/Matrix QCR-Z (firmware version ID: 30/07/87 R4.21)
+	Camera Module:	M120 (4x5 inch or 100x125 mm sheet film)
+	Resolution:	4K
+	Built-in?:	Yes (internal LUT #9)
+
+559_2K.brtZ
+	Film:		Polaroid Polacolor 559
+	Film Recorder:	AGFA/Matrix QCR-Z (firmware version ID: 30/07/87 R4.21)
+	Camera Module:	M120 (4x5 inch or 100x125 mm sheet film)
+	Resolution:	2K
+	Built-in?:	Yes (73 83 68)
+
+559_2K.lutZ
+	Film:		Polaroid Polacolor 559
+	Film Recorder:	AGFA/Matrix QCR-Z (firmware version ID: 30/07/87 R4.21)
+	Camera Module:	M120 (4x5 inch or 100x125 mm sheet film)
+	Resolution:	2K
+	Built-in?:	Yes (internal LUT #2)
+
+559_4K.brtZ
+	Film:		Polaroid Polacolor 559
+	Film Recorder:	AGFA/Matrix QCR-Z (firmware version ID: 30/07/87 R4.21)
+	Camera Module:	M120 (4x5 inch or 100x125 mm sheet film)
+	Resolution:	4K
+	Built-in?:	Yes (100 165 142)
+
+559_4K.lutZ
+	Film:		Polaroid Polacolor 559
+	Film Recorder:	AGFA/Matrix QCR-Z (firmware version ID: 30/07/87 R4.21)
+	Camera Module:	M120 (4x5 inch or 100x125 mm sheet film)
+	Resolution:	4K
+	Built-in?:	Yes (internal LUT #5)
+
+5012_2K.brt
+	Film:		Kodak Ektachrome 100 professional / 5012
+	Film Recorder:	AGFA/Matrix QCR-D2/4
+	Camera Module:	M35 (35 mm cassette film)
+	Resolution:	2K
+	Built-in?:	Yes (83 102 135)
+
+5012_2K.lut
+	Film:		Kodak Ektachrome 100 professional / 5012
+	Film Recorder:	AGFA/Matrix QCR-D2/4
+	Camera Module:	M35 (35 mm cassette film)
+	Resolution:	2K
+	Built-in?:	Yes (internal LUT #3)
+
+5012_4K.brt
+	Film:		Kodak Ektachrome 100 professional / 5012
+	Film Recorder:	AGFA/Matrix QCR-D2/4
+	Camera Module:	M35 (35 mm cassette film)
+	Resolution:	4K
+	Built-in?:	Yes (83 102 135)
+
+5012_4K.lut
+	Film:		Kodak Ektachrome 100 professional / 5012
+	Film Recorder:	AGFA/Matrix QCR-D2/4
+	Camera Module:	M35 (35 mm cassette film)
+	Resolution:	4K
+	Built-in?:	Yes (internal LUT #3)
+
+5247_2K.brt
+	Film:		Kodak motion picture film (tungsten)
+	Film Recorder:	AGFA/Matrix QCR-D2/4
+	Camera Module:	MXCINE?
+	Resolution:	2K
+	Built-in?:	Unknown (use: 79 72 73)
+
+5247_2K.lut
+	Film:		Kodak motion picture film (tungsten)
+	Film Recorder:	AGFA/Matrix QCR-D2/4
+	Camera Module:	MXCINE?
+	Resolution:	2K
+	Built-in?:	Unknown
+
+5247_4K.brt
+	Film:		Kodak motion picture film (tungsten)
+	Film Recorder:	AGFA/Matrix QCR-D2/4
+	Camera Module:	MXCINE?
+	Resolution:	4K
+	Built-in?:	Unknown (use: 133 123 156)
+
+5247_4K.lut
+	Film:		Kodak motion picture film (tungsten)
+	Film Recorder:	AGFA/Matrix QCR-D2/4
+	Camera Module:	MXCINE?
+	Resolution:	4K
+	Built-in?:	Unknown

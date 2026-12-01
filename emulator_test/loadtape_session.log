@@ -1,0 +1,908 @@
+
+Console DUART test			PASSED
+Memory walking bit test			PASSED
+Memory address uniqueness test		PASSED
+
+Non-volatile RAM checksum is incorrect: Initializing the non-volatile RAM parameters.
+Interrupt mask registers test		PASSED
+Graphics subsystem test			PASSED
+
+
+
+
+IRIS login: 
+
+
+IRIS login: root
+IRIX System V Release 3.3.1 IRIS
+Copyright (c) 1988,1989,1990 Silicon Graphics, Inc.
+All Rights Reserved.
+TERM = (vt100) stty sane; TERM=vt100; export TERM; mt -t /dev/nrtape stat; echo DONE
+Type stty sane; TERM=vt100; export TERM; mt -t /dev/nrtape stat; echo DONE unknown
+TERM = (vt100) vt100
+# mt -t /dev/nrtape stat; ls -l /dev/tape /dev/nrtape; echo DONE
+        Controller: SCSI
+        Device: ARCHIVE: VIPER 150  21247-005
+        Status: 0x240
+        Media : READY, writable, not at BOT
+crw-rw-rw-   3 root     sys       23,225 Nov 30 15:24 /dev/nrtape
+crw-rw-rw-   3 root     sys       23,224 Nov 30 15:24 /dev/tape
+DONE
+# cd /usr/tmp; mt -t /dev/nrtape rew; tar xvf /dev/tape loadtape; ls -l loadtape; echo DONE
+x loadtape, 171879 bytes, 336 blocks
+-rwxr-xr-x   1 78       user      171879 Jun 24  1991 loadtape
+DONE
+# csh ./loadtape
+
+The loadtape procedure is capable of installing the ALIAS V3.1 software in two
+modes, advanced and automatic. If you run loadtape in advanced (or unix guru)
+mode, loadtape will ask you specific questions such as "what port should be
+used for the gpib daemon".
+
+If you are unsure of which mode to choose, choose to run loadtape in automatic
+mode.
+
+Do you wish to run loadtape in advanced mode? (yes/no): no
+
+Loadtape will install the ALIAS V3.1 software in automatic mode.
+
+The ALIAS V3.1 software is currently supported only under the IRIX 3.3.2
+version of SGI's operating system.
+
+This machine is not running that version (IRIX 3.3.1 is currently
+installed). Since ALIAS V3.1 is known not to function properly without the
+proper operating system, it is highly advised that you update your machine to
+IRIX 3.3.2.
+
+If you are uncertain about continuing, contact Alias Assist for assistance.
+Do you wish to continue? (yes/no): yes
+
+Determining type of tape to install.
+
+Installing ALIAS software.
+
+The only filesystem with sufficient disk space for the ALIAS V3.1 software
+is /usr.
+
+The ALIAS V3.1 software will be installed in the /usr filesystem in a
+directory whose pathname ends with alias3.1; for example /usr/alias3.1 or
+/usr/u/alias3.1.
+
+Do you wish to install the ALIAS V3.1 software in /usr/alias3.1? (yes/no): yes
+
+Proceeding to install the ALIAS V3.1 software in /usr/alias3.1.
+Continue with the installation? (yes/no): yes
+
+Installing/verifying dist account in the password file.
+
+The dist account has been assigned a userid of 60.
+
+Installing/verifying a3demo account in the password file.
+
+The a3demo account has been assigned a userid of 400
+
+Home for a3demo is /usr/a3demo.
+
+Verifying existence of a3demo's home directory.
+
+Creating a3demo's home directory.
+
+Creating ALIAS V3.1 directory.
+
+Are you ready to read the ALIAS V3.1 software from the tape ? (yes/no): yes
+
+Positioning the tape ...
+
+Extracting ALIAS V3.1 from the tape ... This will take a few minutes
+
+x .cshrc, 5454 bytes, 11 blocks
+x .login, 1730 bytes, 4 blocks
+x .AliasVariables, 2207 bytes, 5 blocks
+x .workspace/autostart, 3 bytes, 1 block
+x .workspace/currentTransferDevice, 38 bytes, 1 block
+x .workspace/database, 865 bytes, 2 blocks
+x .workspace/saveFiles, 39 bytes, 1 block
+x .workspace/timeFile, 10 bytes, 1 block
+x Anim/ANanim.M, 10230 bytes, 20 blocks
+x Anim/ANanimate.p.M, 1086 bytes, 3 blocks
+x Anim/ANanimlock.o.M, 2090 bytes, 5 blocks
+x Anim/ANanimstats.o.M, 2103 bytes, 5 blocks
+x Anim/ANanimwind.p.M, 2064 bytes, 5 blocks
+x Anim/ANapplyparam.o.M, 2177 bytes, 5 blocks
+x Anim/ANcopy.p.M, 1519 bytes, 3 blocks
+x Anim/ANcpcurves.o.M, 11600 bytes, 23 blocks
+x Anim/ANcpobject.o.M, 20446 bytes, 40 blocks
+x Anim/ANcycle.o.M, 7852 bytes, 16 blocks
+x Anim/ANdelcrvs.o.M, 4324 bytes, 9 blocks
+x Anim/ANdelete.p.M, 2783 bytes, 6 blocks
+x Anim/ANdelwin.o.M, 5600 bytes, 11 blocks
+x Anim/ANfile.p.M, 4425 bytes, 9 blocks
+x Anim/ANgoto.p.M, 3973 bytes, 8 blocks
+x Anim/ANgraphs.o.M, 11745 bytes, 23 blocks
+x Anim/ANmdlpath.o.M, 4574 bytes, 9 blocks
+x Anim/ANmenu.d, 11981 bytes, 24 blocks
+x Anim/ANnewlvl.o.M, 6936 bytes, 14 blocks
+x Anim/ANparam.p.M, 2792 bytes, 6 blocks
+x Anim/ANparamset.o.M, 5174 bytes, 11 blocks
+x Anim/ANpick.p.M, 5231 bytes, 11 blocks
+x Anim/ANpickname.o.M, 4614 bytes, 10 blocks
+x Anim/ANpivot.o.M, 5049 bytes, 10 blocks
+x Anim/ANplayback.o.M, 9865 bytes, 20 blocks
+x Anim/ANset.p.M, 4022 bytes, 8 blocks
+x Anim/ANsetparam.o.M, 5450 bytes, 11 blocks
+x Anim/ANshowla.o.M, 6892 bytes, 14 blocks
+x Anim/ANsnglcrv.o.M, 5524 bytes, 11 blocks
+x Anim/ANstore.o.M, 8830 bytes, 18 blocks
+x Anim/ANtan_type.o.M, 6854 bytes, 14 blocks
+x Anim/ANtime.p.M, 4853 bytes, 10 blocks
+x Anim/ANtline.o.M, 5959 bytes, 12 blocks
+x Anim/ANtscale.o.M, 8322 bytes, 17 blocks
+x Anim/ANtuse_res.o.M, 6358 bytes, 13 blocks
+x Anim/ANupmdlpath.o.M, 6245 bytes, 13 blocks
+x Anim/ANvars.v, 9578 bytes, 19 blocks
+x Anim/ANviewframe.o.M, 6567 bytes, 13 blocks
+x Comlib/AL_config.v, 2637 bytes, 6 blocks
+x Comlib/ALaccess.M, 3107 bytes, 7 blocks
+x Comlib/ALaccess.p.M, 3971 bytes, 8 blocks
+x Comlib/ALconfig.M, 10008 bytes, 20 blocks
+x Comlib/ALmain.M, 7946 bytes, 16 blocks
+x Comlib/ALmdef.d, 237 bytes, 1 block
+x Comlib/ALmenu.d, 5758 bytes, 12 blocks
+x Comlib/ALsv_opt.p.M, 4177 bytes, 9 blocks
+x Comlib/ALsymbol.M, 111621 bytes, 219 blocks
+x Comlib/ALvars.v, 4345 bytes, 9 blocks
+x Comlib/COcolour.M, 7132 bytes, 14 blocks
+x Comlib/COcolour.p.M, 4260 bytes, 9 blocks
+x Comlib/COmenu.d, 1814 bytes, 4 blocks
+x Comlib/COvars.v, 1135 bytes, 3 blocks
+x Comlib/FSfilesys.M, 8364 bytes, 17 blocks
+x Comlib/FSgoto.p.M, 6459 bytes, 13 blocks
+x Comlib/FSmenu.d, 4193 bytes, 9 blocks
+x Comlib/FSprcat.o.M, 8111 bytes, 16 blocks
+x Comlib/FSprcat.p.M, 4278 bytes, 9 blocks
+x Comlib/FSproj.p.M, 4726 bytes, 10 blocks
+x Comlib/FSsort.p.M, 4723 bytes, 10 blocks
+x Comlib/FSspace.p.M, 4515 bytes, 9 blocks
+x Comlib/FStape.p.M, 4514 bytes, 9 blocks
+x Comlib/FStrash.p.M, 4534 bytes, 9 blocks
+x Comlib/FSvars.v, 2103 bytes, 5 blocks
+x Fonts/Generic1/font01, 59206 bytes, 116 blocks
+x Fonts/Generic1/metric01, 31557 bytes, 62 blocks
+x Fonts/Generic2/font01, 58952 bytes, 116 blocks
+x Fonts/Generic2/metric01, 31590 bytes, 62 blocks
+x Fonts/Generic3/font01, 88438 bytes, 173 blocks
+x Fonts/Generic3/metric01, 42039 bytes, 83 blocks
+x Fonts/Generic4/font01, 88288 bytes, 173 blocks
+x Fonts/Generic4/metric01, 40276 bytes, 79 blocks
+x Fonts/Generic5/font01, 59830 bytes, 117 blocks
+x Fonts/Generic5/metric01, 36140 bytes, 71 blocks
+x Fonts/Generic6/font01, 60060 bytes, 118 blocks
+x Fonts/Generic6/metric01, 36261 bytes, 71 blocks
+x Fonts/Generic7/font01, 58682 bytes, 115 blocks
+x Fonts/Generic7/metric01, 37070 bytes, 73 blocks
+x Fonts/Generic8/font01, 77066 bytes, 151 blocks
+x Fonts/Generic8/metric01, 33160 bytes, 65 blocks
+x Fonts/Generic9/font01, 25068 bytes, 49 blocks
+x Fonts/Generic9/metric01, 5799 bytes, 12 blocks
+x Image/5012_2K.brt, 15 bytes, 1 block
+x Image/5012_2K.brtZ, 10 bytes, 1 block
+x Image/5012_2K.lut, 3168 bytes, 7 blocks
+x Image/5012_2K.lutZ, 3831 bytes, 8 blocks
+x Image/5012_4K.brt, 15 bytes, 1 block
+x Image/5012_4K.brtZ, 12 bytes, 1 block
+x Image/5012_4K.lut, 3168 bytes, 7 blocks
+x Image/5012_4K.lutZ, 3806 bytes, 8 blocks
+x Image/5247_2K.brt, 15 bytes, 1 block
+x Image/5247_2K.lut, 3168 bytes, 7 blocks
+x Image/5247_4K.brt, 15 bytes, 1 block
+x Image/5247_4K.lut, 3168 bytes, 7 blocks
+x Image/559_2K.brtZ, 9 bytes, 1 block
+x Image/559_2K.lutZ, 3792 bytes, 8 blocks
+x Image/559_4K.brtZ, 12 bytes, 1 block
+x Image/559_4K.lutZ, 3794 bytes, 8 blocks
+x Image/6122_2K.brtZ, 10 bytes, 1 block
+x Image/6122_2K.lutZ, 3828 bytes, 8 blocks
+x Image/6122_4K.brtZ, 11 bytes, 1 block
+x Image/6122_4K.lutZ, 3830 bytes, 8 blocks
+x Image/FIalign.o.M, 11605 bytes, 23 blocks
+x Image/FIcolour.o.M, 11872 bytes, 24 blocks
+x Image/FIfile.p.M, 4699 bytes, 10 blocks
+x Image/FIfilm.M, 7894 bytes, 16 blocks
+x Image/FIfilm.o.M, 5764 bytes, 12 blocks
+x Image/FIgoto.p.M, 6692 bytes, 14 blocks
+x Image/FImenu.d, 2389 bytes, 5 blocks
+x Image/FIsetup.p.M, 5071 bytes, 10 blocks
+x Image/FIvars.v, 2844 bytes, 6 blocks
+x Image/PRmenu.d, 1410 bytes, 3 blocks
+x Image/PRvars.v, 1271 bytes, 3 blocks
+x Image/README, 4779 bytes, 10 blocks
+x Image/TAalign.p.M, 5262 bytes, 11 blocks
+x Image/TAcon.p.M, 4828 bytes, 10 blocks
+x Image/TAfile.p.M, 5821 bytes, 12 blocks
+x Image/TAget.p.M, 4834 bytes, 10 blocks
+x Image/TAgoto.p.M, 6933 bytes, 14 blocks
+x Image/TAhue.p.M, 4834 bytes, 10 blocks
+x Image/TAmenu.d, 2272 bytes, 5 blocks
+x Image/TAmode.p.M, 5488 bytes, 11 blocks
+x Image/TAput.p.M, 4859 bytes, 10 blocks
+x Image/TAsat.p.M, 4860 bytes, 10 blocks
+x Image/TAtarga.M, 8147 bytes, 16 blocks
+x Image/TAtarga3.M, 8391 bytes, 17 blocks
+x Image/TAtarga4.M, 8176 bytes, 16 blocks
+x Image/TAvars.v, 1661 bytes, 4 blocks
+x Image/TAzoom.p.M, 4897 bytes, 10 blocks
+x Image/VIacqset.o.M, 6323 bytes, 13 blocks
+x Image/VIacquire.p.M, 5168 bytes, 11 blocks
+x Image/VIfile.p.M, 6133 bytes, 12 blocks
+x Image/VIgoto.p.M, 6784 bytes, 14 blocks
+x Image/VIisetup.p.M, 5007 bytes, 10 blocks
+x Image/VIisystem.o.M, 7354 bytes, 15 blocks
+x Image/VImask.o.M, 9989 bytes, 20 blocks
+x Image/VImenu.d, 3936 bytes, 8 blocks
+x Image/VIosetup.p.M, 5265 bytes, 11 blocks
+x Image/VIosystem.o.M, 7410 bytes, 15 blocks
+x Image/VIpix.o.M, 10004 bytes, 20 blocks
+x Image/VIseq.o.M, 8349 bytes, 17 blocks
+x Image/VIrecord.p.M, 5521 bytes, 11 blocks
+x Image/VIrecset.o.M, 18411 bytes, 36 blocks
+x Image/VIsingle.o.M, 7627 bytes, 15 blocks
+x Image/VIstripe.o.M, 9865 bytes, 20 blocks
+x Image/VIvars.v, 4263 bytes, 9 blocks
+x Image/VIvideo.M, 9914 bytes, 20 blocks
+x Image/VIwire.o.M, 9131 bytes, 18 blocks
+x Image/bars_1280_1024.pix, 27658 bytes, 55 blocks
+x Image/bars_645_486.pix, 12650 bytes, 25 blocks
+x Image/bars_720_486.pix, 12650 bytes, 25 blocks
+x Image/bars_720_576.pix, 14986 bytes, 30 blocks
+x Image/bars_780_576.pix, 14986 bytes, 30 blocks
+x Image/calibrate_2K.pix, 313358 bytes, 613 blocks
+x Image/calibrate_35mm.pix, 154406 bytes, 302 blocks
+x Image/calibrate_4K.pix, 785650 bytes, 1535 blocks
+x Modeling/MOaddcrv.o.M, 9053 bytes, 18 blocks
+x Modeling/MOadimen.o.M, 13865 bytes, 28 blocks
+x Modeling/MOadjint.o.M, 23182 bytes, 46 blocks
+x Modeling/MOadvanced.p.M, 11013 bytes, 22 blocks
+x Modeling/MOalign.o.M, 13176 bytes, 26 blocks
+x Modeling/MOanim.p.M, 9064 bytes, 18 blocks
+x Modeling/MOanimat.o.M, 14621 bytes, 29 blocks
+x Modeling/MOassemble.o.M, 8830 bytes, 18 blocks
+x Modeling/MOattach.o.M, 11564 bytes, 23 blocks
+x Modeling/MObirail.o.M, 35005 bytes, 69 blocks
+x Modeling/MObldsur.p.M, 9499 bytes, 19 blocks
+x Modeling/MObound.o.M, 12386 bytes, 25 blocks
+x Modeling/MOclose.o.M, 8862 bytes, 18 blocks
+x Modeling/MOcompcrv.o.M, 9091 bytes, 18 blocks
+x Modeling/MOconstr.o.M, 14989 bytes, 30 blocks
+x Modeling/MOcopy.o.M, 17102 bytes, 34 blocks
+x Modeling/MOcrvcrv.o.M, 17542 bytes, 35 blocks
+x Modeling/MOcrvtoo.p.M, 11806 bytes, 24 blocks
+x Modeling/MOcurvature.o.M, 10402 bytes, 21 blocks
+x Modeling/MOdbg.o.M, 11825 bytes, 24 blocks
+x Modeling/MOdbgutil.o.M, 11154 bytes, 22 blocks
+x Modeling/MOdelall.o.M, 9368 bytes, 19 blocks
+x Modeling/MOdelete.p.M, 8522 bytes, 17 blocks
+x Modeling/MOdelwin.o.M, 11434 bytes, 23 blocks
+x Modeling/MOdetach.o.M, 9524 bytes, 19 blocks
+x Modeling/MOdigiti.o.M, 11462 bytes, 23 blocks
+x Modeling/MOdimen.o.M, 10523 bytes, 21 blocks
+x Modeling/MOdisassemble.o.M, 9958 bytes, 20 blocks
+x Modeling/MOdispGT.p.M, 13105 bytes, 26 blocks
+x Modeling/MOdispPIT.p.M, 12718 bytes, 25 blocks
+x Modeling/MOdispctl.o.M, 16233 bytes, 32 blocks
+x Modeling/MOdispla.p.M, 12893 bytes, 26 blocks
+x Modeling/MOdolly.o.M, 16774 bytes, 33 blocks
+x Modeling/MOdplcrv.o.M, 12964 bytes, 26 blocks
+x Modeling/MOedit_assembly.o.M, 10465 bytes, 21 blocks
+x Modeling/MOendtan.o.M, 10311 bytes, 21 blocks
+x Modeling/MOenviro.p.M, 10866 bytes, 22 blocks
+x Modeling/MOevaltool.p.M, 13920 bytes, 28 blocks
+x Modeling/MOextrud.o.M, 12176 bytes, 24 blocks
+x Modeling/MOff_fillet.o.M, 14958 bytes, 30 blocks
+x Modeling/MOfile.p.M, 12251 bytes, 24 blocks
+x Modeling/MOfilep.p.M, 10885 bytes, 22 blocks
+x Modeling/MOfillet.o.M, 12680 bytes, 25 blocks
+x Modeling/MOfitspl.o.M, 22435 bytes, 44 blocks
+x Modeling/MOfparam.o.M, 15968 bytes, 32 blocks
+x Modeling/MOfselct.o.M, 13160 bytes, 26 blocks
+x Modeling/MOgoto.p.M, 12148 bytes, 24 blocks
+x Modeling/MOgrdpre.o.M, 12144 bytes, 24 blocks
+x Modeling/MOgrdres.o.M, 12169 bytes, 24 blocks
+x Modeling/MOgrdsna.o.M, 12716 bytes, 25 blocks
+x Modeling/MOgrdspa.o.M, 13232 bytes, 26 blocks
+x Modeling/MOgrid.p.M, 12513 bytes, 25 blocks
+x Modeling/MOgroup.o.M, 11531 bytes, 23 blocks
+x Modeling/MOhighlight.o.M, 15088 bytes, 30 blocks
+x Modeling/MOinsert.o.M, 10996 bytes, 22 blocks
+x Modeling/MOldimen.o.M, 21719 bytes, 43 blocks
+x Modeling/MOlight.o.M, 18429 bytes, 36 blocks
+x Modeling/MOmass.o.M, 22660 bytes, 45 blocks
+x Modeling/MOmeasur.o.M, 14636 bytes, 29 blocks
+x Modeling/MOmenu.d, 52467 bytes, 103 blocks
+x Modeling/MOminmaxcurv.o.M, 15573 bytes, 31 blocks
+x Modeling/MOmodel.M, 22108 bytes, 44 blocks
+x Modeling/MOnewcrv.o.M, 14625 bytes, 29 blocks
+x Modeling/MOnewwin.o.M, 14154 bytes, 28 blocks
+x Modeling/MOnsided.o.M, 15614 bytes, 31 blocks
+x Modeling/MOobjdis.p.M, 13903 bytes, 28 blocks
+x Modeling/MOobjtoo.p.M, 16122 bytes, 32 blocks
+x Modeling/MOoffset.o.M, 15872 bytes, 31 blocks
+x Modeling/MOpatch.o.M, 15069 bytes, 30 blocks
+x Modeling/MOpick.p.M, 13759 bytes, 27 blocks
+x Modeling/MOpickasm.o.M, 12868 bytes, 26 blocks
+x Modeling/MOpickname.o.M, 13769 bytes, 27 blocks
+x Modeling/MOpivot.o.M, 14094 bytes, 28 blocks
+x Modeling/MOplot.o.M, 20291 bytes, 40 blocks
+x Modeling/MOpmod.o.M, 18692 bytes, 37 blocks
+x Modeling/MOprim.o.M, 16973 bytes, 34 blocks
+x Modeling/MOpspgrd.o.M, 15763 bytes, 31 blocks
+x Modeling/MOptchpr.o.M, 15630 bytes, 31 blocks
+x Modeling/MOqkrnd.o.M, 26595 bytes, 52 blocks
+x Modeling/MOsla.o.M, 20446 bytes, 40 blocks
+x Modeling/MOqkwire.o.M, 16014 bytes, 32 blocks
+x Modeling/MOreopen.o.M, 16179 bytes, 32 blocks
+x Modeling/MOretrie.o.M, 18967 bytes, 38 blocks
+x Modeling/MOrevdir.o.M, 16951 bytes, 34 blocks
+x Modeling/MOrevolv.o.M, 17543 bytes, 35 blocks
+x Modeling/MOrotcp.o.M, 17226 bytes, 34 blocks
+x Modeling/MOsetcoo.o.M, 16424 bytes, 33 blocks
+x Modeling/MOshowla.o.M, 17139 bytes, 34 blocks
+x Modeling/MOskin.o.M, 17328 bytes, 34 blocks
+x Modeling/MOsmooth.o.M, 16299 bytes, 32 blocks
+x Modeling/MOsquare.o.M, 32084 bytes, 63 blocks
+x Modeling/MOstats.o.M, 16417 bytes, 33 blocks
+x Modeling/MOstore.o.M, 39020 bytes, 77 blocks
+x Modeling/MOstoreall.o.M, 40347 bytes, 79 blocks
+x Modeling/MOswept.o.M, 34003 bytes, 67 blocks
+x Modeling/MOtglcam.o.M, 18876 bytes, 37 blocks
+x Modeling/MOtglctl.o.M, 21397 bytes, 42 blocks
+x Modeling/MOtglcv.o.M, 19019 bytes, 38 blocks
+x Modeling/MOtglgrid.o.M, 17720 bytes, 35 blocks
+x Modeling/MOtglmod.o.M, 18210 bytes, 36 blocks
+x Modeling/MOtglshd.o.M, 17865 bytes, 35 blocks
+x Modeling/MOthincrv.o.M, 18616 bytes, 37 blocks
+x Modeling/MOtoggle.o.M, 17894 bytes, 35 blocks
+x Modeling/MOtolrnc.o.M, 19838 bytes, 39 blocks
+x Modeling/MOttype.o.M, 18405 bytes, 36 blocks
+x Modeling/MOtumble.o.M, 24590 bytes, 49 blocks
+x Modeling/MOturntable.o.M, 19924 bytes, 39 blocks
+x Modeling/MOungroup.o.M, 17235 bytes, 34 blocks
+x Modeling/MOvars.v, 40799 bytes, 80 blocks
+x Modeling/MOviewrs.o.M, 21836 bytes, 43 blocks
+x Modeling/MOviews.o.M, 22848 bytes, 45 blocks
+x Modeling/MOviews.p.M, 20316 bytes, 40 blocks
+x Modeling/MOviewsg.o.M, 23362 bytes, 46 blocks
+x Modeling/MOvisible.o.M, 17461 bytes, 35 blocks
+x Modeling/MOvolume.o.M, 20559 bytes, 41 blocks
+x Modeling/MOweight.o.M, 17580 bytes, 35 blocks
+x Modeling/MOwindef.o.M, 17727 bytes, 35 blocks
+x Modeling/MOwindow.p.M, 20174 bytes, 40 blocks
+x Modeling/MOxform.p.M, 18484 bytes, 37 blocks
+x Modeling/MOxsect.o.M, 28278 bytes, 56 blocks
+x Modeling/TRaddcrv.o.M, 18993 bytes, 38 blocks
+x Modeling/TRattach.o.M, 20234 bytes, 40 blocks
+x Modeling/TRcrvtoo.p.M, 17866 bytes, 35 blocks
+x Modeling/TRdelete.p.M, 16675 bytes, 33 blocks
+x Modeling/TRdetach.o.M, 22536 bytes, 45 blocks
+x Modeling/TRfile.p.M, 17656 bytes, 35 blocks
+x Modeling/TRgoto.p.M, 19331 bytes, 38 blocks
+x Modeling/TRisect.o.M, 20180 bytes, 40 blocks
+x Modeling/TRlocate.p.M, 17318 bytes, 34 blocks
+x Modeling/TRnewcrv.o.M, 19429 bytes, 38 blocks
+x Modeling/TRobjtoo.p.M, 17474 bytes, 35 blocks
+x Modeling/TRpick.p.M, 19325 bytes, 38 blocks
+x Modeling/TRpivot.o.M, 19272 bytes, 38 blocks
+x Modeling/TRpmod.o.M, 23491 bytes, 46 blocks
+x Modeling/TRproj.o.M, 20337 bytes, 40 blocks
+x Modeling/TRretrie.o.M, 19551 bytes, 39 blocks
+x Modeling/TRstore.o.M, 21880 bytes, 43 blocks
+x Modeling/TRtrim.M, 26356 bytes, 52 blocks
+x Modeling/TRtrim.p.M, 18316 bytes, 36 blocks
+x Modeling/TRturntable.o.M, 21361 bytes, 42 blocks
+x Modeling/TRuvmap.o.M, 22865 bytes, 45 blocks
+x Modeling/TRviews.o.M, 23090 bytes, 46 blocks
+x Modeling/TRviews.p.M, 20001 bytes, 40 blocks
+x Modeling/TRweight.o.M, 18707 bytes, 37 blocks
+x Modeling/TRxform.p.M, 19666 bytes, 39 blocks
+x Render/REambient.o.M, 22524 bytes, 44 blocks
+x Render/REarea.o.M, 24323 bytes, 48 blocks
+x Render/REbackfi.o.M, 21194 bytes, 42 blocks
+x Render/REcolor.o.M, 20283 bytes, 40 blocks
+x Render/REconver.o.M, 22247 bytes, 44 blocks
+x Render/REdirect.o.M, 23792 bytes, 47 blocks
+x Render/REfile.p.M, 20213 bytes, 40 blocks
+x Render/REfilter.p.M, 19388 bytes, 38 blocks
+x Render/REgamma.o.M, 23776 bytes, 47 blocks
+x Render/REglbprm.o.M, 44473 bytes, 87 blocks
+x Render/REgoto.p.M, 20552 bytes, 41 blocks
+x Render/REharry.o.M, 22069 bytes, 44 blocks
+x Render/RElight.p.M, 21125 bytes, 42 blocks
+x Render/RElinear.o.M, 25194 bytes, 50 blocks
+x Render/RElitdflt.o.M, 29405 bytes, 58 blocks
+x Render/REmdlwire.o.M, 20110 bytes, 40 blocks
+x Render/REmenu.d, 15362 bytes, 31 blocks
+x Render/REobjprm.o.M, 27258 bytes, 54 blocks
+x Render/REpick.p.M, 20789 bytes, 41 blocks
+x Render/REpoint.o.M, 26094 bytes, 51 blocks
+x Render/REquality.o.M, 51527 bytes, 101 blocks
+x Render/RErender.M, 29262 bytes, 58 blocks
+x Render/RErender.o.M, 30976 bytes, 61 blocks
+x Render/RErender.p.M, 23340 bytes, 46 blocks
+x Render/REresize.o.M, 32745 bytes, 64 blocks
+x Render/REshader.p.M, 22237 bytes, 44 blocks
+x Render/REshow.o.M, 23843 bytes, 47 blocks
+x Render/REshow.p.M, 21507 bytes, 43 blocks
+x Render/REspot.o.M, 34245 bytes, 67 blocks
+x Render/REstore.o.M, 22449 bytes, 44 blocks
+x Render/REvars.v, 11096 bytes, 22 blocks
+x Render/SUbrowse.M, 24024 bytes, 47 blocks
+x Render/SUdblsid.p.M, 21367 bytes, 42 blocks
+x Render/SUmenu.d, 1699 bytes, 4 blocks
+x Render/SUsurface.M, 25108 bytes, 50 blocks
+x Render/SUtstat.p.M, 21936 bytes, 43 blocks
+x Render/SUvars.v, 7274 bytes, 15 blocks
+x Render/normals.x, 100800 bytes, 197 blocks
+x bin/RGBpixels, 118784 bytes, 232 blocks
+x bin/abekas, 114688 bytes, 224 blocks
+x bin/acquire, 11443 bytes, 23 blocks
+x bin/addlf, 122880 bytes, 240 blocks
+x bin/alias3, 6148160 bytes, 12009 blocks
+x bin/alias_print, 2011 bytes, 4 blocks
+x bin/ava_decode, 172032 bytes, 336 blocks
+x bin/ava_encode, 172032 bytes, 336 blocks
+x bin/beep, 110592 bytes, 216 blocks
+x bin/cad_type, 122880 bytes, 240 blocks
+x bin/convert, 126976 bytes, 248 blocks
+x bin/dellf, 122880 bytes, 240 blocks
+x bin/dicrl, 126976 bytes, 248 blocks
+x bin/dicrun, 135168 bytes, 264 blocks
+x bin/dxf_info, 122880 bytes, 240 blocks
+x bin/fblast, 196672 bytes, 385 blocks
+x bin/fdubner, 126976 bytes, 248 blocks
+x bin/filace, 172032 bytes, 336 blocks
+x bin/findit, 1583 bytes, 4 blocks
+x bin/fpaste, 172032 bytes, 336 blocks
+x bin/fqp, 176128 bytes, 344 blocks
+x bin/fromava, 2238 bytes, 5 blocks
+x bin/fstats, 172032 bytes, 336 blocks
+x bin/ftarga, 180224 bytes, 352 blocks
+x bin/ftiff, 180224 bytes, 352 blocks
+x bin/gamma, 122880 bytes, 240 blocks
+x bin/get_alias_variable, 77824 bytes, 152 blocks
+x bin/getid, 118784 bytes, 232 blocks
+x bin/grab, 233536 bytes, 457 blocks
+x bin/harry, 122880 bytes, 240 blocks
+x bin/iges_info, 131072 bytes, 256 blocks
+x bin/kodaksetup, 385088 bytes, 753 blocks
+x bin/matteRGB, 114688 bytes, 224 blocks
+x bin/paint, 585904 bytes, 1145 blocks
+x bin/pixdiff, 114688 bytes, 224 blocks
+x bin/preview, 151616 bytes, 297 blocks
+x bin/sla, 126976 bytes, 248 blocks
+x bin/psplotf, 36864 bytes, 72 blocks
+x bin/qm_to_wire, 65648 bytes, 129 blocks
+x bin/raytracer, 2203648 bytes, 4304 blocks
+x bin/readrl, 118784 bytes, 232 blocks
+x bin/recon, 274560 bytes, 537 blocks
+x bin/record, 11115 bytes, 22 blocks
+x bin/renderer, 2174976 bytes, 4248 blocks
+x bin/renderit, 9661 bytes, 19 blocks
+x bin/scan, 458928 bytes, 897 blocks
+x bin/showstereo, 118848 bytes, 233 blocks
+x bin/toava, 2235 bytes, 5 blocks
+x bin/v242_to_v3sdl, 757760 bytes, 1480 blocks
+x bin/vda_info, 122880 bytes, 240 blocks
+x bin/wireframer, 2150400 bytes, 4200 blocks
+x bin/wrl, 196672 bytes, 385 blocks
+x bin.obsolete/dscan_gr, 114752 bytes, 225 blocks
+x bin.obsolete/lfb, 122944 bytes, 241 blocks
+x bin.obsolete/loadnshoot, 118848 bytes, 233 blocks
+x bin.obsolete/makemask, 176128 bytes, 344 blocks
+x bin.obsolete/minivas, 126976 bytes, 248 blocks
+x bin.obsolete/set60, 127040 bytes, 249 blocks
+x bin.obsolete/setntsc symbolic link to set60
+x bin.obsolete/setpal symbolic link to set60
+x bin.obsolete/shoot, 2005 bytes, 4 blocks
+x bin.obsolete/shooter, 749 bytes, 2 blocks
+x bin.obsolete/tva, 69696 bytes, 137 blocks
+x cel/Background.cel, 10492 bytes, 21 blocks
+x cel/Ball.cel, 32542 bytes, 64 blocks
+x cel/Bulge.cel, 20730 bytes, 41 blocks
+x cel/CTCurv.cel, 3316 bytes, 7 blocks
+x cel/CTHigh.cel, 3738 bytes, 8 blocks
+x cel/Checker.cel, 28034 bytes, 55 blocks
+x cel/Chrome.cel, 55991 bytes, 110 blocks
+x cel/ColTabLoad.cel, 3403 bytes, 7 blocks
+x cel/ColTabSelect.cel, 3344 bytes, 7 blocks
+x cel/ColTabStriped.cel, 13975 bytes, 28 blocks
+x cel/ColorEditor.cel, 12062 bytes, 24 blocks
+x cel/ColourTable.cel, 10514 bytes, 21 blocks
+x cel/Cube.cel, 24817 bytes, 49 blocks
+x cel/Curvature.cel, 18639 bytes, 37 blocks
+x cel/CurveLegend.cel, 3266 bytes, 7 blocks
+x cel/CurveRelations.cel, 3082 bytes, 7 blocks
+x cel/Fog.cel, 18187 bytes, 36 blocks
+x cel/Fractal.cel, 26558 bytes, 52 blocks
+x cel/GoButton.cel, 537 bytes, 2 blocks
+x cel/Grid.cel, 30648 bytes, 60 blocks
+x cel/Highlight.cel, 19668 bytes, 39 blocks
+x cel/ImageBrowser.cel, 4271 bytes, 9 blocks
+x cel/KodakSetup.cel, 11507 bytes, 23 blocks
+x cel/Mountain.cel, 37370 bytes, 73 blocks
+x cel/Noise.cel, 22525 bytes, 44 blocks
+x cel/POP_coltab.cel, 1033 bytes, 3 blocks
+x cel/ObjectLightList.cel, 3597 bytes, 8 blocks
+x cel/RaytraceOptions.cel, 6985 bytes, 14 blocks
+x cel/RenderControl.cel, 4379 bytes, 9 blocks
+x cel/ResShaders.cel, 4631 bytes, 10 blocks
+x cel/ResidentShaders.cel, 4697 bytes, 10 blocks
+x cel/Ripple.cel, 20223 bytes, 40 blocks
+x cel/SetLister.cel, 3160 bytes, 7 blocks
+x cel/Shader.cel, 36288 bytes, 71 blocks
+x cel/ShaderBrowser.cel, 3959 bytes, 8 blocks
+x cel/ShaderObject_popup.cel, 894 bytes, 2 blocks
+x cel/Sky.cel, 44457 bytes, 87 blocks
+x cel/SkyCloud.cel, 26728 bytes, 53 blocks
+x cel/SkyFloor.cel, 17891 bytes, 35 blocks
+x cel/Snow.cel, 30958 bytes, 61 blocks
+x cel/SolidNoise.cel, 12106 bytes, 24 blocks
+x cel/SolidNoise2.cel, 10823 bytes, 22 blocks
+x cel/Sphere.cel, 21822 bytes, 43 blocks
+x cel/TPW.cel, 14070 bytes, 28 blocks
+x cel/TextureBrowser.cel, 4419 bytes, 9 blocks
+x cel/TextureProcedures.cel, 1361 bytes, 3 blocks
+x cel/TxEdCreate.cel, 178 bytes, 1 block
+x cel/Water.cel, 30198 bytes, 59 blocks
+x cel/Wood.cel, 24774 bytes, 49 blocks
+x cel/alias.cel, 645 bytes, 2 blocks
+x cel/alias1280x1024.cel, 646 bytes, 2 blocks
+x cel/alias1920x1024.cel, 646 bytes, 2 blocks
+x cel/alias_popup.cel, 950 bytes, 2 blocks
+x cel/cluster_lister.cel, 6658 bytes, 14 blocks
+x cel/clustered.cel, 9320 bytes, 19 blocks
+x cel/confirm.cel, 1325 bytes, 3 blocks
+x cel/file.cel, 19314 bytes, 38 blocks
+x cel/fonts.cel, 17314 bytes, 34 blocks
+x cel/history.cel, 3135 bytes, 7 blocks
+x cel/image_popup.cel, 577 bytes, 2 blocks
+x cel/ir_deflightlist.cel, 6682 bytes, 14 blocks
+x cel/ir_illumlist.cel, 13726 bytes, 27 blocks
+x cel/notice.cel, 1109 bytes, 3 blocks
+x cel/param_cntrl.cel, 10226 bytes, 20 blocks
+x cel/place_pix_test.cel, 310 bytes, 1 block
+x cel/sCloud.cel, 31930 bytes, 63 blocks
+x cel/sFile.cel, 20225 bytes, 40 blocks
+x cel/sFractal.cel, 20499 bytes, 41 blocks
+x cel/sMarble.cel, 31548 bytes, 62 blocks
+x cel/sRock.cel, 32375 bytes, 64 blocks
+x cel/sWood.cel, 42256 bytes, 83 blocks
+x cel/set_editor.cel, 9044 bytes, 18 blocks
+x cel/set_lister.cel, 6661 bytes, 14 blocks
+x cel/shaders_objects.cel, 5675 bytes, 12 blocks
+x cel/shaders_on_pick.cel, 3775 bytes, 8 blocks
+x cel/slider_animator.cel, 3217 bytes, 7 blocks
+x cel/textsample.cel, 4642 bytes, 10 blocks
+x cel/texture_placement.cel, 6136 bytes, 12 blocks
+x cel/texture_popup.cel, 1087 bytes, 3 blocks
+x cel/texture_sample.cel, 1831 bytes, 4 blocks
+x etc/atabletd, 122944 bytes, 241 blocks
+x etc/brup, 1853 bytes, 4 blocks
+x etc/gpibd, 98304 bytes, 192 blocks
+x etc/hitachid, 118848 bytes, 233 blocks
+x etc/hp-glface, 104 bytes, 1 block
+x etc/hp7475a, 49152 bytes, 96 blocks
+x etc/hp7595a, 49152 bytes, 96 blocks
+x etc/install_kodak, 7081 bytes, 14 blocks
+x etc/install_plotter, 16848 bytes, 33 blocks
+x etc/kodakdriver, 208896 bytes, 408 blocks
+x etc/kodakface, 4612 bytes, 10 blocks
+x etc/kurtad, 118848 bytes, 233 blocks
+x etc/plotit, 3743 bytes, 8 blocks
+x etc/psinterface, 82 bytes, 1 block
+x etc/qcr_daemon, 126976 bytes, 248 blocks
+x etc/qcr_notch, 155648 bytes, 304 blocks
+x etc/qcr_trans, 155648 bytes, 304 blocks
+x etc/remote, 9136 bytes, 18 blocks
+x etc/rlf_qcr, 163840 bytes, 320 blocks
+x etc/skd, 139264 bytes, 272 blocks
+x etc/wacomd, 118848 bytes, 233 blocks
+x statwins/REobjprm.win, 2289 bytes, 5 blocks
+x statwins/am_crv_curvature.win, 679 bytes, 2 blocks
+x statwins/am_culocate.win, 2234 bytes, 5 blocks
+x statwins/am_curvature.win, 1733 bytes, 4 blocks
+x statwins/am_minmax.win, 2042 bytes, 4 blocks
+x statwins/am_srf_curvature.win, 1541 bytes, 4 blocks
+x statwins/am_sulocate.win, 2397 bytes, 5 blocks
+x statwins/ambientlight.win, 1374 bytes, 3 blocks
+x statwins/angmeasr.win, 1092 bytes, 3 blocks
+x statwins/arccurve.win, 777 bytes, 2 blocks
+x statwins/arclength.win, 865 bytes, 2 blocks
+x statwins/arcsurf.win, 848 bytes, 2 blocks
+x statwins/arealight.win, 1698 bytes, 4 blocks
+x statwins/bbox.win, 867 bytes, 2 blocks
+x statwins/camera.win, 1284 bytes, 3 blocks
+x statwins/clnode.win, 3049 bytes, 6 blocks
+x statwins/cnode.win, 3052 bytes, 6 blocks
+x statwins/crvgeom.win, 846 bytes, 2 blocks
+x statwins/culocate.win, 2064 bytes, 5 blocks
+x statwins/cut_bt.win, 248 bytes, 1 block
+x statwins/cv.win, 1045 bytes, 3 blocks
+x statwins/dcamera.win, 1008 bytes, 2 blocks
+x statwins/dcnode.win, 1689 bytes, 4 blocks
+x statwins/dcv.win, 1698 bytes, 4 blocks
+x statwins/dimen.win, 1434 bytes, 3 blocks
+x statwins/directlight.win, 1541 bytes, 4 blocks
+x statwins/dnode.owin, 1536 bytes, 3 blocks
+x statwins/dnode.win, 2454 bytes, 5 blocks
+x statwins/dsnode.win, 1753 bytes, 4 blocks
+x statwins/ep.win, 1163 bytes, 3 blocks
+x statwins/extrd_bt.win, 247 bytes, 1 block
+x statwins/fillet_bt.win, 323 bytes, 1 block
+x statwins/geom.win, 1856 bytes, 4 blocks
+x statwins/gnode.win, 3403 bytes, 7 blocks
+x statwins/light.win, 2436 bytes, 5 blocks
+x statwins/linelight.win, 1700 bytes, 4 blocks
+x statwins/linmeasr.win, 863 bytes, 2 blocks
+x statwins/lnode.win, 3051 bytes, 6 blocks
+x statwins/massprop.win, 1969 bytes, 4 blocks
+x statwins/measr_bt.win, 458 bytes, 1 block
+x statwins/node.win, 3222 bytes, 7 blocks
+x statwins/offset.win, 513 bytes, 2 blocks
+x statwins/pcurve.win, 520 bytes, 2 blocks
+x statwins/playbk.win, 1057 bytes, 3 blocks
+x statwins/pointlight.win, 1698 bytes, 4 blocks
+x statwins/refreshes.win, 1595 bytes, 4 blocks
+x statwins/skin_bt.win, 247 bytes, 1 block
+x statwins/small_culocate.win, 854 bytes, 2 blocks
+x statwins/small_sulocate.win, 1016 bytes, 2 blocks
+x statwins/splocate.win, 788 bytes, 2 blocks
+x statwins/spotlight.win, 2852 bytes, 6 blocks
+x statwins/srfgeom.win, 1396 bytes, 3 blocks
+x statwins/sulocate.win, 2226 bytes, 5 blocks
+x statwins/surf.win, 5637 bytes, 12 blocks
+x statwins/tcurve.win, 712 bytes, 2 blocks
+x statwins/texmap.win, 3641 bytes, 8 blocks
+x statwins/tnode.win, 3411 bytes, 7 blocks
+x statwins/trim_bt.win, 247 bytes, 1 block
+x statwins/tvert.win, 1210 bytes, 3 blocks
+x statwins/uislocate.win, 504 bytes, 1 block
+x statwins/uvnode.win, 934 bytes, 2 blocks
+x statwins/vislocate.win, 504 bytes, 1 block
+x statwins/windim.win, 1174 bytes, 3 blocks
+x sys/NewFont, 4060 bytes, 8 blocks
+x sys/ame/ame.icon, 13316 bytes, 27 blocks
+x sys/ame/ame.menu, 476 bytes, 1 block
+x sys/ame/ame.msg, 2170 bytes, 5 blocks
+x sys/ame/ame.prefs, 568 bytes, 2 blocks
+x sys/install/en, 0 bytes, 0 blocks
+x sys/install/grabitizer, 17 bytes, 1 block
+x sys/install/hr_bpad_type, 2594 bytes, 6 blocks
+x sys/install/s_video_mode, 9 bytes, 1 block
+x sys/install/video_in_systems, 408 bytes, 1 block
+x sys/install/video_out_systems, 464 bytes, 1 block
+x ShaderLibrary/Aluminum, 16652 bytes, 33 blocks
+x ShaderLibrary/Cast_Gold, 16650 bytes, 33 blocks
+x ShaderLibrary/Pine, 15426 bytes, 31 blocks
+x ShaderLibrary/Plastic, 15316 bytes, 30 blocks
+
+Fixing permissions of ALIAS V3.1 software.
+
+Do you wish to customize the a3demo account to use the ALIAS V3.1
+software? (yes/no): yes
+
+Customizing the environment in a3demo's home directory.
+
+Positioning tape to extract workspace files from the ALIAS V3.1 software tape.
+
+Extracting and installing workspace files.
+
+x Alias.ftr, 42383 bytes, 83 blocks
+x Alias2.icon, 7070 bytes, 14 blocks
+
+Customizing workspace ...
+
+Creating standard workspace for a3demo ...
+
+There is 856.13 Megabytes of free space on /usr. There is a set of rendering
+samples on the distribution tape which will occupy 15 Megabytes.
+
+These samples include two images (in the pix directory) that may be used with
+the new ball mapping features of ALIAS V3.1.
+
+Do you wish to install the samples in
+/usr/a3demo/user_data/Samples? (yes/no): yes
+
+Positioning the tape ...
+
+x user_data/Samples/pix/BrickWall.A07, 1046450 bytes, 2044 blocks
+x user_data/Samples/pix/Cube.neg.x, 173262 bytes, 339 blocks
+x user_data/Samples/pix/Cube.neg.y, 261354 bytes, 511 blocks
+x user_data/Samples/pix/Cube.neg.z, 185790 bytes, 363 blocks
+x user_data/Samples/pix/Cube.pos.x, 180926 bytes, 354 blocks
+x user_data/Samples/pix/Cube.pos.y, 136678 bytes, 267 blocks
+x user_data/Samples/pix/Cube.pos.z, 187722 bytes, 367 blocks
+x user_data/Samples/pix/Gravel.B25, 1046202 bytes, 2044 blocks
+x user_data/Samples/pix/Leaves.C27, 1044750 bytes, 2041 blocks
+x user_data/Samples/pix/SphereMap, 53822 bytes, 106 blocks
+x user_data/Samples/pix/Utah_background, 2331238 bytes, 4554 blocks
+x user_data/Samples/pix/Utah_sphere, 3726330 bytes, 7278 blocks
+x user_data/Samples/pix/Wrflct.neg.x, 170450 bytes, 333 blocks
+x user_data/Samples/pix/Wrflct.neg.y, 131722 bytes, 258 blocks
+x user_data/Samples/pix/Wrflct.neg.z, 83362 bytes, 163 blocks
+x user_data/Samples/pix/Wrflct.pos.x, 176682 bytes, 346 blocks
+x user_data/Samples/pix/Wrflct.pos.y, 120598 bytes, 236 blocks
+x user_data/Samples/pix/Wrflct.pos.z, 122530 bytes, 240 blocks
+x user_data/Samples/pix/any, 1034 bytes, 3 blocks
+x user_data/Samples/pix/boz256, 126118 bytes, 247 blocks
+x user_data/Samples/pix/cross, 1498 bytes, 3 blocks
+x user_data/Samples/pix/floor, 1042158 bytes, 2036 blocks
+x user_data/Samples/pix/fractalbw8, 462792 bytes, 904 blocks
+x user_data/Samples/pix/marble, 7786 bytes, 16 blocks
+x user_data/Samples/pix/plaza, 217082 bytes, 424 blocks
+x user_data/Samples/pix/ramp, 1034 bytes, 3 blocks
+x user_data/Samples/pix/rock256, 258634 bytes, 506 blocks
+x user_data/Samples/pix/wood, 943754 bytes, 1844 blocks
+x user_data/Samples/sdl/4way, 20452 bytes, 40 blocks
+x user_data/Samples/sdl/Bulge, 5372 bytes, 11 blocks
+x user_data/Samples/sdl/CheckerBW, 2719 bytes, 6 blocks
+x user_data/Samples/sdl/CheckerRGB, 2851 bytes, 6 blocks
+x user_data/Samples/sdl/Chrome, 5141 bytes, 11 blocks
+x user_data/Samples/sdl/Cube, 5823 bytes, 12 blocks
+x user_data/Samples/sdl/GridBW, 5828 bytes, 12 blocks
+x user_data/Samples/sdl/GridRGB, 5810 bytes, 12 blocks
+x user_data/Samples/sdl/NoiseBW, 10397 bytes, 21 blocks
+x user_data/Samples/sdl/RockRGB, 16131 bytes, 32 blocks
+x user_data/Samples/sdl/ScloudBW, 5656 bytes, 12 blocks
+x user_data/Samples/sdl/ScloudRGB, 5450 bytes, 11 blocks
+x user_data/Samples/sdl/Sky, 6434 bytes, 13 blocks
+x user_data/Samples/sdl/SmarbleRGB, 16169 bytes, 32 blocks
+x user_data/Samples/sdl/Sphere, 5282 bytes, 11 blocks
+x user_data/Samples/sdl/SwoodRGB, 15307 bytes, 30 blocks
+x user_data/Samples/sdl/colour1, 5757 bytes, 12 blocks
+x user_data/Samples/sdl/colour2, 5314 bytes, 11 blocks
+x user_data/Samples/sdl/fog, 19011 bytes, 38 blocks
+x user_data/Samples/sdl/label, 21396 bytes, 42 blocks
+x user_data/Samples/sdl/mountain, 3137 bytes, 7 blocks
+x user_data/Samples/sdl/rel_bump, 8523 bytes, 17 blocks
+x user_data/Samples/sdl/ripples, 2974 bytes, 6 blocks
+x user_data/Samples/sdl/snow, 28157 bytes, 55 blocks
+x user_data/Samples/sdl/waves, 3016 bytes, 6 blocks
+
+Positioning tape to extract video framer shared library from the ALIAS V3.1
+software tape.
+
+Extracting and installing video framer shared library.
+
+x libvfr_s, 127040 bytes, 249 blocks
+
+Customizing peripherals software ...
+
+
+Configuring the ALIAS V3.1 gpib daemon to allow the ALIAS software to
+perform remote scanning.
+
+Determining a port number for the gpib daemon ...
+
+Editing /etc/services and adding a line for the gpib daemon:
+
+    alias-gpibd   5999/tcp   gpibd    #  Alias GPIB server
+
+
+Editing /usr/etc/inetd.conf and adding a line for the gpib daemon:
+
+    alias-gpibd  stream  tcp   nowait  root    /usr/alias/etc/gpibd  gpibd
+
+
+Do you wish to install ALIAS V3.1 tablet support? (yes/no): no
+
+If you wish to add ALIAS V3.1 tablet support to your machine at a later date
+you must first kill any active Alias tablet daemons (started from /etc/inittab)
+and disable any associated inittab entries.
+
+Once this is done, an entry for the ALIAS V3.1 tablet daemon can be added to
+the inittab file:
+
+    ad:234:once:/usr/alias/etc/atabletd > /dev/null 2>&1 < /dev/null
+
+Instead of adding this line, you may want to modify an existing entry to match
+it.
+
+Once the entry has been added, you must reboot the machine in order to start
+the tablet daemon.
+
+Verifying that this machine has the correct version of the IEEE object file.
+
+Aborting installation of IEEE kernel object file because the operating system
+on your machine is not compatible with the object file. Your machine must be
+running IRIX 3.3.2 to install the object file.
+
+The original version of /etc/passwd has been renamed to passwd=.
+The original version of /etc/services has been renamed to services=.
+The original version of /usr/etc/inetd.conf has been renamed to inetd.conf=.
+
+    87978558229343
+
+Record this numeric string and phone Alias Assist for assistance. This
+procedure is required in order to enable the execution of ALIAS V3.1.
+
+
+Rewinding tape ...
+
+
+           ******************************************************
+           *                                                    *
+           *        Installation of ALIAS V3.1 is complete      *
+           *                                                    *
+           ******************************************************
+
+
+
+In addition to the ALIAS V3.1 software, the distribution tape contains three
+executables:
+
+    quickmodel
+    quickpaint
+    kermit (and its manual page)
+
+Loadtape will now install these files.
+
+Positioning tape to extract the specified files from the ALIAS V3.1 software
+tape.
+
+Extracting and installing files.
+
+x quickmodel, 483504 bytes, 945 blocks
+x quickpaint, 397488 bytes, 777 blocks
+x kermit, 155648 bytes, 304 blocks
+x kermit.z, 10447 bytes, 21 blocks
+mv: /usr/catman/u_man/cat1: No such file or directory.
+
+
+There is sufficient disk space to install a demonstration cut of Full Color
+Publisher. It will occupy approximately 3 megabytes of disk space and will be
+owned by dist (owner of the ALIAS V3.1 software).
+
+Do you wish to install Full Color Publisher? (yes/no): yes
+
+The only filesystem with sufficient disk space for Full Color Publisher is /usr.
+
+Full Color Publisher will be installed in the /usr filesystem in a directory
+whose pathname ends with fcc; for example /usr/fcc or /usr/u/fcc.
+
+Do you wish to install Full Color Publisher in /usr/fcc? (yes/no): yes
+
+Proceeding to install Full Color Publisher in /usr/fcc.
+Continue with the installation? (yes/no): yes
+
+Creating directory for Full Color Publisher.
+
+Installing Full Color Publisher.
+
+Positioning the tape ...
+
+x README, 592 bytes, 2 blocks
+x cgfonts/CG_Times.s01, 290088 bytes, 567 blocks
+x cgfonts/cg_conv_table.1, 541 bytes, 2 blocks
+x cgfonts/default.krn, 512 bytes, 1 block
+x demo/PoolBalls.als, 1032478 bytes, 2017 blocks
+x demo/pages/fcp.cat, 14 bytes, 1 block
+x fcp/fcp, 749632 bytes, 1465 blocks
+x system.prm, 228 bytes, 1 block
+x util/epilog.ps, 1272 bytes, 3 blocks
+x util/fcplogo.sgi, 9079 bytes, 18 blocks
+x util/full_scrn.cfg, 66 bytes, 1 block
+x util/land_page.cfg, 66 bytes, 1 block
+x util/mode.mem, 6 bytes, 1 block
+x util/page.cfg, 67 bytes, 1 block
+x util/pro1.ps, 309 bytes, 1 block
+x util/pro2.ps, 1882 bytes, 4 blocks
+x util/proxy.size, 8 bytes, 1 block
+x util/psrip.cmd, 45 bytes, 1 block
+x util/slide.cfg, 65 bytes, 1 block
+x util/slide_portrait.cfg, 64 bytes, 1 block
+x util/tape_device, 12 bytes, 1 block
+x util/targa.cfg, 64 bytes, 1 block
+x util/title_pg.sgi, 132671 bytes, 260 blocks
+x util/two_page.cfg, 68 bytes, 1 block
+
+The Full Color Publisher software has been successfully installed.
+# 

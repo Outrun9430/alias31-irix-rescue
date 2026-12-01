@@ -1,0 +1,142 @@
+Startcellfile
+
+window {
+	name = "CurveRelations";
+	loc = 374, 752;
+	size = 354, 229;
+	displaymode = DOUBLE;
+	functionset = "curve_relations_select","M:select",
+			CELLMESSAGE;
+	functionset = "cell_redraw",
+			CELLREDRAW;
+	functionset = "cell_draw_border",
+			CELLREDRAW;
+
+	cell {
+		name = "top";
+		loc	= 0, 208;
+		size	= 354, 21;
+		functionset	= "window_frame_redraw", 
+			CELLREDRAW;
+		functionset	= "window_move", CELLMOUSEDN, CELLMOUSEUP, CELLMOUSEMV;
+		functionset	= "window_free","M:select", 
+			CELLMESSAGE;
+
+		cell {
+			name = "CurveRelClose";
+			type = ED_MOMENTARY_BUTTON;
+			loc	= 5, 2;
+			size	= 17, 17;
+			functionset	= "cell_momentary_button", 
+				CELLREDRAW, CELLENTER, CELLEXIT, CELLMOUSEUP;
+			functionset	= "cell_draw_diagonal", 
+				CELLREDRAW;
+		}
+
+		cell {
+			name = "CurveName";
+			loc	= 25, 0;
+			size	= 327, 20;
+			functionset	= "cell_label_redraw", 
+				CELLREDRAW;
+			functionset	= "window_move", CELLMOUSEDN, CELLMOUSEUP, CELLMOUSEMV;
+		}
+	}
+
+	cell {
+		name = "CurveRelSbar";
+		type = ED_SLIDER;
+		loc	= 10, 9;
+		size	= 26, 179;
+		functionset	= "cellslider_eh","%f p0.000000 >0.000000 < 1.000000","M:changevalue", 
+			CELLMESSAGE, CELLOPEN, CELLCREATE, CELLFREE;
+
+		cell {
+			name = "bar";
+			type = ED_SLIDERBAR;
+			loc	= 0, 36;
+			size	= 25, 143;
+			functionset	= "cellsliderbar", 
+				CELLREDRAW, CELLENTER, CELLEXIT, CELLMOUSEDN, 
+				CELLMOUSEUP, CELLMOUSEMV;
+
+			cell {
+				name = "marker";
+				type = ED_SLIDERMARKER;
+				loc	= 0, 0;
+				size	= 25, 44;
+				functionset	= "cellslidermarker", 
+					CELLREDRAW;
+				functionset	= "cellsliderbar", CELLENTER, CELLEXIT, CELLMOUSEDN, 
+					CELLMOUSEUP, CELLMOUSEMV;
+			}
+		}
+
+		cell {
+			name = "step_up";
+			loc	= 0, 18;
+			size	= 25, 18;
+			functionset	= "slider_nudge_up", 
+				CELLREDRAW, CELLENTER, CELLMOUSEUP, CELLMOUSEMV;
+		}
+
+		cell {
+			name = "step_down";
+			loc	= 0, 0;
+			size	= 25, 18;
+			functionset	= "slider_nudge_down", 
+				CELLREDRAW, CELLENTER, CELLMOUSEUP, CELLMOUSEMV;
+		}
+	}
+
+	cell {
+		name = "CurveRelList";
+		loc	= 35, 9;
+		size	= 310, 179;
+		functionset	= "text_lister_eh","M:changevalue", 
+			CELLMESSAGE, CELLREDRAW, CELLEXIT, CELLMOUSEDN, 
+			CELLMOUSEUP, CELLMOUSEMV, CELLCREATE, CELLFREE;
+		functionset	= "curve_relations_list", CELLOPEN, 
+			CELLCLOSE, CELLFREE;
+		functionset	= "text_lister_attach_sbar","CurveRelSbar", CELLOPEN;
+	}
+
+	cell {
+		name = "CurveRelList";
+		loc	= 10, 188;
+		size	= 336, 20;
+		label	= 37, 5, "Level   Curve Name";
+		functionset	= "v2_grey_redraw", 
+			CELLREDRAW;
+	}
+
+	cell {
+		name = "right";
+		loc	= 348, 5;
+		size	= 6, 203;
+		functionset	= "window_frame_redraw", 
+			CELLREDRAW;
+		functionset	= "window_move", CELLMOUSEDN, CELLMOUSEUP, CELLMOUSEMV;
+	}
+
+	cell {
+		name = "bottom";
+		loc	= 0, 0;
+		size	= 354, 6;
+		functionset	= "window_frame_redraw", 
+			CELLREDRAW;
+		functionset	= "window_move", CELLMOUSEDN, CELLMOUSEUP, CELLMOUSEMV;
+	}
+
+	cell {
+		name = "left";
+		loc	= 0, 5;
+		size	= 6, 203;
+		functionset	= "window_frame_redraw", 
+			CELLREDRAW;
+		functionset	= "window_move", CELLMOUSEDN, CELLMOUSEUP, CELLMOUSEMV;
+	}
+}
+
+
+Endcellfile

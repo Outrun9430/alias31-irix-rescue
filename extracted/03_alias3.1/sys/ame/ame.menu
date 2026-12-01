@@ -1,0 +1,38 @@
+Undo
+Undo last edit	^U
+
+Cut/Paste
+Copy text	^C
+Cut text	^X
+Append text	^A
+Paste (Dump)	^D
+View Buffer	^V
+
+I/O
+Open File		^O
+Include File	^I
+New File Name	^F
+Write Files	^W
+Write and Quit	^Q
+Quit		:Confirm
+
+Search
+Define Search	^S
+Find Next		^N
+Find Select		^J
+Define Replace	^R
+Replace		^Z
+Search/Replace	^[
+Replace/Search	^]
+Area Replace	^/
+Global Replace	:Confirm
+
+Misc
+Open Line	^L
+Adjust Margin	^M
+Back to Cursor	^B
+Straighten Up	^T
+
+Info
+Preferences	^P
+Last Error Msg	^E

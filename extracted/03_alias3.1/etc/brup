@@ -1,0 +1,75 @@
+#!/bin/csh -f
+
+# Brup: Backup and Restore User Projects. This routine is called by the ALIAS
+#       package in the following manner:
+#
+#            brup "backup" | "restore" <filenames>
+#
+# This shell script is invoked from the ALIAS package via:
+#
+#     List->Tape->Backup
+#     List->Tape->Restore
+#
+# and can can be found at $ALIAS_LOCATION/etc/brup.
+
+onintr bye
+
+# Determine the name of the command
+
+set cname = $0
+set prname = $cname:t
+unset cname
+
+# Verify that the minimal number of arguments have been specified
+
+if ($#argv < 2) then
+    echo ""
+    echo "Insufficient number of arguments."
+    echo ""
+    echo -n "Usage: $prname"
+    echo ' "backup" | "restore" <filenames>'
+    goto bye
+endif
+
+# If the Alias variable ALIAS_TAPE_DEVICE is set, it specifies the tape
+# device to be used for a backup or restore. It must be of the format
+# specified in the tar(1) manual page.
+#
+# If ALIAS_TAPE_DEVICE is not set, the default tape device, /dev/tape
+# is used.
+
+set tape = `get_alias_variable ALIAS_TAPE_DEVICE`
+if ($status != 0) set tape = "/dev/tape"
+
+set cmd = $argv[1]
+
+# If the ALIAS package specifies that user files are to be backed up, write
+# the files to tape via the tar command. By default, the backup procedure
+# follows symbolic links.
+
+shift argv
+if ("$cmd" == backup) then
+    echo ""
+    echo "Backing up to $tape."
+    echo ""
+    tar cvLf $tape $argv
+
+# If the ALIAS package specifies that user files are to be restored, read
+# the files from tape via the tar command. The options to the tar command
+# extract the files and set ownership to the user on extraction.
+
+else if ("$cmd" == restore) then
+    echo ""
+    echo "Restoring from $tape."
+    echo ""
+    tar xvof $tape $argv
+else
+    echo ""
+    echo "${prname}: Unknown command option: $cmd"
+endif
+
+bye:
+echo ""
+echo -n "Press <ENTER> to continue:"
+set in = $<
+exit 0

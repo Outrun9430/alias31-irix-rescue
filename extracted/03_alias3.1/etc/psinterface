@@ -1,0 +1,7 @@
+#!/bin/sh
+DEV=
+PRINTLIB=
+FILTER=
+DVPATH=
+export DVPATH
+$PRINTLIB/$FILTER $6 >$DEV

@@ -1,0 +1,139 @@
+DEFINITION
+    output = "pix/snow";
+    xleft = 0; xright = 639;
+    ylow  = 0; yhigh  = 485;
+    up = yaxis;
+    startframe =   1.0;
+    endframe   = 300.0;
+    byframe    =   1.0;
+
+    scalar return_value(0);
+    scalar zrang( 2.7 );
+    scalar zrand(0);
+    scalar zpart(0);
+    scalar yrand(0);
+    scalar xrang( 12.0 );
+    scalar xrand(0);
+    scalar xpart(0);
+    scalar x1(0);
+    scalar windz( 0.0 );
+    scalar windy( 0.0 );
+    scalar windx( 1.0 / 30.0 );
+    scalar v(0);
+    scalar step( 1.0 );
+    scalar ssize( 0.06 );
+    scalar part(0);
+    scalar numz(0);
+    scalar numx(0);
+    scalar lifetime( 600.0 );
+    scalar iz(0);
+    scalar ix(0);
+    scalar gravity( -2.0 / 90.0 );
+    scalar gap( 0.2 );
+    scalar fram(0);
+
+    array tumble[3001];
+    array xangle[3001];
+    array x     [3001];
+    array yangle[3001];
+    array y     [3001];
+    array xv    [3001];
+    array z     [3001];
+    array yv    [3001];
+    array zangle[3001];
+    array zv    [3001];
+    array drag  [3001];
+
+    shader White( model = lambert, color = (255.0, 255.0, 255.0) );
+
+    face triangle( shader = ( White ), divisions = 1.000000,
+                   boundaries = ( (degree = 1,
+                                   knots = (0.0, 1.0, 2.0, 3.0, 4.0),
+                                   cvs = ( cv( (0.0, 0.0, 0.0), 1.0 ),
+                                           cv( (1.0, 0.0, 0.0), 1.0 ),
+                                           cv( (1.0, 1.0, 0.0), 1.0 ),
+                                           cv( (0.0, 1.0, 0.0), 1.0 ),
+                                           cv( (0.0, 0.0, 0.0), 1.0 )
+                                         )
+                                  )
+                                )
+                 );
+
+MODEL
+
+{
+    translate(0.000000, 0.500000, 4.000000);
+    light (model = ambient, color = (255.000000, 255.000000, 255.000000),
+    ambient_shade = 0.000000);
+}
+{
+    camera( eye   = (0.0, 0.5, 4.0)
+           ,view  = (0.0, 0.5, 0.0)
+           ,fov   = (90.0),
+            viewport = (xleft, xright, ylow, yhigh),
+            aspect   = ((xright-xleft)+1)/((yhigh-ylow)+1)
+    );
+}
+
+numx = floor( (2.0 / gap) );
+numz = floor( (2.0 / gap) );
+
+if( frame == startframe )
+{
+     return_value = srand( 0.0 );
+     fram = 1.0;
+}
+else fram = (frame);
+for( ; (fram <= frame); fram = (fram + 1.0); )
+{
+    for (ix = 0.0; (ix < numx);ix = (ix + 1.0); )
+    {
+        xpart = (((ix - ((numx - 1.0) * 0.5)) * 2.0) / (numx - 1.0));
+        for (iz = 0.0; (iz < numz);iz = (iz + 1.0); )
+        {
+            zpart = (((iz - ((numz - 1.0) * 0.5)) * 2.0) / (numz - 1.0));
+            part = ((ix * numz) + iz);
+            if ((fram == 1.000000))
+            {
+                xrand = rand();
+                yrand = rand();
+                zrand = rand();
+                drag[part] = ( 1.0 + (0.6* rand()) );
+                v = ((((xrand*xrand)+(yrand*yrand))+(zrand*zrand))+0.001);
+                v = sqrt( v );
+                v = (1.500000 / (30.000000 * v));
+                tumble[part] = ( (1.5+rand()) * 175.0 / 30.0);
+                zangle[part] = (360.0 * rand());
+                yangle[part] = (360.0 * rand());
+                xangle[part] = (360.0 * rand());
+                xv[part] = (v *  rand());
+                yv[part] = (v * (rand() - 1.0));
+                zv[part] = (v *  rand());
+                x[part] = (xrang * (xpart + (gap *(    xrand))));
+                y[part] = (4.6   * (1.0   + (0.5 *(1.0+yrand))));
+/*                y[part] = (8.5   * (1.0   + (0.5 *(1.0+yrand))));  */
+                z[part] = (zrang * (zpart + (gap *(    zrand))));
+            }
+            xangle[part] = (xangle[(part)] + (step * tumble[(part)]));
+            x [part] = (x[(part)] + (step * xv[(part)]));
+            y [part] = (y[(part)] + (step * yv[(part)]));
+            z [part] = (z[(part)] + (step * zv[(part)]));
+            xv[part] = (xv[(part)] - ((xv[(part)] - windx)*step*drag[(part)]));
+            yv[part] = (yv[(part)] - ((yv[(part)] - windy)*step*drag[(part)]));
+            zv[part] = (zv[(part)] - ((zv[(part)] - windz)*step*drag[(part)]));
+            yv[part] = (yv[(part)] + (step * gravity));
+            if(( fram <= lifetime )
+             &&( fram == frame    ))
+            {
+                if( x[(part)] < -xrang ) x[part] = (x[(part)] + xrang + xrang);
+                if( x1        >  xrang ) x[part] = (x[(part)] - xrang - xrang);
+                translate (x[(part)], y[(part)], z[(part)]);
+                rotate    ( yaxis, yangle[(part)]);
+                rotate    ( xaxis, xangle[(part)]);
+                rotate    ( zaxis, zangle[(part)]);
+                scale     ( ssize, ssize, 1.0);
+                instance triangle();
+            }
+        }
+    }
+}

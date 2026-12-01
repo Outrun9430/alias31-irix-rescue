@@ -1,0 +1,13 @@
+Startcellfile
+
+window {
+	name = "Null";
+	loc = 439, 311;
+	size = 401, 401;
+	displaymode = RGBSINGLE;
+	functionset = "am_ev_create_texture_editor",
+			CELLCREATE;
+}
+
+
+Endcellfile

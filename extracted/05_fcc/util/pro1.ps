@@ -1,0 +1,18 @@
+%!
+%% Full Color Computing, Inc.
+
+/set_scrn_angle %stack: angle
+{
+   currentscreen exch pop 3 -1 roll exch setscreen
+} def
+/set_scrn_freq %stack: freq
+{
+   currentscreen 3 -1 roll pop setscreen
+} def
+/MT { moveto } def
+/LT { lineto } def
+/A { arc } def
+/AN { arcn } def
+/CC { concat } def
+/inch {72 mul} def
+

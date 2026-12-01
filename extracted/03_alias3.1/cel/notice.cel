@@ -1,0 +1,63 @@
+Startcellfile
+
+window {
+	name = "notice.cel";
+	loc = 414, 458;
+	size = 365, 213;
+	displaymode = SINGLE;
+	functionset = "window_pop",
+			CELLREDRAW;
+	functionset = "cell_eventhandler",
+			CELLREDRAW;
+	functionset = "cell_draw_border",
+			CELLREDRAW;
+	functionset = "window_close","M:select",
+			CELLMESSAGE;
+
+	cell {
+		name = "titlebar";
+		loc	= 6, 187;
+		size	= 351, 22;
+		label	= 134, 7, "N O T I C E";
+		functionset	= "window_move", 
+			CELLMOUSEDN, CELLMOUSEUP, CELLMOUSEMV;
+		functionset	= "cell_eventhandler", CELLREDRAW;
+	}
+
+	cell {
+		name = "frame";
+		loc	= 6, 51;
+		size	= 351, 131;
+		functionset	= "cell_eventhandler", 
+			CELLREDRAW;
+
+		cell {
+			name = "notice_box";
+			loc	= 6, 7;
+			size	= 339, 118;
+			functionset	= "cell_eventhandler", 
+				CELLREDRAW;
+		}
+	}
+
+	cell {
+		name = "ok";
+		loc	= 268, 6;
+		size	= 90, 38;
+		label	= 9, 12, "Continue";
+		functionset	= "cell_momentary_button", 
+			CELLREDRAW, CELLENTER, CELLEXIT, CELLMOUSEDN, 
+			CELLMOUSEUP;
+	}
+
+	cell {
+		name = "other_stuff";
+		loc	= 6, 6;
+		size	= 256, 38;
+		functionset	= "cell_eventhandler", 
+			CELLREDRAW;
+	}
+}
+
+
+Endcellfile

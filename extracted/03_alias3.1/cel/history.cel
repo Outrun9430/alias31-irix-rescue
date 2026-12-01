@@ -1,0 +1,139 @@
+Startcellfile
+
+window {
+	name = "history.cel";
+	loc = 110, 115;
+	size = 1024, 117;
+	displaymode = DOUBLE;
+	functionset = "window_clear",
+			CELLREDRAW;
+	functionset = "cell_redraw",
+			CELLREDRAW;
+
+	cell {
+		name = "right";
+		loc	= 1017, 6;
+		size	= 7, 92;
+		functionset	= "window_frame_redraw", 
+			CELLREDRAW;
+		functionset	= "window_move", CELLMOUSEDN, CELLMOUSEUP, CELLMOUSEMV;
+	}
+
+	cell {
+		name = "bottom";
+		loc	= 0, 0;
+		size	= 1024, 6;
+		functionset	= "window_frame_redraw", 
+			CELLREDRAW;
+		functionset	= "window_move", CELLMOUSEDN, CELLMOUSEUP, CELLMOUSEMV;
+	}
+
+	cell {
+		name = "left";
+		loc	= 0, 6;
+		size	= 6, 92;
+		functionset	= "window_frame_redraw", 
+			CELLREDRAW;
+		functionset	= "window_move", CELLMOUSEDN, CELLMOUSEUP, CELLMOUSEMV;
+	}
+
+	cell {
+		name = "top";
+		loc	= 0, 97;
+		size	= 1024, 20;
+		functionset	= "window_frame_redraw", 
+			CELLREDRAW;
+		functionset	= "window_move", CELLMOUSEDN, CELLMOUSEUP, CELLMOUSEMV;
+
+		cell {
+			name = "(null)";
+			loc	= 32, 2;
+			size	= 249, 17;
+			label	= 16, 4, "Promptline History";
+			functionset	= "cell_TITLEredraw", 
+				CELLREDRAW;
+			functionset	= "window_move", CELLMOUSEDN, CELLMOUSEUP, CELLMOUSEMV;
+		}
+
+		cell {
+			name = "(null)";
+			loc	= 5, 2;
+			size	= 17, 17;
+			functionset	= "p_ev_close_promptline_icon", 
+				CELLMOUSEUP;
+			functionset	= "close_box","M:closed", CELLMESSAGE, CELLREDRAW, CELLENTER, 
+				CELLEXIT, CELLMOUSEUP, CELLCLOSE, CELLFREE;
+		}
+	}
+
+	cell {
+		name = "outval";
+		loc	= 9, 9;
+		size	= 1003, 85;
+		functionset	= "cell_redraw", 
+			CELLREDRAW;
+
+		cell {
+			name = "List area";
+			loc	= 42, 0;
+			size	= 961, 85;
+			functionset	= "text_lister_eh","M:changevalue", 
+				CELLMESSAGE, CELLREDRAW, CELLEXIT, CELLCREATE, 
+				CELLFREE;
+			functionset	= "p_ev_load_promptline_lister","M:redraw", CELLMESSAGE, CELLOPEN;
+			functionset	= "text_lister_attach_sbar","Scroll bar", CELLOPEN;
+			functionset	= "p_ev_enforce_last_selection", CELLMOUSEUP;
+		}
+
+		cell {
+			name = "Scroll bar";
+			loc	= 0, 0;
+			size	= 41, 85;
+			functionset	= "cell_eventhandler","M:changevalue", 
+				CELLREDRAW;
+			functionset	= "cellslider_eh","%d p0 >0 < 100","M:changevalue", CELLMESSAGE, CELLOPEN, CELLCREATE, 
+				CELLFREE;
+
+			cell {
+				name = "bar";
+				loc	= 0, 0;
+				size	= 20, 85;
+				functionset	= "cell_HIGHredraw", 
+					CELLREDRAW;
+				functionset	= "cellsliderbar", CELLENTER, CELLEXIT, CELLMOUSEDN, 
+					CELLMOUSEUP, CELLMOUSEMV;
+
+				cell {
+					name = "marker";
+					loc	= 0, 20;
+					size	= 20, 14;
+					functionset	= "cellslidermarker", 
+						CELLREDRAW;
+					functionset	= "cellsliderbar", CELLENTER, CELLEXIT, CELLMOUSEDN, 
+						CELLMOUSEUP, CELLMOUSEMV;
+				}
+			}
+
+			cell {
+				name = "step down";
+				loc	= 19, 0;
+				size	= 22, 35;
+				functionset	= "slider_nudge_down", 
+					CELLREDRAW, CELLENTER, CELLEXIT, CELLMOUSEDN, 
+					CELLMOUSEUP, CELLMOUSEMV, CELLFOCUSON, CELLFOCUSOFF;
+			}
+
+			cell {
+				name = "step up";
+				loc	= 19, 48;
+				size	= 22, 37;
+				functionset	= "slider_nudge_up", 
+					CELLREDRAW, CELLENTER, CELLEXIT, CELLMOUSEDN, 
+					CELLMOUSEUP, CELLMOUSEMV, CELLFOCUSON, CELLFOCUSOFF;
+			}
+		}
+	}
+}
+
+
+Endcellfile

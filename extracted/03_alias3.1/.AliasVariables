@@ -1,0 +1,66 @@
+# Alias Variables File
+
+#
+# Default project which is entered when starting ALIAS
+#
+ALIAS_DEFAULT_PROJECT   = demo
+
+#
+# Remote Rendering Specifications
+#
+ALIAS_RENDER_ENGINE     = localhost
+ALIAS_RENDER_LOCATION   = user_data/demo
+
+#
+# Coordinate system may be either z_up or y_up
+#
+ALIAS_COORD_SYS         = z_up
+
+#
+# Scanner defaults
+#
+ALIAS_SCANNER_TYPE      = scanmaster    # Howtek Scanmaster
+ALIAS_SCANNER_HOST      = localhost
+
+#
+# Miscellaneous variables used for plotting from within ALIAS
+#
+#ALIAS_PLOT_FILTER      = /u/demo/plot  # specialized custom plot program
+ALIAS_PLOT_TYPE         = postscript    # either postscript or hp
+ALIAS_PLOT_HOST         = localhost     # host to which plotter is connected
+ALIAS_PLOT_DEVICE       = PostScript    # lp destination name for plotter
+ALIAS_PLOT_OPTIONS      = -o-h          # options that are sent to lp
+
+#
+# ALIAS_QCR_TYPE is only needed if the encryption says that both the QCR
+# and QCR-Z are allowed to run on this machine
+#
+# ALIAS_QCR_TYPE        = QCRZ          # either QCR or QCRZ
+ALIAS_QCR_DELAY_TIME    = 30            # number of seconds of delay
+
+#
+# ALIAS_TEMPLATE_COMP indicates if components can be represented as templates
+#
+#ALIAS_TEMPLATE_COMP     = on
+
+#
+# ALIAS_TAPE_DEVICE indicates the tape device to use when backing up and
+# restoring user projects. The only place this variable is used is by the
+# brup (Backup and Restore User Projects) script (located in the etc directory).
+#
+#ALIAS_TAPE_DEVICE        = /dev/tape
+
+#
+# If you find that the brup script does not meet your needs, you may define
+# your own customized tape filter with ALIAS_TAPE_FILTER. If this variable
+# is defined, it must specify the full pathname of your backup script.
+# See /usr/alias/etc/brup for details on how the script is invoked from the
+# ALIAS package.
+#
+#ALIAS_TAPE_FILTER        = /usr/a3demo/backup.sh
+
+# The variable ALIAS_CHECKPOINTS, when set to a positive integer <num> will
+# automatically save all data (model, animation, shaders) to disk every <num>
+# menu selections. A value of 10 is recommended for complex models and a value
+# of 50 for simple models. The default value of 0 disables this feature.
+ALIAS_CHECKPOINTS         = 0

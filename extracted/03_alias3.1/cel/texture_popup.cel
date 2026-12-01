@@ -1,0 +1,57 @@
+Startcellfile
+
+window {
+	name = "texture_popup.cel";
+	loc = 439, 311;
+	size = 82, 89;
+	displaymode = POP;
+	functionset = "white_popups",
+			CELLOPEN;
+
+	cell {
+		name = "delete";
+		type = ED_POPUPENTRY;
+		loc	= 0, 66;
+		size	= 82, 23;
+		label	= 14, 7, "Delete";
+		functionset	= "popup_eventhandler", 
+			CELLREDRAW, CELLENTER, CELLEXIT, CELLMOUSEUP, 
+			CELLFOCUSON, CELLFOCUSOFF;
+	}
+
+	cell {
+		name = "new";
+		type = ED_POPUPENTRY;
+		loc	= 0, 0;
+		size	= 82, 23;
+		label	= 28, 7, "New";
+		functionset	= "popup_eventhandler", 
+			CELLREDRAW, CELLENTER, CELLEXIT, CELLMOUSEUP, 
+			CELLFOCUSON, CELLFOCUSOFF;
+	}
+
+	cell {
+		name = "edit";
+		type = ED_POPUPENTRY;
+		loc	= 0, 22;
+		size	= 82, 23;
+		label	= 23, 7, "Edit";
+		functionset	= "popup_eventhandler", 
+			CELLREDRAW, CELLENTER, CELLEXIT, CELLMOUSEUP, 
+			CELLFOCUSON, CELLFOCUSOFF;
+	}
+
+	cell {
+		name = "browse";
+		type = ED_POPUPENTRY;
+		loc	= 0, 44;
+		size	= 82, 23;
+		label	= 14, 7, "Browse";
+		functionset	= "popup_eventhandler", 
+			CELLREDRAW, CELLENTER, CELLEXIT, CELLMOUSEUP, 
+			CELLFOCUSON, CELLFOCUSOFF;
+	}
+}
+
+
+Endcellfile

@@ -1,0 +1,241 @@
+DEFINITION
+    output = "pix/spider";
+    xleft = 0; xright = 639;
+    ylow  = 0; yhigh  = 485;
+    aalevelmax = 2;
+    aathreshold = 160.000000;
+    aawidth = 1;
+    aalevelmin = 1;
+    up = yaxis;
+    startframe = 1.000000;
+    endframe   = 200.000000;
+    byframe    = 1.000000;
+
+    scalar CosC(0);
+    scalar SinC(0);
+    scalar alpha1(0);
+    scalar alpha2(0);
+    scalar difx(0);
+    scalar dify(0);
+    scalar dl(0);
+    scalar dl2(0);
+    scalar dt(0);
+    scalar dx(0);
+    scalar dy(0);
+    scalar dz(0);
+    scalar frac(0);
+    scalar groundsize( 8.0 );
+    scalar last(0);
+    scalar legangle(0);
+    scalar legoffset(0);
+    scalar legphase(0);
+    scalar nleg(0);
+    scalar numleg( 8.0 );
+    scalar phi(0);
+    scalar range( 6.4 );
+    scalar reach2(0);
+    scalar upperleglen( 1.3 );
+    scalar lowerleglen( 1.7 );
+    scalar upperlegrad( 0.2 );
+    scalar lowerlegrad( 0.15);
+    scalar step( 0.6 );
+    scalar stepheight( 0.4 );
+    scalar stillfrac( 0.25 );
+    scalar stretch( 1.5 );
+    scalar time(0);
+    scalar totallen2(0);
+    scalar xd(0);
+    scalar xorg(0);
+    scalar yorg( 0.6 );
+    scalar zorg( 0.0 );
+    scalar xend(0);
+    scalar yend(0);
+    scalar zend(0);
+
+    shader Shader0( model=lambert, diffuse=0.8, color=(200.0, 150.0,  80.0));
+    shader Shader1( model=lambert, diffuse=0.7, color=(  0.0, 255.0,   0.0));
+
+    patch cylinder( shader = ( Shader0 ),
+                doublesided = TRUE, vclosed = TRUE, 
+                subdivide = uniform, divisions = (1.000000, 1.000000),
+                udegree = 3, vdegree = 3,
+                uknots = (-2.000000, -1.000000, 0.000000, 1.000000, 2.000000,
+                           3.000000),
+                vknots = (-0.333333, -0.166667, 0.000000, 0.166667, 0.333333,
+                           0.500000,  0.666667, 0.833333, 1.000000, 1.166667,
+                           1.333333),
+                cvs = ((cv( (-0.3,  1.500000, -0.519620), 1.000000),
+                        cv( (-0.6,  1.500000,  0.000000), 1.000000),
+                        cv( (-0.3,  1.500000,  0.519620), 1.000000),
+                        cv( ( 0.3,  1.500000,  0.519610), 1.000000),
+                        cv( ( 0.6,  1.500000,  0.000000), 1.000000),
+                        cv( ( 0.3,  1.500000, -0.519620), 1.000000),
+                        cv( (-0.3,  1.500000, -0.519620), 1.000000),
+                        cv( (-0.6,  1.500000,  0.000000), 1.000000),
+                        cv( (-0.3,  1.500000,  0.519620), 1.000000)),
+                       (cv( (-0.3,  0.500000, -0.519620), 1.000000),
+                        cv( (-0.6,  0.500000,  0.000000), 1.000000),
+                        cv( (-0.3,  0.500000,  0.519620), 1.000000),
+                        cv( ( 0.3,  0.500000,  0.519610), 1.000000),
+                        cv( ( 0.6,  0.500000,  0.000000), 1.000000),
+                        cv( ( 0.3,  0.500000, -0.519620), 1.000000),
+                        cv( (-0.3,  0.500000, -0.519620), 1.000000),
+                        cv( (-0.6,  0.500000,  0.000000), 1.000000),
+                        cv( (-0.3,  0.500000,  0.519620), 1.000000)),
+                       (cv( (-0.3, -0.500000, -0.519620), 1.000000),
+                        cv( (-0.6, -0.500000,  0.000000), 1.000000),
+                        cv( (-0.3, -0.500000,  0.519620), 1.000000),
+                        cv( ( 0.3, -0.500000,  0.519610), 1.000000),
+                        cv( ( 0.6, -0.500000,  0.000000), 1.000000),
+                        cv( ( 0.3, -0.500000, -0.519620), 1.000000),
+                        cv( (-0.3, -0.500000, -0.519620), 1.000000),
+                        cv( (-0.6, -0.500000,  0.000000), 1.000000),
+                        cv( (-0.3, -0.500000,  0.519620), 1.000000)),
+                       (cv( (-0.3, -1.500000, -0.519620), 1.000000),
+                        cv( (-0.6, -1.500000,  0.000000), 1.000000),
+                        cv( (-0.3, -1.500000,  0.519620), 1.000000),
+                        cv( ( 0.3, -1.500000,  0.519610), 1.000000),
+                        cv( ( 0.6, -1.500000,  0.000000), 1.000000),
+                        cv( ( 0.3, -1.500000, -0.519620), 1.000000),
+                        cv( (-0.3, -1.500000, -0.519620), 1.000000),
+                        cv( (-0.6, -1.500000,  0.000000), 1.000000),
+                        cv( (-0.3, -1.500000,  0.519620), 1.000000)))
+                 );
+
+
+MODEL
+
+{
+    translate(6.000000, 3.000000, 12.000000);
+    light (model = ambient, color = (100.000000, 100.000000, 100.000000));
+}
+{
+    camera ( eye   = (6.000000, 3.000000, 12.000000)
+        ,view  = (0.000000, 0.000000, 0.000000)
+        ,twist = 0.000000
+        ,fov   = (30.000000)
+        ,viewport = (0.000000, 639.000000, 0.000000, 485.000000)
+        ,aspect   = 1.316872
+        ,near = 0.100000
+        ,far = 10000.000000
+    );
+}
+
+time        = ((frame - 1.000000) / 160.000000);
+time        = (time * time);
+legoffset   = (0.500000 / 8.000000);
+totallen2   = ((upperleglen + lowerleglen) * (upperleglen + lowerleglen));
+
+for( nleg = 0.0; (nleg < numleg); nleg = nleg + 1.0; )
+{
+    legangle = (360.0 * ((nleg / numleg) + legoffset));
+    legphase = (nleg / 2.000000);
+    legphase = (legphase - floor( legphase ));
+    xorg = (time - 0.5) * range;
+    last = (floor( (xorg / step) - legphase ) + legphase) * step;
+    frac = ((xorg - last) / step);
+    if( frac < stillfrac )
+    {
+        xend = last;
+        yend = 0.0;
+    }
+    else
+    {
+        if ((frac > (1.000000 - stillfrac)))
+        {
+            xend = (last + step);
+            yend = 0.000000;
+        }
+        else
+        {
+            if ((frac < 0.500000))
+            {
+                dt   = (frac - stillfrac) / (0.5 - stillfrac);
+                xend = (last + (step * 0.5 * dt * dt));
+            }
+            else
+            {
+                dt   = ((1.0 - stillfrac) - frac) / (0.5 - stillfrac);
+                xend = (last + ((step * 0.5) * (1.0 + (1.0 - (dt * dt)))));
+            }
+            xd   = (1.000000 - ((2.000000 * (xend - last)) / step));
+            yend = (stepheight * (1.000000 - (xd * xd)));
+        }
+    }
+    xend = (xend + (stretch * sind( legangle )));
+    zend = (stretch * cosd( legangle ));
+    dx = (xend - xorg);
+    dy = (yend - yorg);
+    dz = (zend - zorg);
+    if ((dx == 0.000000))
+    {
+        phi = -90.000000;
+    }
+    else
+    {
+        phi = atan2d( -dz, dx );
+    }
+    dl2 = ((dx * dx) + (dz * dz));
+    dl = sqrt( dl2 );
+    reach2 = (dl2 + (dy * dy));
+    if ((reach2 < totallen2))
+    {
+        CosC = ((upperleglen*upperleglen) + (lowerleglen*lowerleglen) - reach2)
+             / (2.0 * upperleglen * lowerleglen);
+        SinC = sqrt( (1.0 - (CosC * CosC)) );
+        alpha2 = 180 + atan2d( SinC, CosC );
+    }
+    else
+    {
+        alpha2 = 0.0;
+    }
+    dify = (upperleglen + (lowerleglen * cosd( alpha2 )));
+    difx = (-lowerleglen * sind( alpha2 ));
+    alpha1 = atan2d( difx, dify );
+    alpha1 = (alpha1 + atan2d( dl, -dy ));
+    {
+        translate (xorg, yorg, zorg);
+        rotate    ( yaxis, phi);
+        rotate    ( zaxis, alpha1);
+        {
+            scale     (upperlegrad, upperleglen, upperlegrad);
+            translate (0.000000, -0.500000, 0.000000);
+            instance cylinder();
+        }
+        translate (0.000000, -upperleglen, 0.000000);
+        rotate    ( zaxis, alpha2);
+        {
+            scale     (lowerlegrad, lowerleglen, lowerlegrad);
+            translate (0.000000, -0.500000, 0.000000);
+            instance cylinder();
+        }
+    }
+}
+{
+    rotate    ( xaxis, -90.0);
+    scale     ((groundsize * 10.0), (groundsize * 10.0), 10.0);
+    patch( shader = ( Shader1 ),
+           doublesided = FALSE, 
+           subdivide = uniform, divisions = (1.0, 1.0),
+           udegree = 3, vdegree = 3,
+           uknots = (0.0, 0.0, 0.0, 1.0, 1.0, 1.0),
+           vknots = (0.0, 0.0, 0.0, 1.0, 1.0, 1.0),
+           cvs = ((cv( (-0.100000, -0.100000, 0.000000), 1.000000),
+                   cv( (-0.033333, -0.100000, 0.000000), 1.000000),
+                   cv( ( 0.033333, -0.100000, 0.000000), 1.000000),
+                   cv( ( 0.100000, -0.100000, 0.000000), 1.000000)),
+                  (cv( (-0.100000, -0.033333, 0.000000), 1.000000),
+                   cv( (-0.033333, -0.033333, 0.000000), 1.000000),
+                   cv( ( 0.033333, -0.033333, 0.000000), 1.000000),
+                   cv( ( 0.100000, -0.033333, 0.000000), 1.000000)),
+                  (cv( (-0.100000,  0.033333, 0.000000), 1.000000),
+                   cv( (-0.033333,  0.033333, 0.000000), 1.000000),
+                   cv( ( 0.033333,  0.033333, 0.000000), 1.000000),
+                   cv( ( 0.100000,  0.033333, 0.000000), 1.000000)),
+                  (cv( (-0.100000,  0.100000, 0.000000), 1.000000),
+                   cv( (-0.033333,  0.100000, 0.000000), 1.000000),
+                   cv( ( 0.033333,  0.100000, 0.000000), 1.000000),
+                   cv( ( 0.100000,  0.100000, 0.000000), 1.000000))
+                 )
+         );
+}

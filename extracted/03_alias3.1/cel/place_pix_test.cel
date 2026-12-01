@@ -1,0 +1,19 @@
+Startcellfile
+
+window {
+	name = "place_pix_test";
+	loc = 371, 405;
+	size = 137, 125;
+	displaymode = SINGLE;
+	functionset = "cell_redraw",
+			CELLREDRAW;
+	functionset = "place_pix_draw",
+			CELLREDRAW;
+	functionset = "window_close",
+			CELLMOUSEUP;
+	functionset = "window_free",
+			CELLMOUSEUP;
+}
+
+
+Endcellfile

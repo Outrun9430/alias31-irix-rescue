@@ -1,0 +1,10 @@
+image_path  /usr/fcc/demo/
+job_path  /usr/fcc/demo/pages/
+text_path  /usr/fcc/demo/text/
+aa_level  3
+page_units  inches
+page_out_res  100.000000
+page_xmeas  8.500000
+page_ymeas  11.000000
+page_xlen  0.000000
+page_ylen  0.000000

@@ -1,0 +1,34 @@
+#! /bin/csh 
+#
+# filename: shooter
+# purpose : This shell program will shoot a series of pix files composing
+#           an animation onto a video recording device.
+#
+# It must be called with arguments as follows:
+#
+#	arg 1 = root file name (may include a path)
+#	arg 2 = first file number
+#	arg 3 = last file number
+#
+if ( $#argv < 3 ) then
+	echo "Usage: ${0} root_file_name first_file last_file"
+	exit 0
+endif
+#
+set ROOTNAME = $1
+set COUNT    = $2
+set START    = $2
+set LASTFILE = $3
+#
+# Make sure the Iris won't turn its screen off in the middle of things
+blanktime 0
+#
+while ( $COUNT <= $LASTFILE)
+#
+	loadnshoot ${ROOTNAME}.${COUNT}
+@	COUNT = $COUNT + 1
+#
+end
+#
+echo Shooting of files ${ROOTNAME}.${START} to ${ROOTNAME}.${LASTFILE} completed
+#

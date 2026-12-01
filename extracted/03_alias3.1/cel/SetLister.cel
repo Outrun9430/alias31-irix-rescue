@@ -1,0 +1,147 @@
+Startcellfile
+
+window {
+	name = "SetLister.cel";
+	loc = 328, 356;
+	size = 219, 357;
+	displaymode = DOUBLE;
+	functionset = "cell_redraw",
+			CELLREDRAW;
+	functionset = "cell_draw_border",
+			CELLREDRAW;
+
+	cell {
+		name = "top";
+		loc	= 0, 336;
+		size	= 219, 21;
+		label	= 10, 5, "Set list:";
+		functionset	= "window_frame_redraw", 
+			CELLREDRAW;
+		functionset	= "window_move", CELLMOUSEDN, CELLMOUSEUP, CELLMOUSEMV;
+		functionset	= "window_close","M:select", 
+			CELLMESSAGE;
+	}
+
+	cell {
+		name = "SetListerSbar";
+		loc	= 9, 9;
+		size	= 26, 324;
+		functionset	= "cellslider_eh","%f p0.000000 >0.000000 < 1.000000","M:changevalue", 
+			CELLMESSAGE, CELLOPEN, CELLCREATE, CELLFREE;
+		functionset	= "cell_redraw", 
+			CELLREDRAW;
+
+		cell {
+			name = "bar";
+			loc	= 3, 36;
+			size	= 20, 287;
+			functionset	= "cellsliderbar", 
+				CELLREDRAW, CELLENTER, CELLEXIT, CELLMOUSEDN, 
+				CELLMOUSEUP, CELLMOUSEMV;
+
+			cell {
+				name = "marker";
+				loc	= 0, 0;
+				size	= 20, 44;
+				functionset	= "cellslidermarker", 
+					CELLREDRAW;
+				functionset	= "cellsliderbar", CELLENTER, CELLEXIT, CELLMOUSEDN, 
+					CELLMOUSEUP, CELLMOUSEMV;
+			}
+		}
+
+		cell {
+			name = "step_up";
+			loc	= 3, 19;
+			size	= 20, 16;
+			functionset	= "slider_nudge_up", 
+				CELLREDRAW, CELLENTER, CELLMOUSEUP, CELLMOUSEMV;
+		}
+
+		cell {
+			name = "step_down";
+			loc	= 3, 2;
+			size	= 20, 16;
+			functionset	= "slider_nudge_down", 
+				CELLREDRAW, CELLENTER, CELLMOUSEUP, CELLMOUSEMV;
+		}
+	}
+
+	cell {
+		name = "SetListerList";
+		loc	= 36, 45;
+		size	= 174, 288;
+		functionset	= "cell_lister_eh","0 1","M:changevalue", 
+			CELLMESSAGE, CELLCREATE, CELLFREE;
+		functionset	= "set_lister_eh", CELLOPEN, 
+			CELLCLOSE, CELLFREE;
+		functionset	= "lister_attach_vertsbar","SetListerSbar", CELLOPEN;
+		functionset	= "set_lister_select","M:select", CELLMESSAGE;
+		functionset	= "cell_redraw", CELLREDRAW;
+
+		cell {
+			name = "SetListerEntry";
+			loc	= 0, 64;
+			size	= 174, 18;
+			functionset	= "cell_continuous_button", 
+				CELLREDRAW, CELLENTER, CELLEXIT, CELLMOUSEUP;
+		}
+	}
+
+	cell {
+		name = "right";
+		loc	= 213, 5;
+		size	= 6, 331;
+		functionset	= "window_frame_redraw", 
+			CELLREDRAW;
+		functionset	= "window_move", CELLMOUSEDN, CELLMOUSEUP, CELLMOUSEMV;
+	}
+
+	cell {
+		name = "bottom";
+		loc	= 0, 0;
+		size	= 219, 6;
+		functionset	= "window_frame_redraw", 
+			CELLREDRAW;
+		functionset	= "window_move", CELLMOUSEDN, CELLMOUSEUP, CELLMOUSEMV;
+	}
+
+	cell {
+		name = "left";
+		loc	= 0, 5;
+		size	= 6, 331;
+		functionset	= "window_frame_redraw", 
+			CELLREDRAW;
+		functionset	= "window_move", CELLMOUSEDN, CELLMOUSEUP, CELLMOUSEMV;
+	}
+
+	cell {
+		name = "left";
+		loc	= 36, 9;
+		size	= 174, 35;
+		functionset	= "cell_redraw", 
+			CELLREDRAW;
+		functionset	= "set_lister_button","M:select", CELLMESSAGE;
+
+		cell {
+			name = "On";
+			loc	= 3, 3;
+			size	= 82, 29;
+			label	= 16, 10, "All On";
+			functionset	= "cell_momentary_button", 
+				CELLREDRAW, CELLENTER, CELLEXIT, CELLMOUSEUP;
+		}
+
+		cell {
+			name = "Off";
+			loc	= 89, 3;
+			size	= 82, 29;
+			label	= 12, 10, "All Off";
+			functionset	= "cell_momentary_button", 
+				CELLREDRAW, CELLENTER, CELLEXIT, CELLMOUSEUP;
+		}
+	}
+}
+
+
+Endcellfile

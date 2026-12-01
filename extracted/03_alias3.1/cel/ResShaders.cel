@@ -1,0 +1,213 @@
+Startcellfile
+
+window {
+	name = "ResidentShaders";
+	loc = 376, 476;
+	size = 169, 273;
+	displaymode = DOUBLE;
+	functionset = "window_clear",
+			CELLREDRAW;
+	functionset = "cell_redraw",
+			CELLREDRAW;
+
+	cell {
+		name = "right";
+		loc	= 160, 9;
+		size	= 9, 238;
+		functionset	= "window_frame_redraw", 
+			CELLREDRAW;
+		functionset	= "window_move", CELLMOUSEDN, CELLMOUSEUP, CELLMOUSEMV;
+	}
+
+	cell {
+		name = "bottom";
+		loc	= 0, 0;
+		size	= 169, 9;
+		functionset	= "window_frame_redraw", 
+			CELLREDRAW;
+		functionset	= "window_move", CELLMOUSEDN, CELLMOUSEUP, CELLMOUSEMV;
+	}
+
+	cell {
+		name = "left";
+		loc	= 0, 9;
+		size	= 9, 238;
+		functionset	= "window_frame_redraw", 
+			CELLREDRAW;
+		functionset	= "window_move", CELLMOUSEDN, CELLMOUSEUP, CELLMOUSEMV;
+	}
+
+	cell {
+		name = "top";
+		loc	= 0, 247;
+		size	= 169, 26;
+		functionset	= "window_frame_redraw", 
+			CELLREDRAW;
+		functionset	= "window_move", CELLMOUSEDN, CELLMOUSEUP, CELLMOUSEMV;
+
+		cell {
+			name = "(null)";
+			loc	= 32, 3;
+			size	= 132, 20;
+			label	= 26, 5, "Shaders";
+			functionset	= "cell_TITLEredraw", 
+				CELLREDRAW;
+			functionset	= "window_move", CELLMOUSEDN, CELLMOUSEUP, CELLMOUSEMV;
+		}
+
+		cell {
+			name = "(null)";
+			loc	= 6, 5;
+			size	= 14, 15;
+			functionset	= "close_box","M:closed", 
+				CELLMESSAGE, CELLREDRAW, CELLENTER, CELLEXIT, 
+				CELLMOUSEUP, CELLCLOSE, CELLFREE;
+		}
+	}
+
+	cell {
+		name = "outval";
+		loc	= 8, 8;
+		size	= 153, 239;
+		functionset	= "res_shader_list_eh","M:select", 
+			CELLMESSAGE;
+
+		cell {
+			name = "List area";
+			loc	= 27, 113;
+			size	= 122, 123;
+			functionset	= "text_lister_eh","M:changevalue", 
+				CELLMESSAGE, CELLREDRAW, CELLEXIT, CELLMOUSEDN, 
+				CELLMOUSEUP, CELLMOUSEMV, CELLCREATE, CELLFREE;
+			functionset	= "attach_res_shaders", CELLCREATE;
+			functionset	= "text_lister_attach_sbar","Scroll bar", 
+				CELLOPEN;
+		}
+
+		cell {
+			name = "Scroll bar";
+			loc	= 0, 87;
+			size	= 24, 151;
+			functionset	= "cell_eventhandler","M:changevalue", 
+				CELLREDRAW;
+			functionset	= "cellslider_eh","%d p0 >0 < 100","M:changevalue", CELLMESSAGE, CELLOPEN, CELLCREATE, 
+				CELLFREE;
+			functionset	= "slider_client_relay","M:changevalue", CELLMESSAGE;
+
+			cell {
+				name = "bar";
+				loc	= 3, 28;
+				size	= 18, 120;
+				functionset	= "cell_HIGHredraw", 
+					CELLREDRAW;
+				functionset	= "cellsliderbar", CELLENTER, CELLEXIT, CELLMOUSEDN, 
+					CELLMOUSEUP, CELLMOUSEMV;
+
+				cell {
+					name = "marker";
+					loc	= 0, 64;
+					size	= 18, 21;
+					functionset	= "cellslidermarker", 
+						CELLREDRAW;
+					functionset	= "cellsliderbar", CELLENTER, CELLEXIT, CELLMOUSEDN, 
+						CELLMOUSEUP, CELLMOUSEMV;
+				}
+			}
+
+			cell {
+				name = "step down";
+				loc	= 2, 2;
+				size	= 20, 11;
+				functionset	= "slider_nudge_down", 
+					CELLREDRAW, CELLENTER, CELLEXIT, CELLMOUSEDN, 
+					CELLMOUSEUP, CELLMOUSEMV, CELLFOCUSON, CELLFOCUSOFF;
+			}
+
+			cell {
+				name = "step up";
+				loc	= 2, 14;
+				size	= 20, 12;
+				functionset	= "slider_nudge_up", 
+					CELLREDRAW, CELLENTER, CELLEXIT, CELLMOUSEDN, 
+					CELLMOUSEUP, CELLMOUSEMV, CELLFOCUSON, CELLFOCUSOFF;
+			}
+		}
+
+		cell {
+			name = "selection";
+			state = PICKED;
+			loc	= 27, 87;
+			size	= 122, 23;
+			functionset	= "cell_redraw", 
+				CELLREDRAW;
+		}
+
+		cell {
+			name = "delete active";
+			loc	= 0, 26;
+			size	= 75, 33;
+			label	= 8, 18, "Delete";
+			label	= 9, 5, "Active";
+			functionset	= "cell_momentary_button", 
+				CELLREDRAW, CELLENTER, CELLEXIT, CELLMOUSEUP;
+		}
+
+		cell {
+			name = "delete non ref.";
+			loc	= 74, 26;
+			size	= 79, 33;
+			label	= 13, 18, "Delete";
+			label	= 7, 5, "Non Ref.";
+			functionset	= "cell_momentary_button", 
+				CELLREDRAW, CELLENTER, CELLEXIT, CELLMOUSEUP;
+		}
+
+		cell {
+			name = "new";
+			loc	= 0, 58;
+			size	= 52, 25;
+			label	= 6, 9, "New";
+			functionset	= "cell_momentary_button", 
+				CELLREDRAW, CELLENTER, CELLEXIT, CELLMOUSEUP;
+		}
+
+		cell {
+			name = "assign";
+			loc	= 74, 0;
+			size	= 79, 27;
+			label	= 12, 8, "Assign";
+			functionset	= "cell_momentary_button", 
+				CELLREDRAW, CELLENTER, CELLEXIT, CELLMOUSEUP;
+		}
+
+		cell {
+			name = "edit";
+			loc	= 51, 58;
+			size	= 54, 25;
+			label	= 9, 8, "Edit";
+			functionset	= "cell_momentary_button", 
+				CELLREDRAW, CELLENTER, CELLEXIT, CELLMOUSEUP;
+		}
+
+		cell {
+			name = "objs";
+			loc	= 103, 58;
+			size	= 50, 25;
+			label	= 7, 8, "Objs";
+			functionset	= "cell_momentary_button", 
+				CELLREDRAW, CELLENTER, CELLEXIT, CELLMOUSEUP;
+		}
+
+		cell {
+			name = "pick";
+			loc	= 0, 0;
+			size	= 75, 27;
+			label	= 19, 8, "Pick";
+			functionset	= "cell_momentary_button", 
+				CELLREDRAW, CELLENTER, CELLEXIT, CELLMOUSEUP;
+		}
+	}
+}
+
+
+Endcellfile

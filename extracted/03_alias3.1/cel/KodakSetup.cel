@@ -1,0 +1,487 @@
+Startcellfile
+
+window {
+	name = "KodakSetup.cel";
+	loc = 415, 478;
+	size = 736, 310;
+	displaymode = RGBDOUBLE;
+	functionset = "kodak_window_init",
+			CELLCREATE, CELLOPEN;
+	functionset = "cell_redraw",
+			CELLREDRAW;
+	functionset = "cell_draw_border",
+			CELLREDRAW;
+
+	cell {
+		name = "bottom";
+		loc	= 0, 0;
+		size	= 736, 6;
+		functionset	= "window_frame_redraw", 
+			CELLREDRAW;
+		functionset	= "window_move", CELLMOUSEDN, CELLMOUSEUP, CELLMOUSEMV;
+	}
+
+	cell {
+		name = "top";
+		loc	= 0, 289;
+		size	= 736, 21;
+		label	= 442, 5, "Paper Size:";
+		functionset	= "kodak_changevalue","M:select", 
+			CELLMESSAGE;
+		functionset	= "window_frame_redraw", CELLREDRAW;
+		functionset	= "window_move", CELLMOUSEDN, CELLMOUSEUP, 
+			CELLMOUSEMV;
+
+		cell {
+			name = "title";
+			loc	= 8, 2;
+			size	= 253, 18;
+			label	= 7, 3, "KODAK XL7700 Print Setup";
+			functionset	= "cell_label_redraw", 
+				CELLREDRAW;
+			functionset	= "window_move", CELLMOUSEDN, CELLMOUSEUP, CELLMOUSEMV;
+		}
+
+		cell {
+			name = "papersize";
+			type = ED_MOMENTARY_BUTTON;
+			loc	= 542, 0;
+			size	= 122, 20;
+			label	= 28, 4, "8.5 x 11";
+			functionset	= "cell_momentary_button", 
+				CELLREDRAW, CELLENTER, CELLEXIT, CELLMOUSEUP;
+		}
+	}
+
+	cell {
+		name = "right";
+		loc	= 732, 6;
+		size	= 4, 283;
+		functionset	= "window_frame_redraw", 
+			CELLREDRAW;
+		functionset	= "window_move", CELLMOUSEDN, CELLMOUSEUP, CELLMOUSEMV;
+	}
+
+	cell {
+		name = "left";
+		loc	= 0, 6;
+		size	= 4, 283;
+		functionset	= "window_frame_redraw", 
+			CELLREDRAW;
+		functionset	= "window_move", CELLMOUSEDN, CELLMOUSEUP, CELLMOUSEMV;
+	}
+
+	cell {
+		name = "control";
+		loc	= 9, 86;
+		size	= 463, 169;
+		label	= 8, 36, "Annotation String:";
+		functionset	= "cell_TITLEredraw", 
+			CELLREDRAW;
+		functionset	= "kodak_changevalue","M:changevalue","M:select","M:change_end", CELLMESSAGE;
+
+		cell {
+			name = "density";
+			type = ED_SLIDER;
+			loc	= 6, 104;
+			size	= 166, 29;
+			label	= 19, 11, "Density";
+			functionset	= "cell_eventhandler", 
+				CELLREDRAW;
+			functionset	= "cellslider_eh","%d p1 >0 <2","M:changevalue", CELLMESSAGE, CELLOPEN, CELLCREATE, 
+				CELLFREE;
+
+			cell {
+				name = "total";
+				type = ED_SLIDER;
+				loc	= 91, 7;
+				size	= 75, 22;
+				functionset	= "input_eventhandler","%d >0 < 2","M:changevalue", 
+					CELLMESSAGE, CELLREDRAW, CELLKEYBD, CELLMOUSEDN, 
+					CELLMOUSEUP, CELLMOUSEMV, CELLOPEN, CELLCREATE, CELLFREE, 
+					CELLFOCUSON, CELLFOCUSOFF;
+			}
+
+			cell {
+				name = "bar";
+				type = ED_SLIDERBAR;
+				loc	= 91, 0;
+				size	= 75, 8;
+				functionset	= "cellsliderbar", 
+					CELLREDRAW, CELLENTER, CELLEXIT, CELLMOUSEDN, 
+					CELLMOUSEUP, CELLMOUSEMV;
+
+				cell {
+					name = "marker";
+					type = ED_SLIDERMARKER;
+					loc	= 0, 0;
+					size	= 6, 8;
+					functionset	= "cellslidermarker", 
+						CELLREDRAW;
+					functionset	= "cellsliderbar", CELLENTER, CELLEXIT, CELLMOUSEDN, 
+						CELLMOUSEUP, CELLMOUSEMV;
+				}
+			}
+		}
+
+		cell {
+			name = "gamma";
+			type = ED_SLIDER;
+			loc	= 6, 135;
+			size	= 166, 29;
+			label	= 19, 12, "Gamma";
+			functionset	= "cell_eventhandler", 
+				CELLREDRAW;
+			functionset	= "cellslider_eh","%f p0.0 >0.1 < 10.0","M:changevalue","M:change_end", CELLMESSAGE, CELLOPEN, CELLCREATE, 
+				CELLFREE;
+
+			cell {
+				name = "total";
+				type = ED_SLIDER;
+				loc	= 91, 7;
+				size	= 75, 22;
+				functionset	= "input_eventhandler","%f p2 >0.01 < 10.0","M:changevalue", 
+					CELLMESSAGE, CELLREDRAW, CELLKEYBD, CELLMOUSEDN, 
+					CELLMOUSEUP, CELLMOUSEMV, CELLOPEN, CELLCREATE, CELLFREE, 
+					CELLFOCUSON, CELLFOCUSOFF;
+			}
+
+			cell {
+				name = "bar";
+				type = ED_SLIDERBAR;
+				loc	= 91, 0;
+				size	= 75, 8;
+				functionset	= "cellsliderbar", 
+					CELLREDRAW, CELLENTER, CELLEXIT, CELLMOUSEDN, 
+					CELLMOUSEUP, CELLMOUSEMV;
+
+				cell {
+					name = "marker";
+					type = ED_SLIDERMARKER;
+					loc	= 0, 0;
+					size	= 6, 8;
+					functionset	= "cellslidermarker", 
+						CELLREDRAW;
+					functionset	= "cellsliderbar", CELLENTER, CELLEXIT, CELLMOUSEDN, 
+						CELLMOUSEUP, CELLMOUSEMV;
+				}
+			}
+		}
+
+		cell {
+			name = "scale";
+			type = ED_SLIDER;
+			loc	= 179, 135;
+			size	= 166, 29;
+			label	= 19, 10, "Scale";
+			functionset	= "cell_eventhandler", 
+				CELLREDRAW;
+			functionset	= "cellslider_eh","%f p0.01 >0.5 <4.0","M:changevalue", CELLMESSAGE, CELLOPEN, CELLCREATE, 
+				CELLFREE;
+
+			cell {
+				name = "total";
+				type = ED_SLIDER;
+				loc	= 91, 7;
+				size	= 75, 22;
+				functionset	= "input_eventhandler","%f p2 >0.5 <4.0","M:changevalue", 
+					CELLMESSAGE, CELLREDRAW, CELLKEYBD, CELLMOUSEDN, 
+					CELLMOUSEUP, CELLMOUSEMV, CELLOPEN, CELLCREATE, CELLFREE, 
+					CELLFOCUSON, CELLFOCUSOFF;
+			}
+
+			cell {
+				name = "bar";
+				type = ED_SLIDERBAR;
+				loc	= 91, 0;
+				size	= 75, 8;
+				functionset	= "cellsliderbar", 
+					CELLREDRAW, CELLENTER, CELLEXIT, CELLMOUSEDN, 
+					CELLMOUSEUP, CELLMOUSEMV;
+
+				cell {
+					name = "marker";
+					type = ED_SLIDERMARKER;
+					loc	= 0, 0;
+					size	= 6, 8;
+					functionset	= "cellslidermarker", 
+						CELLREDRAW;
+					functionset	= "cellsliderbar", CELLENTER, CELLEXIT, CELLMOUSEDN, 
+						CELLMOUSEUP, CELLMOUSEMV;
+				}
+			}
+		}
+
+		cell {
+			name = "timestamp";
+			type = ED_CONTINUOUS_BUTTON;
+			loc	= 353, 42;
+			size	= 105, 29;
+			label	= 10, 9, "Time Stamp";
+			functionset	= "cell_continuous_button", 
+				CELLREDRAW, CELLENTER, CELLEXIT, CELLMOUSEUP;
+		}
+
+		cell {
+			name = "rotate";
+			type = ED_CONTINUOUS_BUTTON;
+			loc	= 353, 104;
+			size	= 105, 29;
+			label	= 26, 9, "Rotate";
+			functionset	= "cell_continuous_button", 
+				CELLREDRAW, CELLENTER, CELLEXIT, CELLMOUSEUP;
+		}
+
+		cell {
+			name = "centre";
+			type = ED_CONTINUOUS_BUTTON;
+			loc	= 353, 73;
+			size	= 105, 29;
+			label	= 26, 9, "Center";
+			functionset	= "cell_continuous_button", 
+				CELLREDRAW, CELLENTER, CELLEXIT, CELLMOUSEUP;
+		}
+
+		cell {
+			name = "mirror";
+			type = ED_CONTINUOUS_BUTTON;
+			loc	= 353, 135;
+			size	= 105, 29;
+			label	= 26, 9, "Mirror";
+			functionset	= "cell_continuous_button", 
+				CELLREDRAW, CELLENTER, CELLEXIT, CELLMOUSEUP;
+		}
+
+		cell {
+			name = "yscale";
+			type = ED_SLIDER;
+			loc	= 179, 73;
+			size	= 166, 29;
+			label	= 19, 10, "Y Scale";
+			functionset	= "cell_eventhandler", 
+				CELLREDRAW;
+			functionset	= "cellslider_eh","%f p0.01 >0.5 <4.0","M:changevalue", CELLMESSAGE, CELLOPEN, CELLCREATE, 
+				CELLFREE;
+
+			cell {
+				name = "total";
+				type = ED_SLIDER;
+				loc	= 91, 7;
+				size	= 75, 22;
+				functionset	= "input_eventhandler","%f p2 >0.5 <4.0","M:changevalue", 
+					CELLMESSAGE, CELLREDRAW, CELLKEYBD, CELLMOUSEDN, 
+					CELLMOUSEUP, CELLMOUSEMV, CELLOPEN, CELLCREATE, CELLFREE, 
+					CELLFOCUSON, CELLFOCUSOFF;
+			}
+
+			cell {
+				name = "bar";
+				type = ED_SLIDERBAR;
+				loc	= 91, 0;
+				size	= 75, 8;
+				functionset	= "cellsliderbar", 
+					CELLREDRAW, CELLENTER, CELLEXIT, CELLMOUSEDN, 
+					CELLMOUSEUP, CELLMOUSEMV;
+
+				cell {
+					name = "marker";
+					type = ED_SLIDERMARKER;
+					loc	= 0, 0;
+					size	= 6, 8;
+					functionset	= "cellslidermarker", 
+						CELLREDRAW;
+					functionset	= "cellsliderbar", CELLENTER, CELLEXIT, CELLMOUSEDN, 
+						CELLMOUSEUP, CELLMOUSEMV;
+				}
+			}
+		}
+
+		cell {
+			name = "enhance";
+			type = ED_SLIDER;
+			loc	= 6, 73;
+			size	= 166, 29;
+			label	= 19, 11, "Enhance";
+			functionset	= "cell_eventhandler", 
+				CELLREDRAW;
+			functionset	= "cellslider_eh","%d p1 >0 < 4","M:changevalue", CELLMESSAGE, CELLOPEN, CELLCREATE, 
+				CELLFREE;
+
+			cell {
+				name = "total";
+				type = ED_SLIDER;
+				loc	= 91, 7;
+				size	= 75, 22;
+				functionset	= "input_eventhandler","%d >0 < 4","M:changevalue", 
+					CELLMESSAGE, CELLREDRAW, CELLKEYBD, CELLMOUSEDN, 
+					CELLMOUSEUP, CELLMOUSEMV, CELLOPEN, CELLCREATE, CELLFREE, 
+					CELLFOCUSON, CELLFOCUSOFF;
+			}
+
+			cell {
+				name = "bar";
+				type = ED_SLIDERBAR;
+				loc	= 91, 0;
+				size	= 75, 8;
+				functionset	= "cellsliderbar", 
+					CELLREDRAW, CELLENTER, CELLEXIT, CELLMOUSEDN, 
+					CELLMOUSEUP, CELLMOUSEMV;
+
+				cell {
+					name = "marker";
+					type = ED_SLIDERMARKER;
+					loc	= 0, 0;
+					size	= 6, 8;
+					functionset	= "cellslidermarker", 
+						CELLREDRAW;
+					functionset	= "cellsliderbar", CELLENTER, CELLEXIT, CELLMOUSEDN, 
+						CELLMOUSEUP, CELLMOUSEMV;
+				}
+			}
+		}
+
+		cell {
+			name = "annotate";
+			type = ED_EDITABLE;
+			loc	= 4, 4;
+			size	= 455, 24;
+			functionset	= "input_eventhandler","%s","M:changevalue", 
+				CELLMESSAGE, CELLREDRAW, CELLKEYBD, CELLMOUSEDN, 
+				CELLMOUSEUP, CELLMOUSEMV, CELLOPEN, CELLCREATE, CELLFREE, 
+				CELLFOCUSON, CELLFOCUSOFF;
+		}
+
+		cell {
+			name = "xscale";
+			type = ED_SLIDER;
+			loc	= 179, 104;
+			size	= 166, 29;
+			label	= 18, 11, "X Scale";
+			functionset	= "cell_eventhandler", 
+				CELLREDRAW;
+			functionset	= "cellslider_eh","%f p0.01 >0.5 <4.0","M:changevalue", CELLMESSAGE, CELLOPEN, CELLCREATE, 
+				CELLFREE;
+
+			cell {
+				name = "total";
+				type = ED_SLIDER;
+				loc	= 91, 7;
+				size	= 75, 22;
+				functionset	= "input_eventhandler","%f p2 >0.5 <4.0","M:changevalue", 
+					CELLMESSAGE, CELLREDRAW, CELLKEYBD, CELLMOUSEDN, 
+					CELLMOUSEUP, CELLMOUSEMV, CELLOPEN, CELLCREATE, CELLFREE, 
+					CELLFOCUSON, CELLFOCUSOFF;
+			}
+
+			cell {
+				name = "bar";
+				type = ED_SLIDERBAR;
+				loc	= 91, 0;
+				size	= 75, 8;
+				functionset	= "cellsliderbar", 
+					CELLREDRAW, CELLENTER, CELLEXIT, CELLMOUSEDN, 
+					CELLMOUSEUP, CELLMOUSEMV;
+
+				cell {
+					name = "marker";
+					type = ED_SLIDERMARKER;
+					loc	= 0, 0;
+					size	= 6, 8;
+					functionset	= "cellslidermarker", 
+						CELLREDRAW;
+					functionset	= "cellsliderbar", CELLENTER, CELLEXIT, CELLMOUSEDN, 
+						CELLMOUSEUP, CELLMOUSEMV;
+				}
+			}
+		}
+	}
+
+	cell {
+		name = "print";
+		type = ED_MOMENTARY_BUTTON;
+		loc	= 9, 30;
+		size	= 112, 53;
+		label	= 34, 19, "PRINT";
+		functionset	= "cell_momentary_button", 
+			CELLREDRAW, CELLENTER, CELLEXIT, CELLMOUSEUP;
+		functionset	= "kodak_do_action", 
+			CELLMOUSEUP;
+	}
+
+	cell {
+		name = "testpage";
+		type = ED_MOMENTARY_BUTTON;
+		loc	= 126, 30;
+		size	= 112, 53;
+		label	= 16, 19, "TEST PAGE";
+		functionset	= "cell_momentary_button", 
+			CELLREDRAW, CELLENTER, CELLEXIT, CELLMOUSEUP;
+		functionset	= "kodak_do_action", 
+			CELLMOUSEUP;
+	}
+
+	cell {
+		name = "calibrate";
+		type = ED_MOMENTARY_BUTTON;
+		loc	= 243, 30;
+		size	= 112, 53;
+		label	= 16, 19, "CALIBRATE";
+		functionset	= "cell_momentary_button", 
+			CELLREDRAW, CELLENTER, CELLEXIT, CELLMOUSEUP;
+		functionset	= "kodak_do_action", 
+			CELLMOUSEUP;
+	}
+
+	cell {
+		name = "cancel";
+		type = ED_MOMENTARY_BUTTON;
+		loc	= 360, 30;
+		size	= 112, 53;
+		label	= 29, 19, " QUIT ";
+		functionset	= "cell_momentary_button", 
+			CELLREDRAW, CELLENTER, CELLEXIT, CELLMOUSEUP;
+		functionset	= "kodak_do_action", 
+			CELLMOUSEUP;
+	}
+
+	cell {
+		name = "filedialog";
+		loc	= 9, 260;
+		size	= 463, 25;
+		label	= 12, 7, "\nFile:";
+		functionset	= "cell_TITLEredraw", 
+			CELLREDRAW;
+		functionset	= "kodak_changevalue","M:changevalue", CELLMESSAGE;
+
+		cell {
+			name = "file";
+			type = ED_EDITABLE;
+			loc	= 68, 0;
+			size	= 395, 25;
+			functionset	= "input_eventhandler","%s","M:changevalue", 
+				CELLMESSAGE, CELLREDRAW, CELLKEYBD, CELLMOUSEDN, 
+				CELLMOUSEUP, CELLMOUSEMV, CELLOPEN, CELLCREATE, CELLFREE, 
+				CELLFOCUSON, CELLFOCUSOFF;
+		}
+	}
+
+	cell {
+		name = "feedback area";
+		state = PICKED;
+		loc	= 474, 30;
+		size	= 256, 256;
+		functionset	= "kodak_feedback_area","M:scale","M:gamma", 
+			CELLMESSAGE, CELLREDRAW;
+	}
+
+	cell {
+		name = "message area";
+		loc	= 9, 8;
+		size	= 721, 19;
+		functionset	= "cell_TITLEredraw", 
+			CELLREDRAW;
+	}
+}
+
+
+Endcellfile

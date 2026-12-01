@@ -1,0 +1,14 @@
+#
+# This contains all the valid video output systems that are reachable
+# from this host. The first line is the default video output system.
+# The format of each line is as follows:
+#
+# <video device> <record device> <host name> <descriptive text>
+#
+# Each field is whitespace separated and the first three fields can't
+# have any white space in them.
+
+#
+# preview animations on the local console
+#
+sgi_ntsc_hires none localhost Preview animation on local console

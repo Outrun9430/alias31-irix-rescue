@@ -1,0 +1,16 @@
+Note regarding demo copy of Full Color Publisher:
+
+1.  All images saved with the demo copy will contain a big
+    red X through them.
+
+2.  Only one font (Times-Roman) is supplied with the demo copy.
+
+3.  Full Color Publisher (FCP) looks for images in an "Image Path".
+    The image path upon startup is set to the directory
+    where the Alias 3D demo images are.
+
+4.  Since FCP can work with many different types of images, it
+    uses the extension part of the name to tell the type.
+    Therefore the Alias images should have .als added to the
+    names for them to be recognized by FCP.
+

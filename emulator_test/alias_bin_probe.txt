@@ -1,0 +1,117 @@
+end
+== RGBpixels
+./RGBpixels: No encrypted string appropriate for `IRIS' in `/usr/alias/sys/install/en'
+== abekas
+./abekas: No encrypted string appropriate for `IRIS' in `/usr/alias/sys/install/en'
+== acquire
+                             a c q u i r e
+PURPOSE: Acquire images from some video input source and store them in
+== addlf
+./addlf: No encrypted string appropriate for `IRIS' in `/usr/alias/sys/install/en'
+== alias3
+ALIAS: No encrypted string appropriate for `IRIS' in `/usr/alias/sys/install/en'
+== alias_print
+The lp device named "kodak" does not appear to exist
+== ava_decode
+./ava_decode: No encrypted string appropriate for `IRIS' in `/usr/alias/sys/install/en'
+== ava_encode
+./ava_encode: No encrypted string appropriate for `IRIS' in `/usr/alias/sys/install/en'
+== beep
+./beep: No encrypted string appropriate for `IRIS' in `/usr/alias/sys/install/en'
+== cad_type
+./cad_type: No encrypted string appropriate for `IRIS' in `/usr/alias/sys/install/en'
+== convert
+./convert: No encrypted string appropriate for `IRIS' in `/usr/alias/sys/install/en'
+== dellf
+./dellf: No encrypted string appropriate for `IRIS' in `/usr/alias/sys/install/en'
+== dicrl
+./dicrl: No encrypted string appropriate for `IRIS' in `/usr/alias/sys/install/en'
+== dicrun
+./dicrun: No encrypted string appropriate for `IRIS' in `/usr/alias/sys/install/en'
+== dxf_info
+./dxf_info: No encrypted string appropriate for `IRIS' in `/usr/alias/sys/install/en'
+== fblast
+fblast: No encrypted string appropriate for `IRIS' in `/usr/alias/sys/install/en'
+== fdubner
+./fdubner: No encrypted string appropriate for `IRIS' in `/usr/alias/sys/install/en'
+== filace
+./filace: No encrypted string appropriate for `IRIS' in `/usr/alias/sys/install/en'
+== findit
+/_lout: Permission denied
+usage: rcp [-pv] f1 f2; or: rcp [-rpv] f1 ... fn directory
+== fpaste
+                                 f p a s t e
+               paste image files together in horizontal pieces
+== fqp
+Segmentation fault 
+== fromava
+/dev/ttyd2a: vPermission denieda
+_dec/dev/ttyd2: Permission denied
+== fstats
+./fstats: No encrypted string appropriate for `IRIS' in `/usr/alias/sys/install/en'
+== ftarga
+./ftarga: No encrypted string appropriate for `IRIS' in `/usr/alias/sys/install/en'
+== ftiff
+./ftiff: No encrypted string appropriate for `IRIS' in `/usr/alias/sys/install/en'
+== gamma
+Usage: Gamma <R scale> <G scale> <B scale> infile outfile
+== get_alias_variable
+Usage: ./get_alias_variable <variable name>
+== getid
+87978558229343
+== grab
+grab: No encrypted string appropriate for `IRIS' in `/usr/alias/sys/install/en'
+== harry
+./harry: No encrypted string appropriate for `IRIS' in `/usr/alias/sys/install/en'
+== iges_info
+./iges_info: No encrypted string appropriate for `IRIS' in `/usr/alias/sys/install/en'
+== kodaksetup
+./kodaksetup: No encrypted string appropriate for `IRIS' in `/usr/alias/sys/install/en'
+== matteRGB
+./matteRGB: No encrypted string appropriate for `IRIS' in `/usr/alias/sys/install/en'
+== paint
+DesignPaint: No encrypted string appropriate for `IRIS' in `/usr/alias/sys/install/en'
+== pixdiff
+./pixdiff: No encrypted string appropriate for `IRIS' in `/usr/alias/sys/install/en'
+== preview
+./preview: No encrypted string appropriate for `IRIS' in `/usr/alias/sys/install/en'
+== psplotf
+%!
+0.24 setlinewidth
+== qm_to_wire
+Input file: Unable to open .
+== raytracer
+Alias Ray Tracer, Version 3.1
+Raytracer: No encrypted string appropriate for `IRIS' in `/usr/alias/sys/install/en'
+== readrl
+./readrl: No encrypted string appropriate for `IRIS' in `/usr/alias/sys/install/en'
+== recon
+recon: No encrypted string appropriate for `IRIS' in `/usr/alias/sys/install/en'
+== record
+                           r e c o r d
+PURPOSE: record images onto some video output medium
+== renderer
+Alias Renderer, Version 3.1
+Renderer: No encrypted string appropriate for `IRIS' in `/usr/alias/sys/install/en'
+== renderit
+renderit@IRIS ERROR: could not determine picture filename, use -f option
+== scan
+./scan: No encrypted string appropriate for `IRIS' in `/usr/alias/sys/install/en'
+== showstereo
+./showstereo: No encrypted string appropriate for `IRIS' in `/usr/alias/sys/install/en'
+== sla
+sla: No encrypted string appropriate for `IRIS' in `/usr/alias/sys/install/en'
+== toava
+ava_encode: No encrypted string appropriate for `IRIS' in `/usr/alias/sys/install/en'
+/dev/ttyd2: Permission denied
+== v242_to_v3sdl
+main: can't open test for input
+== vda_info
+./vda_info: No encrypted string appropriate for `IRIS' in `/usr/alias/sys/install/en'
+== wireframer
+Alias Wireframer, Version 3.1
+Renderer: No encrypted string appropriate for `IRIS' in `/usr/alias/sys/install/en'
+== wrl
+./wrl: No encrypted string appropriate for `IRIS' in `/usr/alias/sys/install/en'
+IRIS a3demo-4% 
+[10s]

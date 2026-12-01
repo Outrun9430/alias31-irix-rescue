@@ -1,0 +1,85 @@
+DEFINITION
+    output = "pix/water_waves";
+    xleft = 0; xright = 639;
+    ylow  = 0; yhigh  = 485;
+    aalevelmax = 2;
+    aathreshold = 0.0;
+    aawidth = 1;
+    aalevelmin = 1;
+    up = yaxis;
+    startframe = 1.0;
+    endframe   = 130.0;
+
+    scalar gridbw_contrast(0);
+
+
+light light1( model = directional, color = (255.0, 255.0, 255.0),
+              direction = (1.0, 1.0, -1.0), spread = 180.0, intensity = 1.0);
+
+shader Shader1 ( model = phong,
+    diffuse = 0.8,
+    shinyness = 50.0,
+    color = (40.0, 160.0, 120.0),
+    specular = (1.0, 1.0, 1.0),
+    reflectivity = 0.35,
+    reflection = environment(procedure = Chrome),
+    displacement = texture(procedure = Water
+                          ,urepeat = 4.0
+                          ,vrepeat = 4.0
+                          ,amult = 0.15
+                          ,numwaves = 16.0
+                          ,wave_frequency_step = 0.125
+                          ,wave_time = (frame / 96.0)
+                          )
+);
+
+ENVIRONMENT
+    background = ramp( type = bg_linear, name = "bg_ramp",
+                       color_table = ( (0.002062, (0.0, 0.0, 100.0) ))
+    );
+
+MODEL
+
+{
+    translate(0.0, 1.0, 1.0);
+    light (model = ambient, color = (50.0, 50.0, 50.0));
+}
+{
+    camera( eye   = (0.0, 1.0, 1.0)
+           ,view  = (0.0, 0.0, 0.0)
+           ,fov   = (90.0),
+            viewport = (xleft, xright, ylow, yhigh),
+            aspect   = ((xright-xleft)+1)/((yhigh-ylow)+1)
+    );
+}
+{
+    gridbw_contrast = -1.0;
+    instance light1();
+    rotate    ( xaxis, -90.0);
+    rotate    ( zaxis, -0.0);
+    scale     (28.0, 28.0, 28.0);
+    patch( shader = ( Shader1 ),
+           doublesided = TRUE, 
+           subdivide = uniform, divisions = (128.0, 128.0),
+           udegree = 3, vdegree = 3,
+           uknots = (0.0, 0.0, 0.0, 1.0, 1.0, 1.0),
+           vknots = (0.0, 0.0, 0.0, 1.0, 1.0, 1.0),
+           cvs = ((cv( (-0.100000, -0.100000, 0.000000), 1.0 ),
+                   cv( (-0.033333, -0.100000, 0.000000), 1.0 ),
+                   cv( ( 0.033333, -0.100000, 0.000000), 1.0 ),
+                   cv( ( 0.100000, -0.100000, 0.000000), 1.0 )),
+                  (cv( (-0.100000, -0.033333, 0.000000), 1.0 ),
+                   cv( (-0.033333, -0.033333, 0.000000), 1.0 ),
+                   cv( ( 0.033333, -0.033333, 0.000000), 1.0 ),
+                   cv( ( 0.100000, -0.033333, 0.000000), 1.0 )),
+                  (cv( (-0.100000,  0.033333, 0.000000), 1.0 ),
+                   cv( (-0.033333,  0.033333, 0.000000), 1.0 ),
+                   cv( ( 0.033333,  0.033333, 0.000000), 1.0 ),
+                   cv( ( 0.100000,  0.033333, 0.000000), 1.0 )),
+                  (cv( (-0.100000,  0.100000, 0.000000), 1.0 ),
+                   cv( (-0.033333,  0.100000, 0.000000), 1.0 ),
+                   cv( ( 0.033333,  0.100000, 0.000000), 1.0 ),
+                   cv( ( 0.100000,  0.100000, 0.000000), 1.0 ))
+           )
+    );
+}

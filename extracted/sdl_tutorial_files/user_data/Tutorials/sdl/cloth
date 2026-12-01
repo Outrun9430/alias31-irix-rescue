@@ -1,0 +1,755 @@
+DEFINITION
+    output = "pix/cloth";
+    xleft = 0; xright = 639;
+    ylow  = 0; yhigh  = 485;
+
+    aalevelmin = 1;
+    aalevelmax = 4;
+    aawidth    = 1;
+    aathreshold = 10.000000;
+
+    up = yaxis;
+    grid_cache = 4000;
+
+    scalar _print_ret_val(0);
+    scalar a(0);
+    scalar ax(0);
+    scalar ay(0);
+    scalar az(0);
+
+    scalar b(0);
+    scalar bend(0);
+    scalar bend_damping(0);
+    scalar bond(0);
+    scalar d(0);
+    scalar damping(0);
+    scalar dbond(0);
+    scalar ddamping(0);
+    scalar dradius(0);
+    scalar dt(0);
+    scalar dt2(0);
+
+    scalar dvx(0);
+    scalar dvy(0);
+    scalar dvz(0);
+
+    scalar dx(0);
+    scalar dy(0);
+    scalar dz(0);
+
+    scalar dxb(0);
+    scalar dyb(0);
+    scalar dzb(0);
+
+    scalar f(0);
+
+    array forcex[2500];
+    array forcey[2500];
+    array forcez[2500];
+
+    scalar fram(0);
+    scalar frm(0);
+    scalar gravity(0);
+
+    scalar iu(0);
+    scalar iv(0);
+
+    array mass[2500];
+    scalar mass_v(0);
+    scalar numint(0);
+    scalar numsideu(0);
+    scalar numsidev(0);
+
+    scalar r(0);
+    scalar r2(0);
+    scalar rad2(0);
+    scalar radius(0);
+    scalar sub(0);
+    scalar subint(0);
+    scalar time_scale(0);
+
+    scalar ui(0);
+    scalar ulast(0);
+    scalar unext(0);
+    scalar upart(0);
+
+    scalar velocity(0);
+    scalar vi(0);
+    scalar vlast(0);
+    scalar vnext(0);
+    scalar vpart(0);
+
+    scalar vxmean(0);
+    scalar vymean(0);
+    scalar vzmean(0);
+
+/* Define the arrays to store the atomic descriptions */
+    array vx[2500];
+    array vy[2500];
+    array vz[2500];
+
+    scalar xmean(0);
+    scalar ymean(0);
+    scalar zmean(0);
+
+    scalar yoffset(0);
+
+    array xpatch[25];
+    array ypatch[25];
+    array zpatch[25];
+
+    array x[2500];
+    array y[2500];
+    array z[2500];
+
+startframe = 1.0;
+endframe   = 300.0;
+byframe    = 1.0;
+
+light light269755344 (
+    model = directional, color = (255.0, 255.0, 255.0),
+    direction = (1.0, 1.0, -1.0), spread = 180.0,
+    intensity = 1.0
+);
+
+shader Shader1 (
+    model     = phong,
+    diffuse   = 0.7,
+    shinyness = 20.0,
+    specular  = (0.5, 0.50, 0.5),
+    color     = (255.0, 255.0, 255.0),
+    incandescence = (0.0, 0.0, 0.0),
+    transparency  = 0.0,
+    reflectivity  = 0.5,
+    reflection    = (0.0, 0.0, 0.0),
+    reflection_limit   = 0,
+    refraction_limit   = 0,
+    shadow_level_limit = -1,
+    transparency_shade = 0.0
+);
+
+
+ENVIRONMENT
+    background = ramp(
+            type = bg_linear, name = "bg_ramp",
+            color_table = ( (0.0, (120.0, 120.0, 120.0) ),
+                            (1.0, (40.0, 80.0, 140.0) )
+        )
+    );
+
+MODEL
+
+{
+    translate(18.000000, 0.000000, -32.000000);
+    light (model = ambient, color = (130.000000, 130.000000, 130.000000),
+        ambient_shade = 0.000000);
+}
+
+{
+    camera (
+        eye   = (18.0, 0.0, -32.0),
+        view  = (0.0, 0.0, 0.0),
+        twist = 0.0,
+        fov   = (45.0),
+        viewport = (0.0, 639.0, 0.0, 485.0),
+        aspect   = 1.31627,
+        near = 0.1,
+        far = 10000.0
+    );
+}
+
+instance light269755344();
+
+/* Simulate interatomic attraction for several bodies */
+numsideu = 11.0;
+numsidev = 17.0;
+numint   = 15.0;
+yoffset  = 5.8;
+
+/* Define the control parameters for the particles and the springs */
+time_scale = 2.0;
+dt         = (time_scale / numint);
+dt2        = ((0.5 * dt) * dt);
+mass_v     = 1.0;
+gravity    = ((0.5 * 0.25) / 30.0);
+velocity   = 0.0005;
+
+radius  = (10.0 / (numsideu - 1.0));
+rad2    = (radius * radius);
+dradius = (radius * sqrt( 2.0 ));
+
+bond         = 1.0;
+damping      = 0.5;
+dbond        = 0.007;
+ddamping     = 0.02;
+bend         = 0.005;
+bend_damping = 0.08;
+
+a = bond;
+b = (bond / (radius * radius));
+
+/* Tell the parser what type of an array the [x,y,z]patch arrays are. */
+xpatch[0] = 1.0;
+ypatch[0] = 1.0;
+zpatch[0] = 1.0;
+x[0] = 1.0;
+y[0] = 1.0;
+z[0] = 1.0;
+iu = 1.0;
+iv = 1.0;
+ui = 1.0;
+vi = 1.0;
+
+if ((frame == startframe))
+    fram = 1.0;
+else
+    fram = frame;
+for ( ; (fram < (frame + 1)); fram = (fram + 1); )
+{
+    /* Define the initial conditions */
+    if ((fram == 1.0))
+    {
+        _print_ret_val = srand( 0.0 );
+        for (vpart = 0; (vpart < numsidev); vpart = (vpart + 1); )
+        {
+            for (upart = 0; (upart < numsideu); upart = (upart + 1); )
+            {
+                x[((50 * upart) + (vpart))] = (-5.0 + (radius * upart));
+                y[((50 * upart) + (vpart))] = ((5.0 + yoffset) - (radius * vpart));
+                z[((50 * upart) + (vpart))] =
+                    (0.1 * (1.0 - (((upart - (numsideu / 2.0))
+                    * (upart - (numsideu / 2.0))) / ((numsideu * numsideu) / 4.0))));
+                vx[((50 * upart) + (vpart))] = 0.0;
+                vy[((50 * upart) + (vpart))] = 0.0;
+                vz[((50 * upart) + (vpart))] = ( velocity * rand() );
+                mass[((50 * upart) + (vpart))] = mass_v *1.0;
+                mass[((50 * upart) + (vpart))] = mass_v *1.0;
+            }
+        }
+    }
+
+/* Loop for each subinterval of time */
+    for (sub = 0; (sub < numint); sub = (sub + 1); )
+    {
+        for (vpart = 0; (vpart < numsidev); vpart = (vpart + 1); )
+        {
+            for (upart = 0; (upart < numsideu); upart = (upart + 1); )
+            {
+                forcex[((50 * upart) + (vpart))] = 0.0;
+                forcey[((50 * upart) + (vpart))] = 0.0;
+                forcez[((50 * upart) + (vpart))] = 0.0;
+            }
+        }
+        for (vpart = 0; (vpart < numsidev); vpart = (vpart + 1); )
+        {
+/* Loop for each upart to compute the effect of the radial forces */
+            for (upart = 0; (upart < numsideu); upart = (upart + 1); )
+            {
+                unext = (upart + 1);
+                if ((unext < numsideu))
+                {
+                    /* Compute the interparticle attraction */
+
+                    dx = (x[(50*upart+vpart)] - x[(50*unext+vpart)]);
+                    dy = (y[((50*upart)+(vpart))] - y[((50*unext)+(vpart))]);
+                    dz = (z[((50*upart)+(vpart))] - z[((50*unext)+(vpart))]);
+                    r2 = (((dx * dx) + (dy * dy)) + (dz * dz));
+                    r = sqrt( r2 );
+                    if ((r < 0.0001))
+                        r = 0.0001;
+    
+                    /* Compute the attraction-repulsion term */
+                    dvx = (vx[((50*upart)+(vpart))] - vx[((50*unext)+(vpart))]);
+                    dvy = (vy[((50*upart)+(vpart))] - vy[((50*unext)+(vpart))]);
+                    dvz = (vz[((50*upart)+(vpart))] - vz[((50*unext)+(vpart))]);
+
+                    f = (((bond * (radius - r)) - (damping
+                        * (((dvx * dx) + (dvy * dy)) + (dvz * dz)))) / r2);
+
+                    forcex[((50*upart)+(vpart))] =
+                        (forcex[((50*upart)+(vpart))] + (f * dx));
+                    forcey[((50*upart)+(vpart))] =
+                        (forcey[((50*upart)+(vpart))] + (f * dy));
+                    forcez[((50*upart)+(vpart))] =
+                        (forcez[((50*upart)+(vpart))] + (f * dz));
+                    forcex[((50*unext)+(vpart))] =
+                        (forcex[((50*unext)+(vpart))] - (f * dx));
+                    forcey[((50*unext)+(vpart))] =
+                        (forcey[((50*unext)+(vpart))] - (f * dy));
+                    forcez[((50*unext)+(vpart))] =
+                        (forcez[((50*unext)+(vpart))] - (f * dz));
+                }
+
+                /* Compute the effect of the particle in the next row */
+                vnext = (vpart + 1);
+                if ((vnext < numsidev))
+                {
+                    /* Compute the interparticle attraction */
+
+                    dx = (x[((50*upart)+(vpart))] - x[((50*upart)+(vnext))]);
+                    dy = (y[((50*upart)+(vpart))] - y[((50*upart)+(vnext))]);
+                    dz = (z[((50*upart)+(vpart))] - z[((50*upart)+(vnext))]);
+                    r2 = (((dx * dx) + (dy * dy)) + (dz * dz));
+                    r = sqrt( r2 );
+                    if ((r < 0.0001))
+                        r = 0.0001;
+
+                    /* Compute the attraction-repulsion term */
+                    dvx = (vx[((50*upart)+(vpart))] - vx[((50*upart)+(vnext))]);
+                    dvy = (vy[((50*upart)+(vpart))] - vy[((50*upart)+(vnext))]);
+                    dvz = (vz[((50*upart)+(vpart))] - vz[((50*upart)+(vnext))]);
+
+                    f = (((bond * (radius - r)) - (damping
+                        * (((dvx * dx) + (dvy * dy)) + (dvz * dz)))) / r2);
+
+                    forcex[((50*upart)+(vpart))] =
+                        (forcex[((50*upart)+(vpart))] + (f * dx));
+                    forcey[((50*upart)+(vpart))] =
+                        (forcey[((50*upart)+(vpart))] + (f * dy));
+                    forcez[((50*upart)+(vpart))] =
+                        (forcez[((50*upart)+(vpart))] + (f * dz));
+
+                    forcex[((50*upart)+(vnext))] =
+                        (forcex[((50*upart)+(vnext))] - (f * dx));
+                    forcey[((50*upart)+(vnext))] =
+                        (forcey[((50*upart)+(vnext))] - (f * dy));
+                    forcez[((50*upart)+(vnext))] =
+                        (forcez[((50*upart)+(vnext))] - (f * dz));
+                }
+
+                /* Apply the diagonal springs for shear stress */
+                ulast = (upart - 1);
+                vnext = (vpart + 1);
+
+                if (((ulast > -1.0) && (vnext < numsidev)))
+                {
+                    /* Compute the interparticle attraction */
+                    dx = (x[((50*upart)+(vpart))] - x[((50*ulast)+(vnext))]);
+                    dy = (y[((50*upart)+(vpart))] - y[((50*ulast)+(vnext))]);
+                    dz = (z[((50*upart)+(vpart))] - z[((50*ulast)+(vnext))]);
+
+                    r2 = (((dx * dx) + (dy * dy)) + (dz * dz));
+                    r = sqrt( r2 );
+                    if ((r < 0.0001))
+                        r = 0.0001;
+
+                    /* Compute the attraction-repulsion term */
+                    dvx = (vx[((50*upart)+(vpart))] - vx[((50*ulast)+(vnext))]);
+                    dvy = (vy[((50*upart)+(vpart))] - vy[((50*ulast)+(vnext))]);
+                    dvz = (vz[((50*upart)+(vpart))] - vz[((50*ulast)+(vnext))]);
+
+                    f = (((dbond * (dradius - r)) - (ddamping
+                        * (((dvx * dx) + (dvy * dy)) + (dvz * dz)))) / r2);
+
+                    forcex[((50*upart)+(vpart))] =
+                        (forcex[((50*upart)+(vpart))] + (f * dx));
+                    forcey[((50*upart)+(vpart))] =
+                        (forcey[((50*upart)+(vpart))] + (f * dy));
+                    forcez[((50*upart)+(vpart))] =
+                        (forcez[((50*upart)+(vpart))] + (f * dz));
+
+                    forcex[((50*ulast)+(vnext))] =
+                        (forcex[((50*ulast)+(vnext))] - (f * dx));
+                    forcey[((50*ulast)+(vnext))] =
+                        (forcey[((50*ulast)+(vnext))] - (f * dy));
+                    forcez[((50*ulast)+(vnext))] =
+                        (forcez[((50*ulast)+(vnext))] - (f * dz));
+                }
+
+                /* Compute the effect of the particle in the next column */
+                unext = (upart + 1);
+                if (((unext < numsideu) && (vnext < numsidev)))
+                {
+                    /* Compute the interparticle attraction */
+                    dx = (x[((50*upart)+(vpart))] - x[((50*unext)+(vnext))]);
+                    dy = (y[((50*upart)+(vpart))] - y[((50*unext)+(vnext))]);
+                    dz = (z[((50*upart)+(vpart))] - z[((50*unext)+(vnext))]);
+
+                    r2 = (((dx * dx) + (dy * dy)) + (dz * dz));
+                    r = sqrt( r2 );
+                    if ((r < 0.0001))
+                        r = 0.0001;
+
+                    /* Compute the attraction-repulsion term */
+                    dvx = (vx[((50*upart)+(vpart))] - vx[((50*unext)+(vnext))]);
+                    dvy = (vy[((50*upart)+(vpart))] - vy[((50*unext)+(vnext))]);
+                    dvz = (vz[((50*upart)+(vpart))] - vz[((50*unext)+(vnext))]);
+
+                    f = (((dbond * (dradius - r)) - (ddamping
+                        * (((dvx * dx) + (dvy * dy)) + (dvz * dz)))) / r2);
+
+                    forcex[((50*upart)+(vpart))] =
+                        (forcex[((50*upart)+(vpart))] + (f * dx));
+                    forcey[((50*upart)+(vpart))] =
+                        (forcey[((50*upart)+(vpart))] + (f * dy));
+                    forcez[((50*upart)+(vpart))] =
+                        (forcez[((50*upart)+(vpart))] + (f * dz));
+
+                    forcex[((50*unext)+(vnext))] =
+                        (forcex[((50*unext)+(vnext))] - (f * dx));
+                    forcey[((50*unext)+(vnext))] =
+                        (forcey[((50*unext)+(vnext))] - (f * dy));
+                    forcez[((50*unext)+(vnext))] =
+                        (forcez[((50*unext)+(vnext))] - (f * dz));
+                }
+            }
+        }
+
+        /* Loop for each particle computing the torques for the row */
+        for (vpart = 0; (vpart < numsidev); vpart = (vpart + 1); )
+        {
+            for (upart = 0; (upart < numsideu); upart = (upart + 1); )
+            {
+                ulast = (upart - 1);
+                unext = (upart + 1);
+                if (((ulast > -1) && (unext < numsideu)))
+                {
+                    xmean = (((x[((50 * ulast) + (vpart))] + x[((50 * upart)
+                        + (vpart))]) + x[((50 * unext) + (vpart))]) / 3.0);
+                    ymean = (((y[((50 * ulast) + (vpart))] + y[((50 * upart)
+                        + (vpart))]) + y[((50 * unext) + (vpart))]) / 3.0);
+                    zmean = (((z[((50 * ulast) + (vpart))] + z[((50 * upart)
+                        + (vpart))]) + z[((50 * unext) + (vpart))]) / 3.0);
+
+                    dx = (x[((50 * upart) + (vpart))] - xmean);
+                    dy = (y[((50 * upart) + (vpart))] - ymean);
+                    dz = (z[((50 * upart) + (vpart))] - zmean);
+                    d = sqrt( (((dx * dx) + (dy * dy)) + (dz * dz)) );
+                    dxb = (dx * bend);
+                    dyb = (dy * bend);
+                    dzb = (dz * bend);
+
+                    vxmean = (((vx[((50 * ulast) + (vpart))]
+                        + vx[((50 * upart) + (vpart))]) + vx[((50 * unext)
+                        + (vpart))]) / 3.0);
+                    vymean = (((vy[((50 * ulast) + (vpart))]
+                        + vy[((50 * upart) + (vpart))]) + vy[((50 * unext)
+                        + (vpart))]) / 3.0);
+                    vzmean = (((vz[((50 * ulast) + (vpart))]
+                        + vz[((50 * upart) + (vpart))]) + vz[((50 * unext)
+                        + (vpart))]) / 3.0);
+
+                    dvx = (vx[((50 * upart) + (vpart))] - vxmean);
+                    dvy = (vy[((50 * upart) + (vpart))] - vymean);
+                    dvz = (vz[((50 * upart) + (vpart))] - vzmean);
+
+                    dxb = (dxb + (bend_damping * dvx));
+                    dyb = (dyb + (bend_damping * dvy));
+                    dzb = (dzb + (bend_damping * dvz));
+
+                    forcex[((50 * upart) + (vpart))] =
+                        (forcex[((50 * upart) + (vpart))] - dxb);
+                    forcey[((50 * upart) + (vpart))] =
+                        (forcey[((50 * upart) + (vpart))] - dyb);
+                    forcez[((50 * upart) + (vpart))] =
+                        (forcez[((50 * upart) + (vpart))] - dzb);
+
+                    dxb = (dxb * 0.5);
+                    dyb = (dyb * 0.5);
+                    dzb = (dzb * 0.5);
+
+                    forcex[((50 * ulast) + (vpart))] =
+                        (forcex[((50 * ulast) + (vpart))] + dxb);
+                    forcey[((50 * ulast) + (vpart))] =
+                        (forcey[((50 * ulast) + (vpart))] + dyb);
+                    forcez[((50 * ulast) + (vpart))] =
+                        (forcez[((50 * ulast) + (vpart))] + dzb);
+
+                    forcex[((50 * unext) + (vpart))] =
+                        (forcex[((50 * unext) + (vpart))] + dxb);
+                    forcey[((50 * unext) + (vpart))] =
+                        (forcey[((50 * unext) + (vpart))] + dyb);
+                    forcez[((50 * unext) + (vpart))] =
+                        (forcez[((50 * unext) + (vpart))] + dzb);
+                }
+
+                /* Compute the effect for the next row */
+                vlast = (vpart - 1);
+                vnext = (vpart + 1);
+                if (((vlast > -1) && (vnext < numsidev)))
+                {
+                    xmean = (((x[((50 * upart) + (vlast))]
+                        + x[((50 * upart) + (vpart))])
+                        + x[((50 * upart) + (vnext))]) / 3.0);
+                    ymean = (((y[((50 * upart) + (vlast))]
+                        + y[((50 * upart) + (vpart))])
+                        + y[((50 * upart) + (vnext))]) / 3.0);
+                    zmean = (((z[((50 * upart) + (vlast))]
+                        + z[((50 * upart) + (vpart))])
+                        + z[((50 * upart) + (vnext))]) / 3.0);
+
+                    dx = (x[((50 * upart) + (vpart))] - xmean);
+                    dy = (y[((50 * upart) + (vpart))] - ymean);
+                    dz = (z[((50 * upart) + (vpart))] - zmean);
+                    d = sqrt( (((dx * dx) + (dy * dy)) + (dz * dz)) );
+                    dxb = (dx * bend);
+                    dyb = (dy * bend);
+                    dzb = (dz * bend);
+
+                    vxmean = (((vx[((50 * upart) + (vlast))]
+                        + vx[((50 * upart) + (vpart))])
+                        + vx[((50 * upart) + (vnext))]) / 3.0);
+                    vymean = (((vy[((50 * upart) + (vlast))]
+                        + vy[((50 * upart) + (vpart))])
+                        + vy[((50 * upart) + (vnext))]) / 3.0);
+                    vzmean = (((vz[((50 * upart) + (vlast))]
+                        + vz[((50 * upart) + (vpart))])
+                        + vz[((50 * upart) + (vnext))]) / 3.0);
+
+                    dvx = (vx[((50 * upart) + (vpart))] - vxmean);
+                    dvy = (vy[((50 * upart) + (vpart))] - vymean);
+                    dvz = (vz[((50 * upart) + (vpart))] - vzmean);
+
+                    dxb = (dxb + (bend_damping * dvx));
+                    dyb = (dyb + (bend_damping * dvy));
+                    dzb = (dzb + (bend_damping * dvz));
+
+                    forcex[((50 * upart) + (vpart))] =
+                        (forcex[((50 * upart) + (vpart))] - dxb);
+                    forcey[((50 * upart) + (vpart))] =
+                        (forcey[((50 * upart) + (vpart))] - dyb);
+                    forcez[((50 * upart) + (vpart))] =
+                        (forcez[((50 * upart) + (vpart))] - dzb);
+
+                    dxb = (dxb * 0.5);
+                    dyb = (dyb * 0.5);
+                    dzb = (dzb * 0.5);
+
+                    forcex[((50 * upart) + (vlast))] =
+                        (forcex[((50 * upart) + (vlast))] + dxb);
+                    forcey[((50 * upart) + (vlast))] =
+                        (forcey[((50 * upart) + (vlast))] + dyb);
+                    forcez[((50 * upart) + (vlast))] =
+                        (forcez[((50 * upart) + (vlast))] + dzb);
+
+                    forcex[((50 * upart) + (vnext))] =
+                        (forcex[((50 * upart) + (vnext))] + dxb);
+                    forcey[((50 * upart) + (vnext))] =
+                        (forcey[((50 * upart) + (vnext))] + dyb);
+                    forcez[((50 * upart) + (vnext))] =
+                        (forcez[((50 * upart) + (vnext))] + dzb);
+                }
+            }
+        }
+
+    /* Loop for each particle applying the forces to the position */
+        for (vpart = 0; (vpart < numsidev); vpart = (vpart + 1); )
+        {
+            for (upart = 0; (upart < numsideu); upart = (upart + 1); )
+            {
+                ax = (forcex[((50*upart)+(vpart))]
+                    / mass[((50*upart)+(vpart))]);
+                ay = (-gravity + (forcey[((50*upart)+(vpart))]
+                    / mass[((50*upart)+(vpart))]));
+                az = (forcez[((50*upart)+(vpart))]
+                    / mass[((50*upart)+(vpart))]);
+
+                x[((50 * upart) + (vpart))] = ((x[((50 * upart) + (vpart))]
+                    + (vx[((50 * upart) + (vpart))] * dt)) + (ax * dt2));
+                y[((50 * upart) + (vpart))] = ((y[((50 * upart) + (vpart))]
+                    + (vy[((50 * upart) + (vpart))] * dt)) + (ay * dt2));
+                z[((50 * upart) + (vpart))] = ((z[((50 * upart) + (vpart))]
+                    + (vz[((50 * upart) + (vpart))] * dt)) + (az * dt2));
+
+                vx[((50 * upart) + (vpart))] = (vx[((50 * upart) + (vpart))]
+                    + (ax * dt));
+                vy[((50 * upart) + (vpart))] = (vy[((50 * upart) + (vpart))]
+                    + (ay * dt));
+                vz[((50 * upart) + (vpart))] = (vz[((50 * upart) + (vpart))]
+                    + (az * dt));
+            }
+        }
+
+        frm = (3.0 * (fram + (subint / numint)));
+        if ((frm > 150.0))
+            frm = 150.0;
+
+        x[((50 * 0.0) + (0.0))] = ((-5.0 * (75.0 - (0.25 * frm))) / 75.0);
+        y[((50 * 0.0) + (0.0))] = (5.0 + yoffset);
+        z[((50 * 0.0) + (0.0))] = 0.0;
+
+        x[((50 * (numsideu - 1.0)) + (0.0))] =
+            ((5.0 * (75.0 - (0.25 * frm))) / 75.0);
+        y[((50 * (numsideu - 1.0)) + (0.0))] = (5.0 + yoffset);
+        z[((50 * (numsideu - 1.0)) + (0.0))] = 0.0;
+
+        vx[(0.0)] = 0.0;
+        vy[(0.0)] = 0.0;
+        vz[(0.0)] = 0.0;
+
+        vx[((50 * (numsideu - 1)) + (0.0))] = 0.0;
+        vy[((50 * (numsideu - 1)) + (0.0))] = 0.0;
+        vz[((50 * (numsideu - 1)) + (0.0))] = 0.0;
+    }
+}
+
+/* Loop for each object outputting the geometry */
+
+for (vpart = 0; (vpart < (numsidev - 1)); vpart = (vpart + 1); )
+{
+    for (upart = 0; (upart < (numsideu - 1)); upart = (upart + 1); )
+    {
+        for (ui = 1; (ui < 5); ui = (ui + 1); )
+        {
+            for (vi = 1; (vi < 5); vi = (vi + 1); )
+            {
+                iu = ((upart + ui) - 2) * 1.0;
+                iv = ((vpart + vi) - 2) * 1.0;
+                if ((((iu > -1.0) && (iu < numsideu)) && ((iv > -1.0)
+                    && (iv < numsidev))))
+                {
+                    xpatch[((5 * ui) + (vi))] = x[((50 * iu) + (iv))] * 1.0;
+                    ypatch[((5 * ui) + (vi))] = y[((50 * iu) + (iv))] * 1.0;
+                    zpatch[((5 * ui) + (vi))] = z[((50 * iu) + (iv))] * 1.0;
+                }
+                if (((iu == -1) && ((iv > -1) && (iv < numsidev))))
+                {
+                    /* Extrapolate in the negative u direction */
+                    xpatch[((5 * ui) + (vi))] = ((2.0 * x[((50 * 0.0) + (iv))])
+                        - x[((50 * 1.0) + (iv))]);
+                    ypatch[((5 * ui) + (vi))] = ((2.0 * y[((50 * 0.0) + (iv))])
+                        - y[((50 * 1.0) + (iv))]);
+                    zpatch[((5 * ui) + (vi))] = ((2.0 * z[((50 * 0.0) + (iv))])
+                        - z[((50 * 1.0) + (iv))]);
+                }
+
+                if (((iu == numsideu) && ((iv > -1) && (iv < numsidev))))
+                {
+                    /* Extrapolate in the positive u direction */
+                    xpatch[((5 * ui) + (vi))] =
+                        ((2.0 * x[((50 * (numsideu - 1.0)) + (iv))])
+                        - x[((50 * (numsideu - 2.0)) + (iv))]);
+                    ypatch[((5 * ui) + (vi))] =
+                        ((2.0 * y[((50 * (numsideu - 1.0)) + (iv))])
+                        - y[((50 * (numsideu - 2.0)) + (iv))]);
+                    zpatch[((5 * ui) + (vi))] =
+                        ((2.0 * z[((50 * (numsideu - 1.0)) + (iv))])
+                        - z[((50 * (numsideu - 2.0)) + (iv))]);
+                }
+
+                if ((((iu > -1) && (iu < numsideu)) && (iv == -1)))
+                {
+                    /* Extrapolate in the negative v direction */
+                    xpatch[((5 * ui) + (vi))] =
+                        ((2.0 * x[((50 * iu) + (0.0))])
+                        - x[((50 * iu) + (1.0))]);
+                    ypatch[((5 * ui) + (vi))] =
+                        ((2.0 * y[((50 * iu) + (0.0))])
+                        - y[((50 * iu) + (1.0))]);
+                    zpatch[((5 * ui) + (vi))] =
+                        ((2.0 * z[((50 * iu) + (0.0))])
+                        - z[((50 * iu) + (1.0))]);
+                }
+
+                if ((((iu > -1) && (iu < numsideu)) && (iv == numsidev)))
+                {
+                    /* Extrapolate in the positive v direction */
+                    xpatch[((5 * ui) + (vi))] =
+                        ((2.0 * x[((50 * iu) + ((numsidev - 1.0)))])
+                        - x[((50 * iu) + ((numsidev - 2.0)))]);
+                    ypatch[((5 * ui) + (vi))] =
+                        ((2.0 * y[((50 * iu) + ((numsidev - 1.0)))])
+                        - y[((50 * iu) + ((numsidev - 2.0)))]);
+                    zpatch[((5 * ui) + (vi))] =
+                        ((2.0 * z[((50 * iu) + ((numsidev - 1.0)))])
+                        - z[((50 * iu) + ((numsidev - 2.0)))]);
+                }
+
+                if (((iu == -1) && (iv == -1)))
+                {
+                    /* Extrapolate in the negative u direction */
+                    /* Extrapolate in the negative u direction */
+                    xpatch[((5 * ui) + (vi))] =
+                        ((2.0 * x[((50 * 0.0) + (0.0))])
+                        - x[((50 * 1.0) + (1.0))]);
+                    ypatch[((5 * ui) + (vi))] =
+                        ((2.0 * y[((50 * 0.0) + (0.0))])
+                        - y[((50 * 1.0) + (1.0))]);
+                    zpatch[((5 * ui) + (vi))] =
+                        ((2.0 * z[((50 * 0.0) + (0.0))])
+                        - z[((50 * 1.0) + (1.0))]);
+                }
+
+                if (((iu == numsideu) && (iv == numsidev)))
+                {
+                    /* Extrapolate in the positive u direction */
+                    /* Extrapolate in the positive v direction */
+                    xpatch[((5 * ui) + (vi))] =
+                        ((2.0 * x[((50*(numsideu - 1)) + ((numsidev - 1)))])
+                        - x[((50 * (numsideu - 2.0)) + ((numsidev - 2.0)))]);
+                    ypatch[((5 * ui) + (vi))] =
+                        ((2.0 * y[((50*(numsideu - 1)) + ((numsidev - 1)))])
+                        - y[((50 * (numsideu - 2.0)) + ((numsidev - 2.0)))]);
+                    zpatch[((5 * ui) + (vi))] =
+                        ((2.0 * z[((50*(numsideu - 1)) + ((numsidev - 1)))])
+                        - z[((50 * (numsideu - 2.0)) + ((numsidev - 2.0)))]);
+                }
+
+                if (((iu == numsideu) && (iv == -1)))
+                {
+                    /* Extrapolate in the negative v direction */
+                    /* Extrapolate in the positive v direction */
+                    xpatch[((5 * ui) + (vi))] =
+                        ((2.0 * x[((50 * (numsideu - 1.0)) + (0.0))])
+                        - x[((50 * (numsideu - 2.0)) + (1.0))]);
+                    ypatch[((5 * ui) + (vi))] =
+                        ((2.0 * y[((50 * (numsideu - 1.0)) + (0.0))])
+                        - y[((50 * (numsideu - 2.0)) + (1.0))]);
+                    zpatch[((5 * ui) + (vi))] =
+                        ((2.0 * z[((50 * (numsideu - 1.0)) + (0.0))])
+                        - z[((50 * (numsideu - 2.0)) + (1.0))]);
+                }
+
+                if (((iu == -1) && (iv == numsidev)))
+                {
+                    /* Extrapolate in the negative u direction */
+                    /* Extrapolate in the positive v direction */
+                    xpatch[((5 * ui) + (vi))] =
+                        ((2.0 * x[((50 * 0.0) + ((numsidev - 1.0)))])
+                        - x[((50 * 1.0) + ((numsidev - 2.0)))]);
+                    ypatch[((5 * ui) + (vi))] =
+                        ((2.0 * y[((50 * 0.0) + ((numsidev - 1.0)))])
+                        - y[((50 * 1.0) + ((numsidev - 2.0)))]);
+                    zpatch[((5 * ui) + (vi))] =
+                        ((2.0 * z[((50 * 0.0) + ((numsidev - 1.0)))])
+                        - z[((50 * 1.0) + ((numsidev - 2.0)))]);
+                }
+            }
+        }
+        {
+            patch (
+                shader = ( Shader1 ),
+                doublesided = FALSE, 
+                subdivide = uniform,
+                divisions = (1, 1),
+                udegree = 3, vdegree = 3,
+                uknots = (0.000000, 1.000000, 2.000000, 3.000000, 4.000000,
+                         5.000000),
+                vknots = (0.000000, 1.000000, 2.000000, 3.000000, 4.000000,
+                         5.000000),
+
+                cvs = ((cv((xpatch[5*1+1], ypatch[5*1+1], zpatch[5*1+1]), 1.0),
+                        cv((xpatch[5*1+2], ypatch[5*1+2], zpatch[5*1+2]), 1.0),
+                        cv((xpatch[5*1+3], ypatch[5*1+3], zpatch[5*1+3]), 1.0),
+                        cv((xpatch[5*1+4], ypatch[5*1+4], zpatch[5*1+4]), 1.0)
+                    ),
+                    (   cv((xpatch[5*2+1], ypatch[5*2+1], zpatch[5*2+1]), 1.0),
+                        cv((xpatch[5*2+2], ypatch[5*2+2], zpatch[5*2+2]), 1.0),
+                        cv((xpatch[5*2+3], ypatch[5*2+3], zpatch[5*2+3]), 1.0),
+                        cv((xpatch[5*2+4], ypatch[5*2+4], zpatch[5*2+4]), 1.0)
+                    ),
+                    (   cv((xpatch[5*3+1], ypatch[5*3+1], zpatch[5*3+1]), 1.0),
+                        cv((xpatch[5*3+2], ypatch[5*3+2], zpatch[5*3+2]), 1.0),
+                        cv((xpatch[5*3+3], ypatch[5*3+3], zpatch[5*3+3]), 1.0),
+                        cv((xpatch[5*3+4], ypatch[5*3+4], zpatch[5*3+4]), 1.0)
+                    ),
+                    (   cv((xpatch[5*4+1], ypatch[5*4+1], zpatch[5*4+1]), 1.0),
+                        cv((xpatch[5*4+2], ypatch[5*4+2], zpatch[5*4+2]), 1.0),
+                        cv((xpatch[5*4+3], ypatch[5*4+3], zpatch[5*4+3]), 1.0),
+                        cv((xpatch[5*4+4], ypatch[5*4+4], zpatch[5*4+4]), 1.0)
+                    )
+                )
+            ); /* end patch */
+        }
+    }
+}

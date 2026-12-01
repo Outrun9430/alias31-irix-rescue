@@ -1,0 +1,166 @@
+Startcellfile
+
+window {
+	name = "ObjectLightList";
+	loc = 246, 697;
+	size = 226, 221;
+	displaymode = DOUBLE;
+	functionset = "window_clear",
+			CELLREDRAW;
+	functionset = "cell_redraw",
+			CELLREDRAW;
+
+	cell {
+		name = "right";
+		loc	= 220, 6;
+		size	= 5, 194;
+		functionset	= "window_frame_redraw", 
+			CELLREDRAW;
+		functionset	= "window_move", CELLMOUSEDN, CELLMOUSEUP, CELLMOUSEMV;
+	}
+
+	cell {
+		name = "bottom";
+		loc	= 0, 0;
+		size	= 225, 6;
+		functionset	= "window_frame_redraw", 
+			CELLREDRAW;
+		functionset	= "window_move", CELLMOUSEDN, CELLMOUSEUP, CELLMOUSEMV;
+	}
+
+	cell {
+		name = "left";
+		loc	= 0, 6;
+		size	= 5, 194;
+		functionset	= "window_frame_redraw", 
+			CELLREDRAW;
+		functionset	= "window_move", CELLMOUSEDN, CELLMOUSEUP, CELLMOUSEMV;
+	}
+
+	cell {
+		name = "top";
+		loc	= 0, 200;
+		size	= 226, 21;
+		functionset	= "window_frame_redraw", 
+			CELLREDRAW;
+		functionset	= "window_move", CELLMOUSEDN, CELLMOUSEUP, CELLMOUSEMV;
+
+		cell {
+			name = "(null)";
+			loc	= 5, 2;
+			size	= 17, 17;
+			functionset	= "close_box","M:closed", 
+				CELLMESSAGE, CELLREDRAW, CELLENTER, CELLEXIT, 
+				CELLMOUSEUP, CELLCLOSE, CELLFREE;
+		}
+
+		cell {
+			name = "(null)";
+			loc	= 157, 2;
+			size	= 67, 17;
+			label	= 0, 4, ":lights";
+			functionset	= "cell_TITLEredraw", 
+				CELLREDRAW;
+			functionset	= "window_move", CELLMOUSEDN, CELLMOUSEUP, CELLMOUSEMV;
+		}
+
+		cell {
+			name = "objname";
+			loc	= 22, 2;
+			size	= 136, 17;
+			functionset	= "window_move", 
+				CELLMOUSEDN, CELLMOUSEUP, CELLMOUSEMV;
+			functionset	= "cell_TITLEredraw", CELLREDRAW;
+		}
+	}
+
+	cell {
+		name = "outval";
+		loc	= 8, 8;
+		size	= 209, 190;
+		functionset	= "LightList_eh","M:select", 
+			CELLMESSAGE;
+		functionset	= "cell_redraw", CELLREDRAW;
+
+		cell {
+			name = "List area";
+			loc	= 30, 61;
+			size	= 175, 125;
+			functionset	= "text_lister_eh","M:changevalue", 
+				CELLMESSAGE, CELLREDRAW, CELLEXIT, CELLMOUSEDN, 
+				CELLMOUSEUP, CELLMOUSEMV, CELLCREATE, CELLFREE;
+			functionset	= "text_lister_attach_sbar","Scroll bar", CELLOPEN;
+			functionset	= "LightList_eh", 
+				CELLOPEN;
+		}
+
+		cell {
+			name = "Scroll bar";
+			loc	= 4, 35;
+			size	= 24, 151;
+			functionset	= "cell_eventhandler","M:changevalue", 
+				CELLREDRAW;
+			functionset	= "cellslider_eh","%d p0 >0 < 100","M:changevalue", CELLMESSAGE, CELLOPEN, CELLCREATE, 
+				CELLFREE;
+
+			cell {
+				name = "bar";
+				loc	= 3, 28;
+				size	= 18, 120;
+				functionset	= "cell_HIGHredraw", 
+					CELLREDRAW;
+				functionset	= "cellsliderbar", CELLENTER, CELLEXIT, CELLMOUSEDN, 
+					CELLMOUSEUP, CELLMOUSEMV;
+
+				cell {
+					name = "marker";
+					loc	= 0, 64;
+					size	= 18, 21;
+					functionset	= "cellslidermarker", 
+						CELLREDRAW;
+					functionset	= "cellsliderbar", CELLENTER, CELLEXIT, CELLMOUSEDN, 
+						CELLMOUSEUP, CELLMOUSEMV;
+				}
+			}
+
+			cell {
+				name = "step down";
+				loc	= 2, 2;
+				size	= 20, 11;
+				functionset	= "slider_nudge_down", 
+					CELLREDRAW, CELLENTER, CELLEXIT, CELLMOUSEDN, 
+					CELLMOUSEUP, CELLMOUSEMV, CELLFOCUSON, CELLFOCUSOFF;
+			}
+
+			cell {
+				name = "step up";
+				loc	= 2, 14;
+				size	= 20, 12;
+				functionset	= "slider_nudge_up", 
+					CELLREDRAW, CELLENTER, CELLEXIT, CELLMOUSEDN, 
+					CELLMOUSEUP, CELLMOUSEMV, CELLFOCUSON, CELLFOCUSOFF;
+			}
+		}
+
+		cell {
+			name = "selection";
+			state = PICKED;
+			loc	= 30, 35;
+			size	= 175, 23;
+			functionset	= "cell_redraw", 
+				CELLREDRAW;
+		}
+
+		cell {
+			name = "unlink";
+			loc	= 124, 4;
+			size	= 81, 28;
+			label	= 15, 10, "Unlink";
+			functionset	= "cell_momentary_button", 
+				CELLREDRAW, CELLENTER, CELLEXIT, CELLMOUSEUP;
+		}
+	}
+}
+
+
+Endcellfile

@@ -1,0 +1,176 @@
+Startcellfile
+
+window {
+	name = "CTHigh.cel";
+	loc = 331, 549;
+	size = 428, 210;
+	displaymode = RGBSINGLE;
+	functionset = "cell_eventhandler",
+			CELLREDRAW;
+	functionset = "cell_draw_border",
+			CELLREDRAW;
+	functionset = "invoker_subwindow_close",
+			CELLCLOSE;
+	functionset = "am_ev_set_hl_colour_table","M:update",
+			CELLMESSAGE;
+
+	cell {
+		name = "scrollbar";
+		type = ED_SLIDER;
+		loc	= 184, 10;
+		size	= 27, 148;
+		functionset	= "cell_eventhandler", 
+			CELLREDRAW;
+		functionset	= "cellslider_eh","%d p1 >0 < 100","M:changevalue", CELLMESSAGE, CELLOPEN, CELLCREATE, 
+			CELLFREE;
+
+		cell {
+			name = "bar";
+			type = ED_SLIDERBAR;
+			loc	= 0, 0;
+			size	= 26, 148;
+			functionset	= "cell_HIGHredraw", 
+				CELLREDRAW;
+			functionset	= "cellsliderbar", CELLENTER, CELLEXIT, CELLMOUSEDN, 
+				CELLMOUSEUP, CELLMOUSEMV;
+
+			cell {
+				name = "marker";
+				type = ED_SLIDERMARKER;
+				loc	= 0, 0;
+				size	= 26, 21;
+				functionset	= "cellslidermarker", 
+					CELLREDRAW;
+				functionset	= "cell_bevalredraw", CELLREDRAW;
+				functionset	= "cellsliderbar", CELLENTER, CELLEXIT, 
+					CELLMOUSEDN, CELLMOUSEUP, CELLMOUSEMV;
+			}
+		}
+	}
+
+	cell {
+		name = "maplist";
+		type = ED_RADIOBUTTON;
+		loc	= 209, 10;
+		size	= 211, 148;
+		functionset	= "cell_lister_eh","0 1","M:changevalue", 
+			CELLMESSAGE, CELLCREATE, CELLFREE;
+		functionset	= "lister_attach_vertsbar","scrollbar", CELLOPEN;
+		functionset	= "cell_draw_border", 
+			CELLREDRAW;
+		functionset	= "cell_NORMredraw", CELLREDRAW;
+		functionset	= "am_ev_set_hl_colour_table", CELLOPEN;
+
+		cell {
+			name = "(null)";
+			loc	= 0, 0;
+			size	= 211, 21;
+			functionset	= "cell_NORMredraw", 
+				CELLREDRAW;
+			functionset	= "am_ev_display_hl_colour", CELLREDRAW;
+		}
+	}
+
+	cell {
+		name = "top";
+		loc	= 0, 189;
+		size	= 428, 21;
+		functionset	= "window_frame_redraw", 
+			CELLREDRAW;
+		functionset	= "window_move", CELLMOUSEDN, CELLMOUSEUP, CELLMOUSEMV;
+
+		cell {
+			name = "(null)";
+			loc	= 27, 1;
+			size	= 155, 19;
+			label	= 7, 4, "Highlight Colors";
+			functionset	= "cell_TITLEredraw", 
+				CELLREDRAW;
+			functionset	= "window_move", CELLMOUSEDN, CELLMOUSEUP, CELLMOUSEMV;
+		}
+
+		cell {
+			name = "title";
+			loc	= 187, 1;
+			size	= 233, 19;
+			functionset	= "window_move", 
+				CELLMOUSEDN, CELLMOUSEUP, CELLMOUSEMV;
+			functionset	= "invoker_label_draw", CELLREDRAW;
+		}
+
+		cell {
+			name = "(null)";
+			loc	= 5, 2;
+			size	= 17, 17;
+			functionset	= "close_box","M:close", 
+				CELLMESSAGE, CELLREDRAW, CELLENTER, CELLEXIT, 
+				CELLMOUSEUP, CELLCLOSE, CELLFREE;
+		}
+	}
+
+	cell {
+		name = "cylinder";
+		loc	= 8, 10;
+		size	= 174, 148;
+		functionset	= "cell_NORMredraw", 
+			CELLREDRAW;
+		functionset	= "am_ev_display_cylinder", CELLREDRAW;
+	}
+
+	cell {
+		name = "(null)";
+		loc	= 8, 161;
+		size	= 174, 25;
+		label	= 15, 8, "Symbolic Surface";
+		functionset	= "cell_TITLEredraw", 
+			CELLREDRAW;
+	}
+
+	cell {
+		name = "right";
+		loc	= 422, 6;
+		size	= 6, 183;
+		functionset	= "window_frame_redraw", 
+			CELLREDRAW;
+		functionset	= "window_move", CELLMOUSEDN, CELLMOUSEUP, CELLMOUSEMV;
+	}
+
+	cell {
+		name = "bottom";
+		loc	= 0, 0;
+		size	= 428, 7;
+		functionset	= "window_frame_redraw", 
+			CELLREDRAW;
+		functionset	= "window_move", CELLMOUSEDN, CELLMOUSEUP, CELLMOUSEMV;
+	}
+
+	cell {
+		name = "left";
+		loc	= 0, 6;
+		size	= 6, 184;
+		functionset	= "window_frame_redraw", 
+			CELLREDRAW;
+		functionset	= "window_move", CELLMOUSEDN, CELLMOUSEUP, CELLMOUSEMV;
+	}
+
+	cell {
+		name = "(null)";
+		loc	= 184, 161;
+		size	= 236, 25;
+		label	= 6, 8, "Color Table";
+		functionset	= "cell_TITLEredraw", 
+			CELLREDRAW;
+
+		cell {
+			name = "ctname";
+			loc	= 112, 0;
+			size	= 124, 25;
+			label	= 32, 8, "default";
+			functionset	= "cell_NORMredraw", 
+				CELLREDRAW;
+		}
+	}
+}
+
+
+Endcellfile

@@ -1,0 +1,884 @@
+DEFINITION
+    output = "pix/ssnake";
+
+    xleft = 0; xright = 639;
+    ylow  = 0; yhigh  = 479;
+
+    aawidth     = 1;
+    aalevelmin  = 1;
+    aalevelmax  = 2;
+    aathreshold = 100;
+
+    up = yaxis;
+    grid_cache = 4000;
+
+    scalar _print_ret_val(0);
+    scalar angle(0);
+    scalar arg(0);
+    scalar ax(0);
+    scalar ay(0);
+    scalar az(0);
+    scalar bond(0);
+    scalar ca(0);
+    scalar cradius(0);
+    scalar curve_amp(0);
+    scalar curve_length(0);
+    scalar curve_speed(0);
+    scalar damping(0);
+    scalar dp(0);
+    scalar dt(0);
+    scalar dt2(0);
+    scalar dvx(0);
+    scalar dvy(0);
+    scalar dvz(0);
+    scalar dx(0);
+    scalar dy(0);
+    scalar dz(0);
+    scalar edge_radius(0);
+    scalar edgex(0);
+    scalar elasticity(0);
+    scalar extend(0);
+    scalar f(0);
+    scalar floor_damping(0);
+    scalar floor_thickness(0);
+    array forcex[256];
+    array forcey[256];
+    array forcez[256];
+    scalar gravity(0);
+    scalar l(0);
+    scalar length(0);
+    scalar long_amp(0);
+    scalar long_length(0);
+    scalar long_speed(0);
+    scalar lst(0);
+    array mass[256];
+    scalar mass_v(0);
+    scalar numint(0);
+    scalar numtail(0);
+    scalar numxp(0);
+    scalar nxt(0);
+    scalar pnt(0);
+    scalar pointnum(0);
+    scalar r(0);
+    scalar r2(0);
+    scalar rad2(0);
+    scalar radius(0);
+    scalar tramp(0);
+    scalar sa(0);
+    scalar sc(0);
+    scalar shear(0);
+    scalar shear_damping(0);
+    array spinex[256];
+    array spiney[256];
+    array spinez[256];
+    scalar sub(0);
+    scalar subint(0);
+    scalar taper(0);
+    array thick[64];
+    scalar thickness(0);
+    scalar timescale(0);
+    scalar u(0);
+    scalar u1(0);
+    scalar u2(0);
+    scalar unode(0);
+    scalar vc(0);
+    scalar velocity(0);
+    scalar vl(0);
+    array vx[256];
+    array vy[256];
+    array vz[256];
+    array x[256];
+    scalar xmax(0);
+    scalar xmin(0);
+    scalar xnxt(0);
+    scalar xp(0);
+    array xpatch[35];
+    array y[256];
+    array ya[7];
+    array yinvlat[5];
+    array ylat[5];
+    scalar ymax(0);
+    scalar ymin(0);
+    scalar ynxt(0);
+    scalar yp(0);
+    array ypatch[35];
+    array ypos[7];
+    array z[256];
+    array za[7];
+    array zinvlat[5];
+    array zlat[5];
+    scalar znxt(0);
+    scalar zp(0);
+    array zpatch[35];
+    array zpos[7];
+
+startframe = 1;
+endframe   = 300;
+byframe    = 1;
+
+
+shader Shader2 ( model = lambert,
+    diffuse = 0.7,
+    color = (255, 0, 0),
+    incandescence = (0.0, 0.0, 0.0),
+    specular = (0.0, 0.0, 0.0),
+    transparency = 0,
+    reflectivity = 0.5,
+    reflection = (0.0, 0.0, 0.0),
+    reflection_limit = 0,
+    refraction_limit = 0,
+    shadow_level_limit = -1,
+    transparency_shade = 0.0
+);
+
+shader Shader1 ( model = lambert,
+    diffuse = 0.7,
+    color = (255, 255, 255),
+    incandescence = (0.0, 0.0, 0.0),
+    specular = (0.0, 0.0, 0.0),
+    transparency = 0,
+    reflectivity = 0.5,
+    reflection = (0.0, 0.0, 0.0),
+    reflection_limit = 0,
+    refraction_limit = 0,
+    shadow_level_limit = -1,
+    transparency_shade = 0.0
+);
+
+
+ENVIRONMENT
+    background = ramp( type = bg_linear, name = "bg_ramp",
+        color_table = ( (0.0, (0, 0, 0) )
+        )
+    );
+
+MODEL
+
+{
+    translate(-1, 80, 0);
+    light (model = ambient, color = (130, 130, 130),
+    ambient_shade = 0);
+}
+
+{
+    camera (
+        eye   = (-1, 80, 0),
+        view  = (-1, 0, 0),
+        twist = 0,
+        fov   = (5),
+        viewport = (0, 639, 0, 479),
+        aspect   = 1.31,
+        near = 0.1,
+        far = 10000
+    );
+}
+
+/* Define the control parameters for the particles and the springs */
+timescale = 1;
+mass_v    = 1;
+gravity   = (1 / 30);
+velocity  = 0;
+ymax      = 60;
+ymin      = 0;
+xmax      = 60;
+xmin      = -60;
+edge_radius = 2;
+edgex     = -50;
+elasticity = 0.2;
+radius    = 1;
+thickness = 1;
+taper     = 3.5;
+rad2      = (radius * radius);
+floor_damping = 0.1;
+floor_thickness = (radius / 2);
+
+/* Define the stiffness of the edges of the cube */
+bond      = 0.5;
+damping   = 3.5;
+
+/* Define the stiffness of the diagonals of the cube */
+shear     = 1;
+shear_damping = 1.5;
+
+/* Define the number of frames to reach maximum muscle contractions */
+tramp     = 1;
+
+/* Define the control parameters for the longitudinal motion */
+long_amp    = 0.15;
+long_speed  = -0.01;
+long_length = 10;
+long_amp    = 0;
+
+/* Define the control parameters for the sinuous motion */
+curve_amp    = 0.55;
+curve_speed  = -0.015;
+curve_length = 12;
+
+/* Define the number of masses */
+numxp   = 5;
+numtail = 0;
+numint  = 25;
+
+dt  = (timescale / numint);
+dt2 = ((0.5 * dt) * dt);
+
+/* Define the initial conditions */
+angle = 0;
+sa    = sind( angle );
+ca    = cosd( angle );
+if ((frame == 1))
+{
+    _print_ret_val = srand( 0 );
+    for (xp = 0; (xp < numxp); xp = (xp + 1); )
+    {
+        thick[((xp))] = (0.4 + ((thickness * (1 - (0.5 * exp( (-xp / taper) ))))
+            * (1 - exp( (-((numxp - 1) - xp) / taper) ))));
+        for (yp = 0; (yp < 2); yp = (yp + 1); )
+        {
+            for (zp = 0; (zp < 2); zp = (zp + 1); )
+            {
+                x[((4 * xp) + (2 * yp) + (zp))] = ((((-(numxp - 1) * 0.25) * radius)
+                    + ((radius * xp) * ca)) - ((sa * (yp - 0.5)) * thick[((xp))]));
+                y[((4 * xp) + (2 * yp) + (zp))] = (((thickness * 0.5) + ((ca * (yp - 0.5))
+                    * thick[((xp))])) + ((radius * xp) * sa));
+                z[((4 * xp) + (2 * yp) + (zp))] = ((zp - 0.5) * thick[((xp))]);
+
+                vx[((4 * xp) + (2 * yp) + (zp))] = (velocity * rand());
+                vy[((4 * xp) + (2 * yp) + (zp))] = (velocity * rand());
+                vz[((4 * xp) + (2 * yp) + (zp))] = 0;
+
+                /* The "+ 0.0" is needed for a 3.0 work around, see release notes. */
+                mass[((4 * xp) + (2 * yp) + (zp))] = mass_v + 0.0;
+            }
+        }
+    }
+}
+
+/* Define the correspondence between the node and the control points */
+ypos[((1))] = 0;
+zpos[((1))] = 0;
+
+ypos[((2))] = 1;
+zpos[((2))] = 0;
+
+ypos[((3))] = 1;
+zpos[((3))] = 1;
+
+ypos[((4))] = 0;
+zpos[((4))] = 1;
+
+ypos[((5))] = 0;
+zpos[((5))] = 0;
+
+ypos[((6))] = 1;
+zpos[((6))] = 0;
+
+/* Define the lateral neighbour arrays */
+ylat[((1))] = 0;
+zlat[((1))] = 1;
+ylat[((2))] = 1;
+zlat[((2))] = 1;
+ylat[((3))] = 0;
+zlat[((3))] = 0;
+ylat[((4))] = 1;
+zlat[((4))] = 0;
+
+yinvlat[((1))] = 1;
+zinvlat[((1))] = 0;
+yinvlat[((2))] = 0;
+zinvlat[((2))] = 0;
+yinvlat[((3))] = 1;
+zinvlat[((3))] = 1;
+yinvlat[((4))] = 0;
+zinvlat[((4))] = 1;
+
+/* Loop for each subinterval of time */
+for (sub = 0; (sub < numint); sub = (sub + 1); )
+{
+
+    /* Initialise the forces on the particles */
+    for (xp = 0; (xp < numxp); xp = (xp + 1); )
+    {
+        for (yp = 0; (yp < 2); yp = (yp + 1); )
+        {
+            for (zp = 0; (zp < 2); zp = (zp + 1); )
+            {
+                forcex[((4 * xp) + (2 * yp) + (zp))] = 0;
+                forcey[((4 * xp) + (2 * yp) + (zp))] = 0;
+                forcez[((4 * xp) + (2 * yp) + (zp))] = 0;
+            }
+        }
+    }
+    for (xp = 0; (xp < (numxp - 1)); xp = (xp + 1); )
+    {
+        pointnum = 0;
+        for (yp = 0; (yp < 2); yp = (yp + 1); )
+        {
+            for (zp = 0; (zp < 2); zp = (zp + 1); )
+            {
+                /* Compute the longitudinal forces */            
+                xnxt = (xp + 1);
+
+                /* Compute the interparticle attraction */
+                dx = (x[((4*xp)+(2*yp)+zp)] - x[((4*xnxt)+(2*yp)+zp)]);
+                dy = (y[((4 * xp) + (2 * yp) + (zp))] - y[((4 * xnxt)
+                    + (2 * yp) + (zp))]);
+                dz = (z[((4 * xp) + (2 * yp) + (zp))] - z[((4 * xnxt)
+                    + (2 * yp) + (zp))]);
+
+                r2 = (((dx * dx) + (dy * dy)) + (dz * dz));
+
+                r = sqrt( r2 );
+
+                if ((r > 0.000001))
+                {
+                    /* Compute the longitudinal contractions */
+                    arg = ((2 * 3.14159) * ((xp / long_length)
+                        + ((frame + (subint / numint)) * long_speed)));
+                    if ((frame < tramp))
+                    {
+                        sc = (frame / tramp);
+                    }
+
+                    else
+                    {
+                        sc = 1;
+                    }
+
+                    sc = (sc * thick[((xp))]);
+                    if ((xp > (numxp - numtail)))
+                        sc = 0;
+                    if ((yp == 1))
+                        sc = 0;
+
+                    cradius = (radius * (1 + ((long_amp * sc) * cos( arg ))));
+
+                    /* Compute the sinuous contractions */
+                    arg = ((2 * 3.14159) * ((xp / curve_length)
+                        + ((frame + (subint / numint)) * curve_speed)));
+
+                    if ((frame < tramp))
+                    {
+                        sc = (frame / tramp);
+                    }
+
+                    else
+                    {
+                        sc = 1;
+                    }
+                    sc = (sc * thick[((xp))]);
+                    if ((xp > (numxp - numtail)))
+                        sc = 0;
+
+                    if ((zp == 1))
+                        sc = -sc;
+
+                    cradius = (cradius * (1 + ((curve_amp * sc) * sin( arg ))));
+
+                    /* Compute the attraction-repulsion term */
+                    if ((r < 0.0001))
+                        r = 0.0001;
+
+                    dvx = (vx[((4 * xp) + (2 * yp) + (zp))]
+                        - vx[((4 * xnxt) + (2 * yp) + (zp))]);
+                    dvy = (vy[((4 * xp) + (2 * yp) + (zp))]
+                        - vy[((4 * xnxt) + (2 * yp) + (zp))]);
+                    dvz = (vz[((4 * xp) + (2 * yp) + (zp))]
+                        - vz[((4 * xnxt) + (2 * yp) + (zp))]);
+
+                    f = ((bond * (cradius - r)) - ((damping
+                        * (((dvx * dx) + (dvy * dy)) + (dvz * dz))) / r));
+
+                    forcex[((4 * xp) + (2 * yp) + (zp))] =
+                        (forcex[((4 * xp) + (2 * yp) + (zp))] + (f * dx));
+                    forcey[((4 * xp) + (2 * yp) + (zp))] =
+                        (forcey[((4 * xp) + (2 * yp) + (zp))] + (f * dy));
+                    forcez[((4 * xp) + (2 * yp) + (zp))] =
+                        (forcez[((4 * xp) + (2 * yp) + (zp))] + (f * dz));
+
+                    forcex[((4 * xnxt) + (2 * yp) + (zp))] =
+                        (forcex[((4 * xnxt) + (2 * yp) + (zp))] - (f * dx));
+                    forcey[((4 * xnxt) + (2 * yp) + (zp))] =
+                        (forcey[((4 * xnxt) + (2 * yp) + (zp))] - (f * dy));
+                    forcez[((4 * xnxt) + (2 * yp) + (zp))] =
+                        (forcez[((4 * xnxt) + (2 * yp) + (zp))] - (f * dz));
+
+                    /* Compute the longitudinal diagonal forces */            
+                    pointnum = (pointnum + 1);
+
+                    ynxt = ylat[((pointnum))] + 0.0;
+                    znxt = zlat[((pointnum))] + 0.0;
+
+                    /* Compute the default extension */
+                    extend = sqrt( ((radius * radius) + (thick[((xp))] * thick[((xnxt))])) );
+
+                    /* Compute the interparticle attraction */
+                    dx = (x[((4 * xp) + (2 * yp) + (zp))]
+                        - x[((4 * xnxt) + (2 * ynxt) + (znxt))]);
+                    dy = (y[((4 * xp) + (2 * yp) + (zp))]
+                        - y[((4 * xnxt) + (2 * ynxt) + (znxt))]);
+                    dz = (z[((4 * xp) + (2 * yp) + (zp))]
+                        - z[((4 * xnxt) + (2 * ynxt) + (znxt))]);
+
+                    r2 = (((dx * dx) + (dy * dy)) + (dz * dz));
+                    if ((r < 0.000100))
+                        r = 0.000100;
+                    r = sqrt( r2 );
+
+                    /* Compute the attraction-repulsion term */
+                    dvx = (vx[((4 * xp) + (2 * yp) + (zp))]
+                        - vx[((4 * xnxt) + (2 * ynxt) + (znxt))]);
+                    dvy = (vy[((4 * xp) + (2 * yp) + (zp))]
+                        - vy[((4 * xnxt) + (2 * ynxt) + (znxt))]);
+                    dvz = (vz[((4 * xp) + (2 * yp) + (zp))]
+                        - vz[((4 * xnxt) + (2 * ynxt) + (znxt))]);
+
+                    f = ((shear * (extend - r)) - ((shear_damping
+                        * (((dvx * dx) + (dvy * dy)) + (dvz * dz))) / r));
+
+                    forcex[((4 * xp) + (2 * yp) + (zp))] =
+                        (forcex[((4 * xp) + (2 * yp) + (zp))] + (f * dx));
+                    forcey[((4 * xp) + (2 * yp) + (zp))] =
+                        (forcey[((4 * xp) + (2 * yp) + (zp))] + (f * dy));
+                    forcez[((4 * xp) + (2 * yp) + (zp))] =
+                        (forcez[((4 * xp) + (2 * yp) + (zp))] + (f * dz));
+
+                    forcex[((4 * xnxt) + (2 * ynxt) + (znxt))] =
+                        (forcex[((4 * xnxt) + (2 * ynxt) + (znxt))] - (f * dx));
+                    forcey[((4 * xnxt) + (2 * ynxt) + (znxt))] =
+                        (forcey[((4 * xnxt) + (2 * ynxt) + (znxt))] - (f * dy));
+                    forcez[((4 * xnxt) + (2 * ynxt) + (znxt))] =
+                        (forcez[((4 * xnxt) + (2 * ynxt) + (znxt))] - (f * dz));
+
+                    /* Compute the other longitudinal diagonal forces */    
+                    ynxt = yinvlat[((pointnum))] + 0.0;
+                    znxt = zinvlat[((pointnum))] + 0.0;
+
+                    /* Compute the interparticle attraction */
+                    dx = (x[((4 * xp) + (2 * yp) + (zp))]
+                        - x[((4 * xnxt) + (2 * ynxt) + (znxt))]);
+                    dy = (y[((4 * xp) + (2 * yp) + (zp))]
+                        - y[((4 * xnxt) + (2 * ynxt) + (znxt))]);
+                    dz = (z[((4 * xp) + (2 * yp) + (zp))]
+                        - z[((4 * xnxt) + (2 * ynxt) + (znxt))]);
+
+                    r2 = (((dx * dx) + (dy * dy)) + (dz * dz));
+                    if ((r < 0.0001))
+                        r = 0.0001;
+                    r = sqrt( r2 );
+
+                    /* Compute the attraction-repulsion term */
+                    dvx = (vx[((4 * xp) + (2 * yp) + (zp))]
+                        - vx[((4 * xnxt) + (2 * ynxt) + (znxt))]);
+                    dvy = (vy[((4 * xp) + (2 * yp) + (zp))]
+                        - vy[((4 * xnxt) + (2 * ynxt) + (znxt))]);
+                    dvz = (vz[((4 * xp) + (2 * yp) + (zp))]
+                        - vz[((4 * xnxt) + (2 * ynxt) + (znxt))]);
+
+                    f = ((shear * (extend - r)) - ((shear_damping
+                        * (((dvx * dx) + (dvy * dy)) + (dvz * dz))) / r));
+
+                    forcex[((4 * xp) + (2 * yp) + (zp))] =
+                        (forcex[((4 * xp) + (2 * yp) + (zp))] + (f * dx));
+                    forcey[((4 * xp) + (2 * yp) + (zp))] =
+                        (forcey[((4 * xp) + (2 * yp) + (zp))] + (f * dy));
+                    forcez[((4 * xp) + (2 * yp) + (zp))] =
+                        (forcez[((4 * xp) + (2 * yp) + (zp))] + (f * dz));
+
+                    forcex[((4 * xnxt) + (2 * ynxt) + (znxt))] =
+                        (forcex[((4 * xnxt) + (2 * ynxt) + (znxt))] - (f * dx));
+                    forcey[((4 * xnxt) + (2 * ynxt) + (znxt))] =
+                        (forcey[((4 * xnxt) + (2 * ynxt) + (znxt))] - (f * dy));
+                    forcez[((4 * xnxt) + (2 * ynxt) + (znxt))] =
+                        (forcez[((4 * xnxt) + (2 * ynxt) + (znxt))] - (f * dz));
+                }
+            }
+        }
+    }
+
+    for (xp = 0; (xp < numxp); xp = (xp + 1); )
+    {
+
+        pointnum = 0;
+
+        for (yp = 0; (yp < 2); yp = (yp + 1); )
+        {
+            /* Do the diagonal neigbours */
+            if ((yp == 0))
+            {
+                zp = 0;
+                ynxt = 1;
+                znxt = 1;
+            }
+
+            else
+            {
+                zp = 0;
+                ynxt = 0;
+                znxt = 1;
+            }
+
+            /* Compute the default extension */
+            extend = (thick[((xp))] * 1.414);
+
+            dx = (x[((4 * xp) + (2 * yp) + (zp))]
+                - x[((4 * xp) + (2 * ynxt) + (znxt))]);
+            dy = (y[((4 * xp) + (2 * yp) + (zp))]
+                - y[((4 * xp) + (2 * ynxt) + (znxt))]);
+            dz = (z[((4 * xp) + (2 * yp) + (zp))]
+                - z[((4 * xp) + (2 * ynxt) + (znxt))]);
+
+            r2 = (((dx * dx) + (dy * dy)) + (dz * dz));
+
+            if ((r < 0.0001))
+                r = 0.0001;
+            r = sqrt( r2 );
+
+            if ((r > 0.000001))
+            {
+                /* Compute the attraction-repulsion term */
+                dvx = (vx[((4 * xp) + (2 * yp) + (zp))]
+                    - vx[((4 * xp) + (2 * ynxt) + (znxt))]);
+                dvy = (vy[((4 * xp) + (2 * yp) + (zp))]
+                    - vy[((4 * xp) + (2 * ynxt) + (znxt))]);
+                dvz = (vz[((4 * xp) + (2 * yp) + (zp))]
+                    - vz[((4 * xp) + (2 * ynxt) + (znxt))]);
+
+                f = ((bond * (extend - r)) - ((damping
+                    * (((dvx * dx) + (dvy * dy)) + (dvz * dz))) / r));
+
+                forcex[((4 * xp) + (2 * yp) + (zp))] =
+                    (forcex[((4 * xp) + (2 * yp) + (zp))] + (f * dx));
+                forcey[((4 * xp) + (2 * yp) + (zp))] =
+                    (forcey[((4 * xp) + (2 * yp) + (zp))] + (f * dy));
+                forcez[((4 * xp) + (2 * yp) + (zp))] =
+                    (forcez[((4 * xp) + (2 * yp) + (zp))] + (f * dz));
+
+                forcex[((4 * xp) + (2 * ynxt) + (znxt))] =
+                    (forcex[((4 * xp) + (2 * ynxt) + (znxt))] - (f * dx));
+                forcey[((4 * xp) + (2 * ynxt) + (znxt))] =
+                    (forcey[((4 * xp) + (2 * ynxt) + (znxt))] - (f * dy));
+                forcez[((4 * xp) + (2 * ynxt) + (znxt))] =
+                    (forcez[((4 * xp) + (2 * ynxt) + (znxt))] - (f * dz));
+
+                for (zp = 0; (zp < 2); zp = (zp + 1); )
+                {
+                    /* Compute the interparticle attraction */
+                    pointnum = (pointnum + 1);
+
+                    ynxt = ylat[((pointnum))] + 0.0;
+                    znxt = zlat[((pointnum))] + 0.0;
+
+                    /* Do the nearest neigbours */
+                    dx = (x[((4 * xp) + (2 * yp) + (zp))]
+                        - x[((4 * xp) + (2 * ynxt) + (znxt))]);
+                    dy = (y[((4 * xp) + (2 * yp) + (zp))]
+                        - y[((4 * xp) + (2 * ynxt) + (znxt))]);
+                    dz = (z[((4 * xp) + (2 * yp) + (zp))]
+                        - z[((4 * xp) + (2 * ynxt) + (znxt))]);
+
+                    r2 = (((dx * dx) + (dy * dy)) + (dz * dz));
+
+                    if ((r < 0.0001))
+                        r = 0.0001;
+                    r = sqrt( r2 );
+
+                    /* Compute the attraction-repulsion term */
+                    dvx = (vx[((4 * xp) + (2 * yp) + (zp))]
+                        - vx[((4 * xp) + (2 * ynxt) + (znxt))]);
+                    dvy = (vy[((4 * xp) + (2 * yp) + (zp))]
+                        - vy[((4 * xp) + (2 * ynxt) + (znxt))]);
+                    dvz = (vz[((4 * xp) + (2 * yp) + (zp))]
+                        - vz[((4 * xp) + (2 * ynxt) + (znxt))]);
+
+                    f = ((bond * (thick[((xp))] - r)) - ((damping
+                        * (((dvx * dx) + (dvy * dy)) + (dvz * dz))) / r));
+
+                    forcex[((4 * xp) + (2 * yp) + (zp))] =
+                        (forcex[((4 * xp) + (2 * yp) + (zp))] + (f * dx));
+                    forcey[((4 * xp) + (2 * yp) + (zp))] =
+                        (forcey[((4 * xp) + (2 * yp) + (zp))] + (f * dy));
+                    forcez[((4 * xp) + (2 * yp) + (zp))] =
+                        (forcez[((4 * xp) + (2 * yp) + (zp))] + (f * dz));
+
+                    forcex[((4 * xp) + (2 * ynxt) + (znxt))] =
+                        (forcex[((4 * xp) + (2 * ynxt) + (znxt))] - (f * dx));
+                    forcey[((4 * xp) + (2 * ynxt) + (znxt))] =
+                        (forcey[((4 * xp) + (2 * ynxt) + (znxt))] - (f * dy));
+                    forcez[((4 * xp) + (2 * ynxt) + (znxt))] =
+                        (forcez[((4 * xp) + (2 * ynxt) + (znxt))] - (f * dz));
+                }
+            }
+        }
+    }
+
+    /* Loop for each particle computing the spine vector */
+    for (zp = 0; (zp < 2); zp = (zp + 1); )
+    {
+        for (yp = 0; (yp < 2); yp = (yp + 1); )
+        {
+            spinex[((4 * 0) + (2 * yp) + (zp))] =
+                (x[((4 * 1) + (2 * yp) + (zp))]
+                - x[((4 * 0) + (2 * yp) + (zp))]);
+            spiney[((4 * 0) + (2 * yp) + (zp))] =
+                (y[((4 * 1) + (2 * yp) + (zp))]
+                - y[((4 * 0) + (2 * yp) + (zp))]);
+            spinez[((4 * 0) + (2 * yp) + (zp))] =
+                (z[((4 * 1) + (2 * yp) + (zp))]
+                - z[((4 * 0) + (2 * yp) + (zp))]);
+
+            spinex[((4 * (numxp - 1)) + (2 * yp) + (zp))] =
+                (x[((4 * (numxp - 1)) + (2 * yp) + (zp))]
+                - x[((4 * (numxp - 2)) + (2 * yp) + (zp))]);
+            spiney[((4 * (numxp - 1)) + (2 * yp) + (zp))] =
+                (y[((4 * (numxp - 1)) + (2 * yp) + (zp))]
+                - y[((4 * (numxp - 2)) + (2 * yp) + (zp))]);
+            spinez[((4 * (numxp - 1)) + (2 * yp) + (zp))] =
+                (z[((4 * (numxp - 1)) + (2 * yp) + (zp))]
+                - z[((4 * (numxp - 2)) + (2 * yp) + (zp))]);
+
+            for (xp = 1; (xp < (numxp - 1)); xp = (xp + 1); )
+            {
+
+                lst = (xp - 1);
+                nxt = (xp + 1);
+
+                dx = (x[((4 * nxt) + (2 * yp) + (zp))]
+                    - x[((4 * lst) + (2 * yp) + (zp))]);
+                dy = (y[((4 * nxt) + (2 * yp) + (zp))]
+                    - y[((4 * lst) + (2 * yp) + (zp))]);
+                dz = (z[((4 * nxt) + (2 * yp) + (zp))]
+                    - z[((4 * lst) + (2 * yp) + (zp))]);
+
+                /* Save the local spine vector for later use */
+                spinex[((4 * xp) + (2 * yp) + (zp))] = dx + 0.0;
+                spiney[((4 * xp) + (2 * yp) + (zp))] = dy + 0.0;
+                spinez[((4 * xp) + (2 * yp) + (zp))] = dz + 0.0;
+            }
+        }
+    }
+
+    /* Loop for each particle applying the forces to the position */
+    for (xp = 0; (xp < numxp); xp = (xp + 1); )
+    {
+        for (yp = 0; (yp < 2); yp = (yp + 1); )
+        {
+            for (zp = 0; (zp < 2); zp = (zp + 1); )
+            {
+                /* Compute the friction term with the floor */
+                if (((y[((4 * xp) + (2 * yp) + (zp))] < (ymin + floor_thickness))
+                    && (x[((4 * xp) + (2 * yp) + (zp))] > (edgex - edge_radius))))
+                {
+                    forcex[((4 * xp) + (2 * yp) + (zp))] =
+                        (forcex[((4 * xp) + (2 * yp) + (zp))]
+                        - (floor_damping * vx[((4 * xp) + (2 * yp) + (zp))]));
+                    forcey[((4 * xp) + (2 * yp) + (zp))] =
+                        (forcey[((4 * xp) + (2 * yp) + (zp))]
+                        - (floor_damping * vy[((4 * xp) + (2 * yp) + (zp))]));
+                    forcez[((4 * xp) + (2 * yp) + (zp))] =
+                        (forcez[((4 * xp) + (2 * yp) + (zp))]
+                        - (floor_damping * vz[((4 * xp) + (2 * yp) + (zp))]));
+
+                    /* Find the dot product between the spine vector 
+                     *     and the velocity to model scales 
+                     */
+                    dp = ((spinex[((4 * xp) + (2 * yp) + (zp))]
+                        * vx[((4 * xp) + (2 * yp) + (zp))])
+                        + (spinez[((4 * xp) + (2 * yp) + (zp))]
+                        * vz[((4 * xp) + (2 * yp) + (zp))]));
+
+                    if ((dp > 0))
+                    {
+                        length = sqrt( ((spinex[((4 * xp) + (2 * yp) + (zp))]
+                            * spinex[((4 * xp) + (2 * yp) + (zp))])
+                            + (spinez[((4 * xp) + (2 * yp) + (zp))]
+                            * spinez[((4 * xp) + (2 * yp) + (zp))])) );
+
+                        dp = (dp / length);
+                        vx[((4 * xp) + (2 * yp) + (zp))] =
+                            (vx[((4 * xp) + (2 * yp) + (zp))]
+                            - (spinex[((4 * xp) + (2 * yp) + (zp))] * dp));
+                        vz[((4 * xp) + (2 * yp) + (zp))] =
+                            (vz[((4 * xp) + (2 * yp) + (zp))]
+                            - (spinez[((4 * xp) + (2 * yp) + (zp))] * dp));
+                    }
+                }
+
+                /* Bounce off the floor */
+                if (((y[((4 * xp) + (2 * yp) + (zp))] < ymin)
+                    && (y[((4 * xp) + (2 * yp) + (zp))] > (ymin - edge_radius))))
+                {
+                    if ((x[((4 * xp) + (2 * yp) + (zp))] > edgex))
+                    {
+                        y[((4 * xp) + (2 * yp) + (zp))] =
+                            (ymin + ((ymin - y[((4 * xp)
+                            + (2 * yp) + (zp))]) * elasticity));
+                        vy[((4 * xp) + (2 * yp) + (zp))] =
+                            (-vy[((4 * xp) + (2 * yp) + (zp))]
+                            * elasticity);
+                        ay = 0;
+                    }
+
+                    else
+                    {
+                        if ((x[((4*xp)+(2*yp)+zp)] > (edgex - edge_radius)))
+                        {
+                            dx = (x[((4*xp)+(2*yp)+zp)] - edgex);
+                            dy = (y[((4 * xp) + (2 * yp) + (zp))]
+                                - (ymin - edge_radius));
+                            r2 = ((dx * dx) + (dy * dy));
+                            if (r2 < (edge_radius * edge_radius))
+                            {
+                                r = sqrt( r2 );
+                                dx = (dx / r);
+                                dy = (dy / r);
+                                l = (edge_radius + ((edge_radius - r)
+                                    * elasticity));
+
+                                x[((4 * xp) + (2 * yp) + (zp))] =
+                                    ((dx * l) + edgex);
+                                y[((4 * xp) + (2 * yp) + (zp))] =
+                                    ((ymin - edge_radius) + (dy * l));
+
+                                vl = ((vx[((4 * xp) + (2 * yp) + (zp))] * dx)
+                                    + (vy[((4 * xp) + (2 * yp) + (zp))] * dy));
+                                vc = ((vx[((4 * xp) + (2 * yp) + (zp))] * dy)
+                                    - (vy[((4 * xp) + (2 * yp) + (zp))] * dx));
+                                vl = (-vl * elasticity);
+
+                                vx[((4 * xp) + (2 * yp) + (zp))] =
+                                    ((vl * dx) + (vc * dy));
+                                vy[((4 * xp) + (2 * yp) + (zp))] =
+                                    ((vl * dy) - (vc * dx));
+                            }
+                        }
+                    }
+                }
+
+                ax = (forcex[((4 * xp) + (2 * yp) + (zp))]
+                    / mass[((4 * xp) + (2 * yp) + (zp))]);
+                ay = (-gravity + (forcey[((4 * xp) + (2 * yp) + (zp))]
+                    / mass[((4 * xp) + (2 * yp) + (zp))]));
+                az = (forcez[((4 * xp) + (2 * yp) + (zp))]
+                    / mass[((4 * xp) + (2 * yp) + (zp))]);
+
+                x[((4 * xp) + (2 * yp) + (zp))] =
+                    ((x[((4 * xp) + (2 * yp) + (zp))]
+                    + (vx[((4 * xp) + (2 * yp) + (zp))] * dt))
+                    + (ax * dt2));
+                y[((4 * xp) + (2 * yp) + (zp))] =
+                    ((y[((4 * xp) + (2 * yp) + (zp))]
+                    + (vy[((4 * xp) + (2 * yp) + (zp))] * dt))
+                    + (ay * dt2));
+                z[((4 * xp) + (2 * yp) + (zp))] =
+                    ((z[((4 * xp) + (2 * yp) + (zp))]
+                    + (vz[((4 * xp) + (2 * yp) + (zp))] * dt))
+                    + (az * dt2));
+
+                vx[((4 * xp) + (2 * yp) + (zp))] =
+                    (vx[((4 * xp) + (2 * yp) + (zp))] + (ax * dt));
+                vy[((4 * xp) + (2 * yp) + (zp))] =
+                    (vy[((4 * xp) + (2 * yp) + (zp))] + (ay * dt));
+                vz[((4 * xp) + (2 * yp) + (zp))] =
+                    (vz[((4 * xp) + (2 * yp) + (zp))] + (az * dt));
+            }
+        }
+    }
+}
+
+/* Loop for each segment creating a patch */
+for (xp = 0; (xp < (numxp - 1)); xp = (xp + 1); )
+{
+    for (yp = 0; (yp < 2); yp = (yp + 1); )
+    {
+        for (zp = 0; (zp < 2); zp = (zp + 1); )
+        {
+            for (unode = (xp - 1); (unode < (xp + 3)); unode = (unode + 1); )
+            {
+                u = ((unode - xp) + 2);
+                for (pnt = 1; (pnt < 7); pnt = (pnt + 1); )
+                {
+                    if (((unode > -1) && (unode < numxp)))
+                    {
+                        xpatch[((7 * u) + (pnt))] =
+                            x[((4*unode)+(2*ypos[(pnt)])+(zpos[(pnt)]))] + 0;
+                        ypatch[((7 * u) + (pnt))] =
+                            y[((4*unode)+(2*ypos[(pnt)])+(zpos[(pnt)]))] + 0;
+                        zpatch[((7 * u) + (pnt))] =
+                            z[((4*unode)+(2*ypos[(pnt)])+(zpos[(pnt)]))] + 0;
+                    }
+                    if ((unode < 0))
+                    {
+                        u1 = (unode + 1);
+                        u2 = (unode + 2);
+                        xpatch[((7 * u) + (pnt))] =
+                            ((2 * x[((4 * u1) + (2 * ypos[((pnt))]) + (zpos[((pnt))]))])
+                            - x[((4 * u2) + (2 * ypos[((pnt))]) + (zpos[((pnt))]))]);
+                        ypatch[((7 * u) + (pnt))] =
+                            ((2 * y[((4 * u1) + (2 * ypos[((pnt))]) + (zpos[((pnt))]))])
+                            - y[((4 * u2) + (2 * ypos[((pnt))]) + (zpos[((pnt))]))]);
+                        zpatch[((7 * u) + (pnt))] =
+                            ((2 * z[((4 * u1) + (2 * ypos[((pnt))]) + (zpos[((pnt))]))])
+                            - z[((4 * u2) + (2 * ypos[((pnt))]) + (zpos[((pnt))]))]);
+                    }
+                    if ((unode > (numxp - 1)))
+                    {
+                        u1 = (unode - 1);
+                        u2 = (unode - 2);
+                        xpatch[((7 * u) + (pnt))] =
+                            ((2 * x[((4 * u1) + (2 * ypos[((pnt))]) + (zpos[((pnt))]))])
+                            - x[((4 * u2) + (2 * ypos[((pnt))]) + (zpos[((pnt))]))]);
+                        ypatch[((7 * u) + (pnt))] =
+                            ((2 * y[((4 * u1) + (2 * ypos[((pnt))]) + (zpos[((pnt))]))])
+                            - y[((4 * u2) + (2 * ypos[((pnt))]) + (zpos[((pnt))]))]);
+                        zpatch[((7 * u) + (pnt))] =
+                            ((2 * z[((4 * u1) + (2 * ypos[((pnt))]) + (zpos[((pnt))]))])
+                            - z[((4 * u2) + (2 * ypos[((pnt))]) + (zpos[((pnt))]))]);
+                    }
+                }
+            }
+        }
+    }
+    {
+        patch (
+            shader = ( Shader1 ),
+            doublesided = FALSE, vclosed = TRUE, 
+            subdivide = uniform,
+            divisions = (2, 2),
+            udegree = 3, vdegree = 3,
+            uknots = (0.0, 1.0, 2.0, 3.0, 4.0, 5.0),
+            vknots = (0.0, 1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0),
+
+            cvs = ((cv((xpatch[(7*1+1)], ypatch[(7*1+1)], zpatch[(7*1+1)]), 1.0),
+                    cv((xpatch[(7*1+2)], ypatch[(7*1+2)], zpatch[(7*1+2)]), 1.0),
+                    cv((xpatch[(7*1+3)], ypatch[(7*1+3)], zpatch[(7*1+3)]), 1.0),
+                    cv((xpatch[(7*1+4)], ypatch[(7*1+4)], zpatch[(7*1+4)]), 1.0),
+                    cv((xpatch[(7*1+5)], ypatch[(7*1+5)], zpatch[(7*1+5)]), 1.0),
+                    cv((xpatch[(7*1+6)], ypatch[(7*1+6)], zpatch[(7*1+6)]), 1.0)
+                ),
+                (   cv((xpatch[(7*2+1)], ypatch[(7*2+1)], zpatch[(7*2+1)]), 1.0),
+                    cv((xpatch[(7*2+2)], ypatch[(7*2+2)], zpatch[(7*2+2)]), 1.0),
+                    cv((xpatch[(7*2+3)], ypatch[(7*2+3)], zpatch[(7*2+3)]), 1.0),
+                    cv((xpatch[(7*2+4)], ypatch[(7*2+4)], zpatch[(7*2+4)]), 1.0),
+                    cv((xpatch[(7*2+5)], ypatch[(7*2+5)], zpatch[(7*2+5)]), 1.0),
+                    cv((xpatch[(7*2+6)], ypatch[(7*2+6)], zpatch[(7*2+6)]), 1.0)
+                ),
+                (   cv((xpatch[(7*3+1)], ypatch[(7*3+1)], zpatch[(7*3+1)]), 1.0),
+                    cv((xpatch[(7*3+2)], ypatch[(7*3+2)], zpatch[(7*3+2)]), 1.0),
+                    cv((xpatch[(7*3+3)], ypatch[(7*3+3)], zpatch[(7*3+3)]), 1.0),
+                    cv((xpatch[(7*3+4)], ypatch[(7*3+4)], zpatch[(7*3+4)]), 1.0),
+                    cv((xpatch[(7*3+5)], ypatch[(7*3+5)], zpatch[(7*3+5)]), 1.0),
+                    cv((xpatch[(7*3+6)], ypatch[(7*3+6)], zpatch[(7*3+6)]), 1.0)
+                ),
+                (   cv((xpatch[(7*4+1)], ypatch[(7*4+1)], zpatch[(7*4+1)]), 1.0),
+                    cv((xpatch[(7*4+2)], ypatch[(7*4+2)], zpatch[(7*4+2)]), 1.0),
+                    cv((xpatch[(7*4+3)], ypatch[(7*4+3)], zpatch[(7*4+3)]), 1.0),
+                    cv((xpatch[(7*4+4)], ypatch[(7*4+4)], zpatch[(7*4+4)]), 1.0),
+                    cv((xpatch[(7*4+5)], ypatch[(7*4+5)], zpatch[(7*4+5)]), 1.0),
+                    cv((xpatch[(7*4+6)], ypatch[(7*4+6)], zpatch[(7*4+6)]), 1.0)
+                )
+            )
+
+        ); /* end patch */
+    }
+}

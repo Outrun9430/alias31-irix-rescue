@@ -1,0 +1,71 @@
+DEFINITION
+
+/*  This example uses the Water procedure to bump map concentric rings  */
+/*  (or ripples) onto a patch.                                          */
+/*  It also uses a cubic reflection for effect.                         */
+
+    output = "pix/ripples";
+    xleft = 0; xright = 511;
+    ylow  = 0; yhigh  = 383;
+    aalevelmin = 2; aalevelmax = 2; aawidth = 1;
+    up = yaxis;
+
+shader Shader1( model = phong,
+                color = (40.0, 160.0, 120.0),
+                diffuse = 0.8,
+                specular = (1.0, 1.0, 1.0),
+                shinyness = 50.0,
+                reflectivity = 0.35,
+                bump = texture(procedure = Water
+                              ,amult = 0.5
+                              ,ripple_time = 0.1
+                              ,numwaves = 0.0     ),
+                respect_reflection_map = TRUE,
+                reflection = environment(procedure = Cube
+                                        ,right  = "inputs/pix/Wrflct.pos.x"
+                                        ,top    = "inputs/pix/Wrflct.pos.y"
+                                        ,back   = "inputs/pix/Wrflct.pos.z"
+                                        ,left   = "inputs/pix/Wrflct.neg.x"
+                                        ,bottom = "inputs/pix/Wrflct.neg.y"
+                                        ,front  = "inputs/pix/Wrflct.neg.z" )
+            );
+
+MODEL
+{
+    translate(0.0, 1.5, 1.0);
+    light (model = ambient, color = (50.0, 50.0, 50.0));
+}
+{
+    camera( eye   = (0.0, 1.5, 1.0)
+           ,view  = (-0.250000, 0.0, 0.250000)
+           ,fov   = (70.0)
+           ,viewport = (0.0, xright, 0.0, yhigh)
+           ,aspect   = ((xright+1)/(yhigh+1))
+    );
+}
+light( model = directional, direction = (1.0, 1.0, -1.0) );
+rotate    ( xaxis, -90.0);
+scale     (38.0, 38.0, 0.010000);
+patch( shader = ( Shader1 ), doublesided = FALSE, opposite = TRUE,
+       subdivide = uniform, divisions = (1.0, 1.0),
+       udegree = 3, vdegree = 3,
+       uknots = (0.0, 0.0, 0.0, 1.0, 1.0, 1.0),
+       vknots = (0.0, 0.0, 0.0, 1.0, 1.0, 1.0),
+       cvs = ((cv( (-0.1,      -0.1,      0.0), 1.0),
+               cv( (-0.033333, -0.1,      0.0), 1.0),
+               cv( ( 0.033333, -0.1,      0.0), 1.0),
+               cv( ( 0.1,      -0.1,      0.0), 1.0)),
+              (cv( (-0.1,      -0.033333, 0.0), 1.0),
+               cv( (-0.033333, -0.033333, 0.0), 1.0),
+               cv( ( 0.033333, -0.033333, 0.0), 1.0),
+               cv( ( 0.1,      -0.033333, 0.0), 1.0)),
+              (cv( (-0.1,       0.033333, 0.0), 1.0),
+               cv( (-0.033333,  0.033333, 0.0), 1.0),
+               cv( ( 0.033333,  0.033333, 0.0), 1.0),
+               cv( ( 0.1,       0.033333, 0.0), 1.0)),
+              (cv( (-0.1,       0.1,      0.0), 1.0),
+               cv( (-0.033333,  0.1,      0.0), 1.0),
+               cv( ( 0.033333,  0.1,      0.0), 1.0),
+               cv( ( 0.1,       0.1,      0.0), 1.0))
+             )
+     ); /* end patch */

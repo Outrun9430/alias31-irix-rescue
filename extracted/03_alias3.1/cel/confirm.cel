@@ -1,0 +1,70 @@
+Startcellfile
+
+window {
+	name = "confirm";
+	loc = 586, 360;
+	size = 309, 117;
+	displaymode = POP;
+	functionset = "cell_redraw",
+			CELLREDRAW;
+	functionset = "cell_draw_border",
+			CELLREDRAW;
+	functionset = "confirm_eh","M:select",
+			CELLMESSAGE,
+			CELLKEYBD;
+
+	cell {
+		name = "notice_box";
+		loc	= 25, 41;
+		size	= 260, 67;
+		functionset	= "popup_eventhandler", 
+			CELLREDRAW;
+	}
+
+	cell {
+		name = "yes";
+		loc	= 26, 7;
+		size	= 61, 27;
+		label	= 18, 8, "YES";
+		functionset	= "popup_eventhandler", 
+			CELLREDRAW;
+		functionset	= "cell_momentary_button", CELLENTER, CELLEXIT, CELLMOUSEDN, 
+			CELLMOUSEUP;
+	}
+
+	cell {
+		name = "no";
+		loc	= 92, 7;
+		size	= 61, 27;
+		label	= 22, 8, "NO";
+		functionset	= "popup_eventhandler", 
+			CELLREDRAW;
+		functionset	= "cell_momentary_button", CELLENTER, CELLEXIT, CELLMOUSEDN, 
+			CELLMOUSEUP;
+	}
+
+	cell {
+		name = "ok";
+		loc	= 158, 7;
+		size	= 61, 27;
+		label	= 22, 8, "OK";
+		functionset	= "popup_eventhandler", 
+			CELLREDRAW;
+		functionset	= "cell_momentary_button", CELLENTER, CELLEXIT, CELLMOUSEDN, 
+			CELLMOUSEUP;
+	}
+
+	cell {
+		name = "cancel";
+		loc	= 224, 7;
+		size	= 61, 27;
+		label	= 5, 8, "CANCEL";
+		functionset	= "popup_eventhandler", 
+			CELLREDRAW;
+		functionset	= "cell_momentary_button", CELLENTER, CELLEXIT, CELLMOUSEDN, 
+			CELLMOUSEUP;
+	}
+}
+
+
+Endcellfile

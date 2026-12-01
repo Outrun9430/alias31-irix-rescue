@@ -1,0 +1,306 @@
+#!/bin/csh -f
+#*****************************************************************************
+#                                                                            *
+#            Copyright (C) 1989, 1990, Alias Research, Inc.                  *
+#                                                                            *
+#    These coded instructions,  statements and  computer programs contain    *
+#    unpublished information proprietary to Alias Research, Inc.  and are    *
+#    protected by the Canadian and US Federal copyright law. They may not    *
+#    be disclosed to third parties  or copied  or duplicated, in whole or    *
+#    in part,  without the prior written consent of Alias Research,  Inc.    *
+#                                                                            *
+# Unpublished-rights reserved under the Copyright Laws of the United States. *
+#                                                                            *
+#****************************************************************************/
+#
+#	$Source: /v/alias_src/Utility/stand/RCS/remote.sh,v $ $Revision: 1.1 $
+#	$Author: edirks $ $Date: 90/07/24 16:27:07 $
+#
+
+#    This script must be run by root.
+#
+#    The script attempts to configure a modem attached to serial port 1 of a 4D
+#    (/dev/ttyd1). The name of the port may vary as 3 names apply to the same
+#    port:
+#
+#        ttyd<port#>: for rs-232 devices (i.e terminals) 
+#        ttym<port#>: for "slow" modems
+#        ttyf<port#>: for "fast" modems
+#
+#    If the configuration succeeds, a getty is started on the port. This allows
+#    someone from Alias Assist to login remotely and perform diagnostics.
+
+#    1) Set the search path
+#
+#    2) If root is not running the script, exit.
+
+#    3) Verify that the specified serial port exists (/dev/ttyd<port#>)
+#
+#    4) Verify that the kermit executable exists
+#
+#    5) Ask the user if they are ready to start the procedure. If they respond
+#       negatively, exit.
+#
+#    6) Verify that the inittab file does not have multiple entries for the
+#       port. If there are multiple entries, inform the user of the problem and
+#       exit.
+#
+#    7) If there is one entry for the port in the inittab file, disable it by
+#       changing the action field to "off". Run `telinit q' to cause the init
+#       process to read the inittab and terminate the process associated with
+#       the port.
+#
+#    8) Ask the user if the modem is attached to the serial port. If they
+#       respond negatively, explain the problem and exit.
+#
+#    9) Set the permissions on the serial port such that is read-write for
+#       everyone
+#
+#   10) Ask the user the speed of their modem and validate their answer
+#
+#   11) Write kermit commands to a startup command file (/tmp/.kermrc):
+#
+#       - enable auto answer
+#       - disable command echo
+#       - disable result codes
+#       - ignore DTR
+#
+#       and configure the modem using kermit.
+#
+#   12) Add an entry for port to the inittab file which starts a getty on the
+#       port. Note that the entry may differ depending on the serial port being
+#       used. Run `telinit q' to cause the init process to read the inittab file
+#       and startup a getty on the port.
+#
+#   13) Remove any lock files for the serial port
+#
+#   14) Cleanup and exit
+
+onintr cleanup
+
+#    Set the search path
+
+set path = (/usr/bsd /usr/bin /usr/sbin /usr/lbin /bin /etc)
+
+#    Variables used by the remote script
+
+set DLR = '$'
+set port = 1			# port modem is attached to (/dev/tty$port)
+set mspeeds = (300 1200 2400 4800 9600) # allowable modem speeds
+set KERMIT = /usr/sbin/kermit   # location of kermit executable
+set KERMRC = /tmp/.kermrc       # kermit startup commands file
+set KERM_OUT = /tmp/kerm_out.$$
+set TMP1 = /tmp/remote1.$$
+set INITTAB = /etc/inittab
+
+#    If root is not running the script, exit.
+
+set whoami = `id | cut -c6-11`
+if ($whoami != "(root)") then
+    echo ""
+    echo "This procedure must be run by the super user."
+    echo "Please sign on as root and try again."
+    exit 1
+endif
+
+#    Verify that the specified serial port exists
+
+if (! -c /dev/ttyd$port) then
+    echo ""
+    echo "The serial port specified by port $port does not exist. Verify that the port number"
+    echo "is correct and restart this procedure. If you require assistance, contact Alias"
+    echo "Assist."
+    exit 1
+endif
+
+#    Verify that kermit exists
+
+if (! -f $KERMIT) then
+    echo ""
+    echo "Cannot find the kermit executable ($KERMIT).
+    exit 1
+endif
+
+#    Verify that the user is ready to configure the modem
+
+echo ""
+echo "This procedure will configure your modem and system for dial-in use and remote"
+echo "diagnostics by Alias Assist. Once it is complete, the modem will not be usable"
+echo "for dialing out without reconfiguration."
+echo ""
+echo -n "Do you wish to continue? (yes/no): "
+while (1)
+    set ans = $<
+    if ($ans !~ [yY][eE][sS] && $ans !~ [nN][oO]) then
+        echo -n "Please specify yes or no: "
+    else
+        break
+    endif
+end
+if ($ans =~ [nN][oO]) exit 1
+
+#    Verify that the inittab file does not have multiple entries for the port.
+#    If there are multiple entries, inform the user of the problem and exit.
+
+sed "/^#/d" $INITTAB | grep "[ 	/]tty[dmf]${port}[ 	]" | awk -F: '$3 != "off" {print}' > $TMP1
+set num_lines = `wc -l $TMP1 | awk '{print $1}'`
+if ($num_lines > 1) then
+    echo ""
+    echo "There are multiple entries for serial port $port in ${INITTAB}:"
+    echo ""
+    cat $TMP1
+    echo ""
+    echo "There must only be one entry for serial port $port. This must be cleared up before"
+    echo "this procedure will succeed. If you require assistance, contact Alias Assist."
+    goto cleanup
+endif
+
+#    If there is one entry for the port in the inittab file, disable it by
+#    changing the action field to "off". Run `telinit q' to cause the init
+#    process to read the inittab and terminate the process associated with the
+#    port.
+
+if ($num_lines == 1) then
+    set entry = "`cat $TMP1 | sed 's,/,\\/,g'`"
+    echo ""
+    echo "Editing $INITTAB and terminating the process associated with serial port ${port}:"
+    echo ""
+    cat $TMP1
+    echo ""
+    ex - $INITTAB << EOF
+/^${entry}${DLR}/s,\([^:]*\):\([^:]*\):[^:]*:,\1:\2:off:,
+    w! $INITTAB
+    q
+EOF
+    telinit q
+endif
+
+#    Ask the user if the modem is attached to the serial port. If they respond
+#    negatively, explain the problem and exit.
+
+echo ""
+echo -n "Is the modem connected to serial port $port ? (yes/no): "
+while (1)
+    set ans = $<
+    if ($ans !~ [yY][eE][sS] && $ans !~ [nN][oO]) then
+        echo -n "Please specify yes or no: "
+    else
+        break
+    endif
+end
+if ($ans =~ [nN][oO]) then
+    echo ""
+    echo "Connect the modem to serial port $port, make sure it is turned on, and restart this procedure."
+    exit 1
+endif
+
+#    Set the permissions on the serial port such that is read-write for everyone
+
+echo ""
+echo "Setting permissions for serial port $port ..."
+chmod 666 /dev/ttyd$port
+
+#    Ask the user the speed of their modem
+
+echo ""
+echo -n "What is the speed of your modem (bps): "
+
+#    Validate the speed
+
+while (1)
+    set speed = $<
+    @ index = 1
+    @ found = 0
+    while ($index <= $#mspeeds && $found == 0)
+        if ($speed == $mspeeds[$index]) then
+            @ found++
+        else
+            @ index++
+        endif
+    end
+    if ($found != 0) break
+    echo ""
+    echo "$speed is not a valid choice. Please choose one of:"
+    echo ""
+    @ index = 1
+    while ($index <= $#mspeeds)
+        echo $mspeeds[$index] | sed "s/^/    /"
+        @ index++
+    end
+    echo ""
+    echo -n "Please enter your choice: "
+end
+
+#    Write kermit commands to a startup command file (/tmp/.kermrc):
+#
+#    - enable auto answer
+#    - disable command echo
+#    - disable result codes
+#    - ignore DTR
+#
+#    and configure the modem using kermit.
+
+echo ""
+echo "Configuring the modem ..."
+
+cat > $KERMRC << EOC
+set line /dev/ttyd$port
+set speed $speed
+script - ats0=1
+script OK ate0
+script - atq1
+script - at&d0
+script - at&w0
+quit
+EOC
+
+#    Change directories to /tmp (location of .kermrc) file and startup kermit.
+#    This will configure the modem.
+
+cd /tmp
+$KERMIT >& $KERM_OUT
+
+if ($status != 0) then
+    echo "Error configuring the modem using kermit."
+    goto cleanup
+endif
+
+#    Add an entry for port to the inittab file which starts a getty on the port.
+#    Note that the entry may differ depending on the serial port being used.
+#    Run `telinit q' to cause the init process to read the inittab file and
+#    startup a getty on the port.
+
+if ($port == 1) then
+    set entry = "t1:23:respawn:/etc/getty -t 30 -s console ttyd1 co_$speed # alt console"
+else
+    set entry = "t${port}:23:respawn:/etc/getty -t 30  ttyd$port co_$speed	# port $port"
+endif
+
+ex - $INITTAB << EOF
+${DLR}a
+#
+# Alias diagnostic modem support    
+#
+$entry
+.
+w! $INITTAB
+q
+EOF
+
+telinit q
+
+#    Remove any lock files for the serial port
+#    (/usr/spool/uucp/LCK..tty[d|m|f]<port#>)
+
+set nonomatch
+rm -f /usr/spool/uucp/LCK..tty[dmf]$port
+
+#    Cleanup and exit
+
+echo ""
+echo "Configuration is complete."
+
+cleanup:
+rm -f $KERM_OUT $TMP1
+
+exit 0

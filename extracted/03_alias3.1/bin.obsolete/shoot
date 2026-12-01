@@ -1,0 +1,78 @@
+#! /bin/csh 
+#
+# This shell program will shoot a series of pix files composing an animation
+# onto a video recording device.
+#
+# It must be called with arguments as follows:
+#
+#	arg 1 = root file name (may include a path)
+#	arg 2 = first frame number
+#	arg 3 = last frame number
+#	arg 4 = multiple (shoot on number)
+#	arg 5 = timeout (time to pause after triggering recorder)
+#
+if ( $#argv < 5 ) then
+	echo "Usage: ${0} root_file_name first_frame last_frame multiple timeout"
+	exit 0
+endif
+#
+# ***   The variable swdir must be set to the location of alias1        ***
+#
+set rootname = $1
+set count = $2
+set lastfrm = $3
+set on = $4
+set pause = $5
+#
+#	lfb uses creates a file while it is running - we remove any leftovers
+rm /tmp/lfb.active >& /dev/null
+#
+# Make sure the Iris won't turn its screen off in the middle of things
+blanktime 0
+#
+# Put the Iris in ntsc mode
+# Me thinks that everything except the Abekas will already have needed to
+# be in ntsc mode in order to be set up properly !
+setntsc
+#
+while ( $count <= $lastfrm)
+#
+#	Display the current frame using lfb, using the -s option to keep the
+#	image on the screen until we are finished with it.  -s will create
+#	the file /tmp/lfb.ready when the image is drawn.  We will remove
+#	that file here and let lfb continue on its merry way.
+#	that the image stays on the screen.
+	(lfb -s ${rootname}.$count &) > /dev/null
+#
+#	Wait for lfb to create its syncronization file
+	while (! -f /tmp/lfb.ready)
+		sleep 1
+	end
+#
+# ***	Next, trigger the recording device                              ***
+# ***	Note: you should remove the # in col 1 for the device you use   ***
+#
+#	Abekas:
+#	abekas r 2
+#
+#	Lyon Lamb:
+#	echo -n "'" > /dev/ttyd2
+#
+#	Minivas:
+	echo -n "R" > /dev/ttyd2
+#
+#	Now, sleep for the specified number of seconds
+	sleep $pause
+#
+#	Remove the syncronization file which lfb is waiting on
+	rm /tmp/lfb.ready
+#
+#	Increment the frame counter
+@	count = $count + $on
+#
+end
+#
+# Put the Iris back into hires mode
+set60
+#
+echo "Shooting completed."

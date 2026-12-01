@@ -1,0 +1,206 @@
+Startcellfile
+
+window {
+	name = "RenderControl";
+	loc = 780, 825;
+	size = 482, 167;
+	displaymode = RGBSINGLE;
+	functionset = "cell_redraw",
+			CELLREDRAW;
+	functionset = "cell_draw_border",
+			CELLREDRAW;
+	functionset = "render_cntrl_eh","M:select",
+			CELLMESSAGE;
+
+	cell {
+		name = "bottom";
+		loc	= 0, 0;
+		size	= 482, 6;
+		functionset	= "window_frame_redraw", 
+			CELLREDRAW;
+		functionset	= "window_move", CELLMOUSEDN, CELLMOUSEUP, CELLMOUSEMV;
+	}
+
+	cell {
+		name = "top";
+		loc	= 0, 146;
+		size	= 482, 21;
+		functionset	= "window_frame_redraw", 
+			CELLREDRAW;
+		functionset	= "window_move", CELLMOUSEDN, CELLMOUSEUP, CELLMOUSEMV;
+
+		cell {
+			name = "(null)";
+			loc	= 5, 2;
+			size	= 17, 17;
+			functionset	= "close_box","M:closed", 
+				CELLMESSAGE, CELLREDRAW, CELLENTER, CELLEXIT, 
+				CELLMOUSEUP, CELLCLOSE, CELLFREE;
+		}
+
+		cell {
+			name = "title";
+			loc	= 26, 2;
+			size	= 143, 18;
+			label	= 8, 4, "Render Control";
+			functionset	= "cell_TITLEredraw", 
+				CELLREDRAW;
+			functionset	= "window_move", CELLMOUSEDN, CELLMOUSEUP, CELLMOUSEMV;
+		}
+	}
+
+	cell {
+		name = "right";
+		loc	= 476, 5;
+		size	= 6, 141;
+		functionset	= "window_frame_redraw", 
+			CELLREDRAW;
+		functionset	= "window_move", CELLMOUSEDN, CELLMOUSEUP, CELLMOUSEMV;
+	}
+
+	cell {
+		name = "left";
+		loc	= 0, 5;
+		size	= 6, 141;
+		functionset	= "window_frame_redraw", 
+			CELLREDRAW;
+		functionset	= "window_move", CELLMOUSEDN, CELLMOUSEUP, CELLMOUSEMV;
+	}
+
+	cell {
+		name = "config";
+		loc	= 9, 56;
+		size	= 464, 87;
+		label	= 6, 69, "Status";
+		label	= 6, 31, "Host";
+		functionset	= "cell_TITLEredraw", 
+			CELLREDRAW;
+
+		cell {
+			name = "status";
+			loc	= 91, 47;
+			size	= 370, 37;
+			functionset	= "cell_eventhandler", 
+				CELLREDRAW;
+		}
+
+		cell {
+			name = "renderwhere";
+			type = ED_RADIO;
+			loc	= 91, 25;
+			size	= 370, 20;
+			functionset	= "render_cntrl_eh","M:select", 
+				CELLMESSAGE;
+
+			cell {
+				name = "local";
+				id = RC_LOCAL;
+				loc	= 0, 0;
+				size	= 184, 20;
+				label	= 70, 5, "LOCAL";
+				functionset	= "cell_radio_button", 
+					CELLREDRAW, CELLENTER, CELLEXIT, CELLMOUSEUP;
+			}
+
+			cell {
+				name = "remote";
+				id = RC_REMOTE;
+				loc	= 186, 0;
+				size	= 184, 20;
+				label	= 65, 5, "REMOTE";
+				functionset	= "cell_radio_button", 
+					CELLREDRAW, CELLENTER, CELLEXIT, CELLMOUSEUP;
+			}
+		}
+
+		cell {
+			name = "remotespec";
+			loc	= 3, 3;
+			size	= 458, 21;
+			label	= 206, 6, ":";
+			label	= 4, 5, "Location";
+			functionset	= "cell_TITLEredraw", 
+				CELLREDRAW;
+			functionset	= "render_cntrl_eh","M:select","M:changevalue", CELLMESSAGE;
+
+			cell {
+				name = "host";
+				type = ED_EDITABLE;
+				id = RC_HOST;
+				loc	= 88, 0;
+				size	= 117, 20;
+				functionset	= "input_eventhandler","%s","M:changevalue", 
+					CELLMESSAGE, CELLREDRAW, CELLKEYBD, CELLMOUSEDN, 
+					CELLMOUSEUP, CELLMOUSEMV, CELLOPEN, CELLCREATE, CELLFREE, 
+					CELLFOCUSON, CELLFOCUSOFF;
+			}
+
+			cell {
+				name = "location";
+				type = ED_EDITABLE;
+				id = RC_LOCN;
+				loc	= 215, 0;
+				size	= 243, 20;
+				functionset	= "input_eventhandler","%s","M:changevalue", 
+					CELLMESSAGE, CELLREDRAW, CELLKEYBD, CELLMOUSEDN, 
+					CELLMOUSEUP, CELLMOUSEMV, CELLOPEN, CELLCREATE, CELLFREE, 
+					CELLFOCUSON, CELLFOCUSOFF;
+			}
+		}
+	}
+
+	cell {
+		name = "pause";
+		type = ED_MOMENTARY_BUTTON;
+		id = RC_PAUSE;
+		loc	= 9, 9;
+		size	= 114, 44;
+		label	= 27, 19, "SUSPEND";
+		functionset	= "cell_eventhandler", 
+			CELLREDRAW;
+		functionset	= "cell_momentary_button", CELLENTER, CELLEXIT, CELLMOUSEDN, 
+			CELLMOUSEUP;
+	}
+
+	cell {
+		name = "resume";
+		type = ED_MOMENTARY_BUTTON;
+		id = RC_RESUME;
+		loc	= 126, 9;
+		size	= 114, 44;
+		label	= 31, 19, "RESUME";
+		functionset	= "cell_eventhandler", 
+			CELLREDRAW;
+		functionset	= "cell_momentary_button", CELLENTER, CELLEXIT, CELLMOUSEDN, 
+			CELLMOUSEUP;
+	}
+
+	cell {
+		name = "abort";
+		type = ED_MOMENTARY_BUTTON;
+		id = RC_ABORT;
+		loc	= 243, 9;
+		size	= 114, 44;
+		label	= 36, 19, "ABORT";
+		functionset	= "cell_eventhandler", 
+			CELLREDRAW;
+		functionset	= "cell_momentary_button", CELLENTER, CELLEXIT, CELLMOUSEDN, 
+			CELLMOUSEUP;
+	}
+
+	cell {
+		name = "show";
+		type = ED_MOMENTARY_BUTTON;
+		id = RC_SHOW;
+		loc	= 360, 9;
+		size	= 113, 44;
+		label	= 40, 19, "SHOW";
+		functionset	= "cell_eventhandler", 
+			CELLREDRAW;
+		functionset	= "cell_momentary_button", CELLENTER, CELLEXIT, CELLMOUSEDN, 
+			CELLMOUSEUP;
+	}
+}
+
+
+Endcellfile

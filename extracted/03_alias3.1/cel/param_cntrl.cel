@@ -1,0 +1,422 @@
+Startcellfile
+
+window {
+	name = "param_cntrl.cel";
+	loc = 492, 521;
+	size = 286, 213;
+	displaymode = SINGLE;
+	functionset = "cell_eventhandler",
+			CELLREDRAW;
+	functionset = "cell_draw_border",
+			CELLREDRAW;
+
+	cell {
+		name = "movewindow";
+		loc	= 0, 192;
+		size	= 286, 21;
+		label	= 26, 5, "Global Parameter Control";
+		functionset	= "cell_eventhandler", 
+			CELLREDRAW;
+		functionset	= "window_move", CELLMOUSEDN, CELLMOUSEUP, CELLMOUSEMV;
+
+		cell {
+			name = "close button";
+			loc	= 3, 2;
+			size	= 17, 17;
+			functionset	= "cell_momentary_button", 
+				CELLREDRAW, CELLENTER, CELLEXIT, CELLMOUSEDN, 
+				CELLMOUSEUP;
+			functionset	= "cell_draw_diagonal", CELLREDRAW;
+			functionset	= "window_close", CELLMOUSEUP;
+		}
+	}
+
+	cell {
+		name = "(null)";
+		loc	= 8, 128;
+		size	= 270, 62;
+		functionset	= "cell_TITLEredraw", 
+			CELLREDRAW;
+
+		cell {
+			name = "obj_scale";
+			loc	= 106, 0;
+			size	= 164, 20;
+			label	= 4, 5, "Scale";
+			functionset	= "cell_togglepick_children", 
+				CELLFOCUSOFF;
+			functionset	= "cell_togglepick_redraw", CELLFOCUSON, CELLFOCUSOFF;
+			functionset	= "cell_eventhandler", CELLREDRAW, 
+				CELLMOUSEDN, CELLMOUSEUP;
+
+			cell {
+				name = "obj_scale_z";
+				state = PICKED;
+				loc	= 130, 0;
+				size	= 34, 20;
+				label	= 12, 5, "Z";
+				functionset	= "cell_togglepick_redraw", 
+					CELLMOUSEDN;
+				functionset	= "cell_redraw", CELLREDRAW;
+				functionset	= "param_load_editmask","9", CELLCREATE;
+				functionset	= "param_update_editmask", CELLREDRAW;
+			}
+
+			cell {
+				name = "obj_scale_y";
+				state = PICKED;
+				loc	= 95, 0;
+				size	= 34, 20;
+				label	= 13, 5, "Y";
+				functionset	= "cell_togglepick_redraw", 
+					CELLMOUSEDN;
+				functionset	= "cell_redraw", CELLREDRAW;
+				functionset	= "param_load_editmask","8", CELLCREATE;
+				functionset	= "param_update_editmask", CELLREDRAW;
+			}
+
+			cell {
+				name = "obj_scale_x";
+				state = PICKED;
+				loc	= 60, 0;
+				size	= 34, 20;
+				label	= 14, 5, "X";
+				functionset	= "cell_togglepick_redraw", 
+					CELLMOUSEDN;
+				functionset	= "cell_redraw", CELLREDRAW;
+				functionset	= "param_load_editmask","7", CELLCREATE;
+				functionset	= "param_update_editmask", CELLREDRAW;
+			}
+		}
+
+		cell {
+			name = "obj_rot";
+			loc	= 106, 21;
+			size	= 164, 20;
+			label	= 4, 4, "Rotate";
+			functionset	= "cell_togglepick_children", 
+				CELLFOCUSOFF;
+			functionset	= "cell_togglepick_redraw", CELLFOCUSON, CELLFOCUSOFF;
+			functionset	= "cell_eventhandler", CELLREDRAW, 
+				CELLMOUSEDN, CELLMOUSEUP;
+
+			cell {
+				name = "j_rot_z";
+				state = PICKED;
+				loc	= 130, 0;
+				size	= 34, 20;
+				label	= 12, 5, "Z";
+				functionset	= "cell_togglepick_redraw", 
+					CELLMOUSEDN;
+				functionset	= "cell_redraw", CELLREDRAW;
+				functionset	= "param_load_editmask","6", CELLCREATE;
+				functionset	= "param_update_editmask", CELLREDRAW;
+			}
+
+			cell {
+				name = "obj_rot_y";
+				state = PICKED;
+				loc	= 95, 0;
+				size	= 34, 20;
+				label	= 13, 5, "Y";
+				functionset	= "cell_togglepick_redraw", 
+					CELLMOUSEDN;
+				functionset	= "cell_redraw", CELLREDRAW;
+				functionset	= "param_load_editmask","5", CELLCREATE;
+				functionset	= "param_update_editmask", CELLREDRAW;
+			}
+
+			cell {
+				name = "obj_rot_x";
+				state = PICKED;
+				loc	= 60, 0;
+				size	= 34, 20;
+				label	= 14, 5, "X";
+				functionset	= "cell_togglepick_redraw", 
+					CELLMOUSEDN;
+				functionset	= "cell_redraw", CELLREDRAW;
+				functionset	= "param_load_editmask","4", CELLCREATE;
+				functionset	= "param_update_editmask", CELLREDRAW;
+			}
+		}
+
+		cell {
+			name = "obj_trans";
+			loc	= 106, 42;
+			size	= 164, 20;
+			label	= 3, 4, "Trans";
+			functionset	= "cell_togglepick_children", 
+				CELLFOCUSOFF;
+			functionset	= "cell_togglepick_redraw", CELLFOCUSON, CELLFOCUSOFF;
+			functionset	= "cell_eventhandler", CELLREDRAW, 
+				CELLMOUSEDN, CELLMOUSEUP;
+
+			cell {
+				name = "obj_trans_z";
+				state = PICKED;
+				loc	= 130, 0;
+				size	= 34, 20;
+				label	= 12, 5, "Z";
+				functionset	= "cell_togglepick_redraw","3", 
+					CELLMOUSEDN;
+				functionset	= "cell_redraw", CELLREDRAW;
+				functionset	= "param_load_editmask","3", CELLCREATE;
+				functionset	= "param_update_editmask", CELLREDRAW;
+			}
+
+			cell {
+				name = "obj_trans_y";
+				state = PICKED;
+				loc	= 95, 0;
+				size	= 34, 20;
+				label	= 13, 5, "Y";
+				functionset	= "cell_togglepick_redraw", 
+					CELLMOUSEDN;
+				functionset	= "cell_redraw", CELLREDRAW;
+				functionset	= "param_load_editmask","2", CELLCREATE;
+				functionset	= "param_update_editmask","2", CELLREDRAW;
+			}
+
+			cell {
+				name = "obj_trans_x";
+				state = PICKED;
+				loc	= 60, 0;
+				size	= 34, 20;
+				label	= 14, 5, "X";
+				functionset	= "param_load_editmask","1", 
+					CELLCREATE;
+				functionset	= "cell_togglepick_redraw", CELLMOUSEDN;
+				functionset	= "param_update_editmask", CELLREDRAW;
+				functionset	= "cell_redraw", CELLREDRAW;
+			}
+		}
+
+		cell {
+			name = "Object";
+			loc	= 3, 37;
+			size	= 91, 22;
+			label	= 4, 7, "Object";
+			functionset	= "cell_togglepick_redraw", 
+				CELLFOCUSON, CELLFOCUSOFF;
+			functionset	= "cell_eventhandler", CELLREDRAW, CELLMOUSEDN, 
+				CELLMOUSEUP;
+			functionset	= "paramcntrl_pickall", CELLFOCUSOFF;
+		}
+	}
+
+	cell {
+		name = "(null)";
+		loc	= 8, 98;
+		size	= 270, 28;
+		functionset	= "cell_TITLEredraw", 
+			CELLREDRAW;
+
+		cell {
+			name = "cv_trans";
+			loc	= 105, 8;
+			size	= 164, 20;
+			label	= 3, 5, "Trans";
+			functionset	= "cell_togglepick_children", 
+				CELLFOCUSOFF;
+			functionset	= "cell_togglepick_redraw", CELLFOCUSON, CELLFOCUSOFF;
+			functionset	= "cell_eventhandler", CELLREDRAW, 
+				CELLMOUSEDN, CELLMOUSEUP;
+
+			cell {
+				name = "cv_trans_z";
+				state = PICKED;
+				loc	= 130, 0;
+				size	= 34, 20;
+				label	= 12, 5, "Z";
+				functionset	= "cell_togglepick_redraw", 
+					CELLMOUSEDN;
+				functionset	= "cell_redraw", CELLREDRAW;
+				functionset	= "param_load_editmask","26", CELLCREATE;
+				functionset	= "param_update_editmask", CELLREDRAW;
+			}
+
+			cell {
+				name = "cv_trans_y";
+				state = PICKED;
+				loc	= 95, 0;
+				size	= 34, 20;
+				label	= 13, 5, "Y";
+				functionset	= "cell_togglepick_redraw", 
+					CELLMOUSEDN;
+				functionset	= "cell_redraw", CELLREDRAW;
+				functionset	= "param_load_editmask","25", CELLCREATE;
+				functionset	= "param_update_editmask", CELLREDRAW;
+			}
+
+			cell {
+				name = "cv_trans_x";
+				state = PICKED;
+				loc	= 60, 0;
+				size	= 34, 20;
+				label	= 14, 5, "X";
+				functionset	= "cell_togglepick_redraw", 
+					CELLMOUSEDN;
+				functionset	= "cell_redraw", CELLREDRAW;
+				functionset	= "param_load_editmask","24", CELLCREATE;
+				functionset	= "param_update_editmask", CELLREDRAW;
+			}
+		}
+
+		cell {
+			name = "CV";
+			loc	= 3, 3;
+			size	= 92, 22;
+			label	= 4, 7, "CV";
+			functionset	= "cell_togglepick_redraw", 
+				CELLFOCUSON, CELLFOCUSOFF;
+			functionset	= "cell_eventhandler", CELLREDRAW, CELLMOUSEDN, 
+				CELLMOUSEUP;
+			functionset	= "paramcntrl_pickall", CELLFOCUSOFF;
+		}
+	}
+
+	cell {
+		name = "(null)";
+		loc	= 8, 68;
+		size	= 270, 28;
+		functionset	= "cell_TITLEredraw", 
+			CELLREDRAW;
+
+		cell {
+			name = "cam_fov";
+			state = PICKED;
+			loc	= 107, 4;
+			size	= 81, 20;
+			label	= 24, 5, "Fov";
+			functionset	= "cell_togglepick_redraw", 
+				CELLMOUSEDN;
+			functionset	= "cell_redraw", CELLREDRAW;
+			functionset	= "param_load_editmask","16", CELLCREATE;
+			functionset	= "param_update_editmask", CELLREDRAW;
+		}
+
+		cell {
+			name = "Camera";
+			loc	= 3, 3;
+			size	= 92, 22;
+			label	= 4, 6, "Camera";
+			functionset	= "cell_togglepick_redraw", 
+				CELLFOCUSON, CELLFOCUSOFF;
+			functionset	= "cell_eventhandler", CELLREDRAW, CELLMOUSEDN, 
+				CELLMOUSEUP;
+			functionset	= "paramcntrl_pickall", CELLFOCUSOFF;
+		}
+	}
+
+	cell {
+		name = "(null)";
+		loc	= 8, 8;
+		size	= 270, 28;
+		label	= 4, 7, "Time level";
+		functionset	= "cell_TITLEredraw", 
+			CELLREDRAW;
+
+		cell {
+			name = "(null)";
+			loc	= 187, 3;
+			size	= 80, 22;
+			label	= 4, 5, "Max:";
+			functionset	= "cell_TITLEredraw", 
+				CELLREDRAW;
+			functionset	= "param_time_level_max","M:changevalue", CELLMESSAGE, CELLOPEN;
+
+			cell {
+				name = "time_level_max";
+				loc	= 43, 0;
+				size	= 37, 22;
+				functionset	= "input_eventhandler","%f p0 >0 <999","M:changevalue", 
+					CELLMESSAGE, CELLREDRAW, CELLKEYBD, CELLMOUSEDN, 
+					CELLMOUSEUP, CELLMOUSEMV, CELLOPEN, CELLCREATE, CELLFREE, 
+					CELLFOCUSON, CELLFOCUSOFF;
+			}
+		}
+
+		cell {
+			name = "(null)";
+			loc	= 106, 3;
+			size	= 80, 22;
+			label	= 4, 5, "Min:";
+			functionset	= "cell_TITLEredraw", 
+				CELLREDRAW;
+			functionset	= "param_time_level_min","M:changevalue", CELLMESSAGE, CELLOPEN;
+
+			cell {
+				name = "time_level_min";
+				loc	= 43, 0;
+				size	= 37, 22;
+				functionset	= "input_eventhandler","%f p0 >0 <999","M:changevalue", 
+					CELLMESSAGE, CELLREDRAW, CELLKEYBD, CELLMOUSEDN, 
+					CELLMOUSEUP, CELLMOUSEMV, CELLOPEN, CELLCREATE, CELLFREE, 
+					CELLFOCUSON, CELLFOCUSOFF;
+			}
+		}
+	}
+
+	cell {
+		name = "(null)";
+		loc	= 8, 38;
+		size	= 270, 28;
+		label	= 4, 8, "Path time";
+		functionset	= "cell_TITLEredraw", 
+			CELLREDRAW;
+
+		cell {
+			name = "cv_trans_pt";
+			loc	= 188, 4;
+			size	= 81, 20;
+			label	= 30, 4, "CV";
+			functionset	= "cell_continuous_button", 
+				CELLREDRAW, CELLENTER, CELLEXIT, CELLMOUSEUP;
+			functionset	= "param_load_editmask","27", 
+				CELLCREATE;
+			functionset	= "param_update_editmask", CELLREDRAW;
+		}
+
+		cell {
+			name = "obj_trans_pt";
+			loc	= 106, 4;
+			size	= 81, 20;
+			label	= 12, 4, "Object";
+			functionset	= "cell_continuous_button", 
+				CELLREDRAW, CELLENTER, CELLEXIT, CELLMOUSEUP;
+			functionset	= "param_load_editmask","10", 
+				CELLCREATE;
+			functionset	= "param_update_editmask", CELLREDRAW;
+		}
+	}
+
+	cell {
+		name = "right";
+		loc	= 280, 5;
+		size	= 6, 188;
+		functionset	= "window_frame_redraw", 
+			CELLREDRAW;
+		functionset	= "window_move", CELLMOUSEDN, CELLMOUSEUP, CELLMOUSEMV;
+	}
+
+	cell {
+		name = "bottom";
+		loc	= 0, 0;
+		size	= 286, 6;
+		functionset	= "window_frame_redraw", 
+			CELLREDRAW;
+		functionset	= "window_move", CELLMOUSEDN, CELLMOUSEUP, CELLMOUSEMV;
+	}
+
+	cell {
+		name = "left";
+		loc	= 0, 5;
+		size	= 6, 188;
+		functionset	= "window_frame_redraw", 
+			CELLREDRAW;
+		functionset	= "window_move", CELLMOUSEDN, CELLMOUSEUP, CELLMOUSEMV;
+	}
+}
+
+
+Endcellfile

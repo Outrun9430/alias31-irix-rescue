@@ -1,0 +1,2105 @@
+TYPE AliasExecutable
+    MATCH	tag == 0x0027100A;
+    LEGEND	Alias Executable
+    SUPERTYPE	GenericExecutable
+    CMD OPEN	$LEADER $REST
+    CMD ALTOPEN	launch -c $LEADER $REST
+    CMD DROP	$TARGET $SELECTED
+    ICON
+{
+	if (opened) {
+#		Icon Shadow - Open
+		    color(shadowcolor);
+		    pmv(18, 16);
+		    pdr(10, 20);
+		    pdr(50, 40);
+		    pdr(58, 36);
+		    pclos();
+		    
+#		Icon - Open
+		    color(iconcolor);
+		    pmv(18, 26);
+		    pdr(16, 28);
+		    pdr(14, 29);
+		    pdr(12, 32);
+		    pdr(11, 34);
+		    pdr(10, 36);
+		    pdr(10, 40);
+		    pdr(10, 80);
+		    pdr(50, 100);
+		    pdr(50, 60);
+		    pdr(50, 56);
+		    pdr(51, 54);
+		    pdr(52, 52);
+		    pdr(54, 49);
+		    pdr(55, 48);
+		    pdr(58, 46);
+		    bclos(outlinecolor);
+	} else {
+		    
+#		Icon Shadow - Closed
+		    color(shadowcolor);
+		    pmv(50, 0);
+		    pdr(10, 20);
+		    pdr(50, 40);
+		    pdr(90, 20);
+		    pclos();
+		    
+#		Icon - Closed
+		    color(iconcolor);
+		    pmv(50, 10);
+		    pdr(18, 26);
+		    pdr(16, 28);
+		    pdr(14, 29);
+		    pdr(12, 32);
+		    pdr(11, 34);
+		    pdr(10, 36);
+		    pdr(10, 40);
+		    pdr(50, 60);
+		    pdr(50, 56);
+		    pdr(51, 53);
+		    pdr(52, 52);
+		    pdr(54, 49);
+		    pdr(55, 48);
+		    pdr(58, 46);
+		    pdr(90, 30);
+		    bclos(outlinecolor);
+		    
+	}
+
+#Alias logo:
+	color(4);
+		pmv( 58.818, 62.608);
+		pdr( 52.395, 50.2259);
+		pdr( 65.0917, 25.3124);
+		pdr( 77.3403, 25.3124);
+		pdr( 83.614, 37.6946);
+		pdr( 71.216, 37.6946);
+		pclos();
+
+	color(1);
+		pmv( 58.818, 87.3719);
+		pdr( 46.42, 87.3717);
+		pdr( 21.4746, 37.8437);
+		pdr( 27.7483, 25.3124);
+		pdr( 52.395, 74.99);
+		pdr( 65.0917, 74.99);
+		pclos();
+
+}
+
+TYPE Alias3WireFile
+    MATCH	(!(mode & 0111)) && string( 0, 10) == "Alias2v3.0" &&
+		    string(12, 9) == "Wire File";
+    LEGEND	Alias V3 Wire file
+    SUPERTYPE	BinaryDataFile
+    CMD OPEN    if [ "$ALIAS_WORKENV" != "" ]
+			then
+				c1=`echo $SELECTED | cut -c1`
+				if [ "$c1" = '/' ]
+				then
+						alias3 $SELECTED
+				else
+						alias3 `pwd`/$SELECTED
+				fi
+			else
+				inform "You must use alias3 to load this file."
+		    fi
+#    CMD ALTOPEN inform "An alternate action is not defined for this file type."
+#    CMD PRINT	 inform "A print action is not defined for this file type."
+    ICON
+{
+#	Icon Shadow
+		color(shadowcolor);
+		pmv(38.833, 0.2172);
+		pdr(22, 9.1224);
+		pdr(60.553, 28.779);
+		pdr(77.8204, 20.1996);
+		pclos();
+		
+#	Paper Sheet 1
+		color(iconcolor);
+		pmv(22, 19.8738);
+		pdr(22, 79.4952);
+		pdr(60.01, 98.9346);
+		pdr(60.01, 39.2046);
+		bclos(outlinecolor);
+		
+#	Paper Sheet 2
+		color(iconcolor);
+		pmv(30.688, 15.5298);
+		pdr(30.688, 74.8254);
+		pdr(68.698, 94.5906);
+		pdr(68.698, 34.9692);
+		bclos(outlinecolor);
+		
+	if (opened) {
+
+#	Open Paper Sheet 3 -- Back Part
+		color(iconcolor);
+		pmv(39.5932, 11.5116);
+		pdr(39.5932, 70.4814);
+		pdr(51.4306, 76.4544);
+		pdr(53.6026, 76.7802);
+		pdr(54.9058, 76.4544);
+		pdr(57.295, 76.1286);
+		pdr(58.381, 75.477);
+		pdr(59.7928, 74.6082);
+		pdr(61.4218, 73.0878);
+		pdr(62.5078, 71.3502);
+		pdr(77.386, 30.8424);
+		bclos(outlinecolor);
+		
+#	Numbers Dropped on Open Sheet -- Line One
+#		color(outlinecolor);
+#		move(45.2404, 47);
+#		draw(45.2404, 60.88);
+#		draw(50.5618, 63.567);
+#		draw(50.5618, 49.6);
+#		draw(45.2404, 47);
+#		
+#		color(outlinecolor);
+#		move(55.1456, 52.5194);
+#		draw(55.1456, 65.66);
+#		
+#		color(outlinecolor);
+#		move(61.5078, 56.0806);
+#		draw(61.5078, 64.117);
+
+#	Line Two: the word "WIRE"?
+		color(outlinecolor);
+		move(43.7404, 40.3992);
+		draw(45.2404, 19.4758);
+		draw(49.9682, 44.243);
+		draw(49.9682, 22.243);
+		draw(54.9638, 44.74);
+
+		move(57.9638, 46.74);
+		draw(57.9638, 25.74);
+
+		move(60.9638, 27.74);
+		draw(60.9638, 48.74);
+		draw(67.9638, 51.74);
+		draw(67.9638, 43.74);
+		draw(60.9638, 39.74);
+		move(63.9   , 41.0 );
+		draw(67.9638, 30.74);
+
+		move(70.9638, 31.74);
+		draw(70.9638, 53.74);
+		draw(73.9638, 55.74);
+		move(70.9638, 43.74);
+		draw(73.9638, 44.74);
+		move(70.9638, 31.74);
+		draw(73.9638, 33.74);
+
+#	Open Paper Sheet 3 -- Furled Part
+		color(iconcolor);
+		pmv(77.386, 30.8424);
+		pdr(55.0144, 53.1054);
+		pdr(56.5348, 55.1688);
+		pdr(58.1638, 57.2322);
+		pdr(59.2498, 58.7526);
+		pdr(60.3358, 60.273);
+		pdr(61.096, 61.902);
+		pdr(62.2906, 63.8568);
+		pdr(62.8336, 66.1374);
+		pdr(62.725, 68.6352);
+		pdr(62.5078, 71.3502);
+		bclos(outlinecolor);
+
+	} else {
+		
+#	Third Sheet of Paper -- Closed
+		color(iconcolor);
+		pmv(39.5932, 11.5116);
+		pdr(39.5932, 70.4814);
+		pdr(77.386, 89.9208);
+		pdr(77.386, 30.8424);
+		bclos(outlinecolor);
+		
+#	Numbers Dropped on Closed Sheet -- Line One
+#		color(outlinecolor);
+#		move(45.2404, 47);
+#		draw(45.2404, 60.88);
+#		draw(50.5618, 63.567);
+#		draw(50.5618, 49.6);
+#		draw(45.2404, 47);
+#		
+#		color(outlinecolor);
+#		move(55.1456, 52.5194);
+#		draw(55.1456, 65.56);
+#
+#		color(outlinecolor);
+#		move(61.5078, 55.972);
+#		draw(61.5078, 68.7868);
+#
+#		color(outlinecolor);
+#		move(66.1518, 58);
+#		draw(66.1516, 71.2024);
+#		draw(71.0872, 73.6698);
+#		draw(71.0872, 60.5294);
+#		draw(66.1518, 58);
+		
+#	Line Two: the word "WIRE"?
+		color(outlinecolor);
+		move(43.7404, 40.3992);
+		draw(45.2404, 19.4758);
+		draw(49.9682, 40.243);
+		draw(49.9682, 22.243);
+		draw(54.9638, 44.74);
+
+		move(57.9638, 46.74);
+		draw(57.9638, 25.74);
+
+		move(60.9638, 27.74);
+		draw(60.9638, 48.74);
+		draw(67.9638, 51.74);
+		draw(67.9638, 43.74);
+		draw(60.9638, 39.74);
+		move(63.9   , 41.0 );
+		draw(67.9638, 30.74);
+
+		move(70.9638, 31.74);
+		draw(70.9638, 53.74);
+		draw(73.9638, 55.74);
+		move(70.9638, 43.74);
+		draw(73.9638, 44.74);
+		move(70.9638, 31.74);
+		draw(73.9638, 33.74);
+	    }
+}
+
+TYPE Alias3.1WireFile
+    MATCH	(!(mode & 0111)) && string( 0, 10) == "Alias2v3.1" &&
+		    string(12, 9) == "Wire File";
+    LEGEND	Alias V3.1 Wire file
+    SUPERTYPE	BinaryDataFile
+    CMD OPEN    if [ "$ALIAS_WORKENV" != "" ]
+			then
+				c1=`echo $SELECTED | cut -c1`
+				if [ "$c1" = '/' ]
+				then
+						alias3 $SELECTED
+				else
+						alias3 `pwd`/$SELECTED
+				fi
+			else
+				inform "You must use alias3 to load this file."
+		    fi
+#    CMD ALTOPEN inform "An alternate action is not defined for this file type."
+#    CMD PRINT	 inform "A print action is not defined for this file type."
+    ICON
+{
+#	Icon Shadow
+		color(shadowcolor);
+		pmv(38.833, 0.2172);
+		pdr(22, 9.1224);
+		pdr(60.553, 28.779);
+		pdr(77.8204, 20.1996);
+		pclos();
+		
+#	Paper Sheet 1
+		color(iconcolor);
+		pmv(22, 19.8738);
+		pdr(22, 79.4952);
+		pdr(60.01, 98.9346);
+		pdr(60.01, 39.2046);
+		bclos(outlinecolor);
+		
+#	Paper Sheet 2
+		color(iconcolor);
+		pmv(30.688, 15.5298);
+		pdr(30.688, 74.8254);
+		pdr(68.698, 94.5906);
+		pdr(68.698, 34.9692);
+		bclos(outlinecolor);
+		
+	if (opened) {
+
+#	Open Paper Sheet 3 -- Back Part
+		color(iconcolor);
+		pmv(39.5932, 11.5116);
+		pdr(39.5932, 70.4814);
+		pdr(51.4306, 76.4544);
+		pdr(53.6026, 76.7802);
+		pdr(54.9058, 76.4544);
+		pdr(57.295, 76.1286);
+		pdr(58.381, 75.477);
+		pdr(59.7928, 74.6082);
+		pdr(61.4218, 73.0878);
+		pdr(62.5078, 71.3502);
+		pdr(77.386, 30.8424);
+		bclos(outlinecolor);
+		
+#	Numbers Dropped on Open Sheet -- Line One
+#		color(outlinecolor);
+#		move(45.2404, 47);
+#		draw(45.2404, 60.88);
+#		draw(50.5618, 63.567);
+#		draw(50.5618, 49.6);
+#		draw(45.2404, 47);
+#		
+#		color(outlinecolor);
+#		move(55.1456, 52.5194);
+#		draw(55.1456, 65.66);
+#		
+#		color(outlinecolor);
+#		move(61.5078, 56.0806);
+#		draw(61.5078, 64.117);
+
+#	Line Two: the word "WIRE"?
+		color(outlinecolor);
+		move(43.7404, 40.3992);
+		draw(45.2404, 19.4758);
+		draw(49.9682, 44.243);
+		draw(49.9682, 22.243);
+		draw(54.9638, 44.74);
+
+		move(57.9638, 46.74);
+		draw(57.9638, 25.74);
+
+		move(60.9638, 27.74);
+		draw(60.9638, 48.74);
+		draw(67.9638, 51.74);
+		draw(67.9638, 43.74);
+		draw(60.9638, 39.74);
+		move(63.9   , 41.0 );
+		draw(67.9638, 30.74);
+
+		move(70.9638, 31.74);
+		draw(70.9638, 53.74);
+		draw(73.9638, 55.74);
+		move(70.9638, 43.74);
+		draw(73.9638, 44.74);
+		move(70.9638, 31.74);
+		draw(73.9638, 33.74);
+
+#	Open Paper Sheet 3 -- Furled Part
+		color(iconcolor);
+		pmv(77.386, 30.8424);
+		pdr(55.0144, 53.1054);
+		pdr(56.5348, 55.1688);
+		pdr(58.1638, 57.2322);
+		pdr(59.2498, 58.7526);
+		pdr(60.3358, 60.273);
+		pdr(61.096, 61.902);
+		pdr(62.2906, 63.8568);
+		pdr(62.8336, 66.1374);
+		pdr(62.725, 68.6352);
+		pdr(62.5078, 71.3502);
+		bclos(outlinecolor);
+
+	} else {
+		
+#	Third Sheet of Paper -- Closed
+		color(iconcolor);
+		pmv(39.5932, 11.5116);
+		pdr(39.5932, 70.4814);
+		pdr(77.386, 89.9208);
+		pdr(77.386, 30.8424);
+		bclos(outlinecolor);
+		
+#	Numbers Dropped on Closed Sheet -- Line One
+#		color(outlinecolor);
+#		move(45.2404, 47);
+#		draw(45.2404, 60.88);
+#		draw(50.5618, 63.567);
+#		draw(50.5618, 49.6);
+#		draw(45.2404, 47);
+#		
+#		color(outlinecolor);
+#		move(55.1456, 52.5194);
+#		draw(55.1456, 65.56);
+#
+#		color(outlinecolor);
+#		move(61.5078, 55.972);
+#		draw(61.5078, 68.7868);
+#
+#		color(outlinecolor);
+#		move(66.1518, 58);
+#		draw(66.1516, 71.2024);
+#		draw(71.0872, 73.6698);
+#		draw(71.0872, 60.5294);
+#		draw(66.1518, 58);
+		
+#	Line Two: the word "WIRE"?
+		color(outlinecolor);
+		move(43.7404, 40.3992);
+		draw(45.2404, 19.4758);
+		draw(49.9682, 40.243);
+		draw(49.9682, 22.243);
+		draw(54.9638, 44.74);
+
+		move(57.9638, 46.74);
+		draw(57.9638, 25.74);
+
+		move(60.9638, 27.74);
+		draw(60.9638, 48.74);
+		draw(67.9638, 51.74);
+		draw(67.9638, 43.74);
+		draw(60.9638, 39.74);
+		move(63.9   , 41.0 );
+		draw(67.9638, 30.74);
+
+		move(70.9638, 31.74);
+		draw(70.9638, 53.74);
+		draw(73.9638, 55.74);
+		move(70.9638, 43.74);
+		draw(73.9638, 44.74);
+		move(70.9638, 31.74);
+		draw(73.9638, 33.74);
+	    }
+}
+
+TYPE Alias2WireFile
+    MATCH	(!(mode & 0111)) && string( 0, 5) == "Alias" &&
+		    string(12, 9) == "Wire File";
+    LEGEND	Alias V2 Wire file
+    SUPERTYPE	BinaryDataFile
+    CMD OPEN    if [ "$WORKENV" != "" ]
+			then
+				c1=`echo $SELECTED | cut -c1`
+				if [ "$c1" = '/' ]
+				then
+						alias2 $SELECTED
+				else
+						alias2 `pwd`/$SELECTED
+				fi
+			else
+				inform "You must use alias2 to load this file."
+		    fi
+#    CMD ALTOPEN inform "An alternate action is not defined for this file type."
+#    CMD PRINT	 inform "A print action is not defined for this file type."
+    ICON
+{
+#	Icon Shadow
+		color(shadowcolor);
+		pmv(38.833, 0.2172);
+		pdr(22, 9.1224);
+		pdr(60.553, 28.779);
+		pdr(77.8204, 20.1996);
+		pclos();
+		
+#	Paper Sheet 1
+		color(iconcolor);
+		pmv(22, 19.8738);
+		pdr(22, 79.4952);
+		pdr(60.01, 98.9346);
+		pdr(60.01, 39.2046);
+		bclos(outlinecolor);
+		
+#	Paper Sheet 2
+		color(iconcolor);
+		pmv(30.688, 15.5298);
+		pdr(30.688, 74.8254);
+		pdr(68.698, 94.5906);
+		pdr(68.698, 34.9692);
+		bclos(outlinecolor);
+		
+	if (opened) {
+
+#	Open Paper Sheet 3 -- Back Part
+		color(iconcolor);
+		pmv(39.5932, 11.5116);
+		pdr(39.5932, 70.4814);
+		pdr(51.4306, 76.4544);
+		pdr(53.6026, 76.7802);
+		pdr(54.9058, 76.4544);
+		pdr(57.295, 76.1286);
+		pdr(58.381, 75.477);
+		pdr(59.7928, 74.6082);
+		pdr(61.4218, 73.0878);
+		pdr(62.5078, 71.3502);
+		pdr(77.386, 30.8424);
+		bclos(outlinecolor);
+		
+#	Numbers Dropped on Open Sheet -- Line One
+#		color(outlinecolor);
+#		move(45.2404, 47);
+#		draw(45.2404, 60.88);
+#		draw(50.5618, 63.567);
+#		draw(50.5618, 49.6);
+#		draw(45.2404, 47);
+#		
+#		color(outlinecolor);
+#		move(55.1456, 52.5194);
+#		draw(55.1456, 65.66);
+#		
+#		color(outlinecolor);
+#		move(61.5078, 56.0806);
+#		draw(61.5078, 64.117);
+
+#	Line Two: the word "WIRE"?
+		color(outlinecolor);
+		move(43.7404, 40.3992);
+		draw(45.2404, 19.4758);
+		draw(49.9682, 44.243);
+		draw(49.9682, 22.243);
+		draw(54.9638, 44.74);
+
+		move(57.9638, 46.74);
+		draw(57.9638, 25.74);
+
+		move(60.9638, 27.74);
+		draw(60.9638, 48.74);
+		draw(67.9638, 51.74);
+		draw(67.9638, 43.74);
+		draw(60.9638, 39.74);
+		move(63.9   , 41.0 );
+		draw(67.9638, 30.74);
+
+		move(70.9638, 31.74);
+		draw(70.9638, 53.74);
+		draw(73.9638, 55.74);
+		move(70.9638, 43.74);
+		draw(73.9638, 44.74);
+		move(70.9638, 31.74);
+		draw(73.9638, 33.74);
+
+#	Open Paper Sheet 3 -- Furled Part
+		color(iconcolor);
+		pmv(77.386, 30.8424);
+		pdr(55.0144, 53.1054);
+		pdr(56.5348, 55.1688);
+		pdr(58.1638, 57.2322);
+		pdr(59.2498, 58.7526);
+		pdr(60.3358, 60.273);
+		pdr(61.096, 61.902);
+		pdr(62.2906, 63.8568);
+		pdr(62.8336, 66.1374);
+		pdr(62.725, 68.6352);
+		pdr(62.5078, 71.3502);
+		bclos(outlinecolor);
+
+	} else {
+		
+#	Third Sheet of Paper -- Closed
+		color(iconcolor);
+		pmv(39.5932, 11.5116);
+		pdr(39.5932, 70.4814);
+		pdr(77.386, 89.9208);
+		pdr(77.386, 30.8424);
+		bclos(outlinecolor);
+		
+#	Numbers Dropped on Closed Sheet -- Line One
+#		color(outlinecolor);
+#		move(45.2404, 47);
+#		draw(45.2404, 60.88);
+#		draw(50.5618, 63.567);
+#		draw(50.5618, 49.6);
+#		draw(45.2404, 47);
+#		
+#		color(outlinecolor);
+#		move(55.1456, 52.5194);
+#		draw(55.1456, 65.56);
+#
+#		color(outlinecolor);
+#		move(61.5078, 55.972);
+#		draw(61.5078, 68.7868);
+#
+#		color(outlinecolor);
+#		move(66.1518, 58);
+#		draw(66.1516, 71.2024);
+#		draw(71.0872, 73.6698);
+#		draw(71.0872, 60.5294);
+#		draw(66.1518, 58);
+		
+#	Line Two: the word "WIRE"?
+		color(outlinecolor);
+		move(43.7404, 40.3992);
+		draw(45.2404, 19.4758);
+		draw(49.9682, 40.243);
+		draw(49.9682, 22.243);
+		draw(54.9638, 44.74);
+
+		move(57.9638, 46.74);
+		draw(57.9638, 25.74);
+
+		move(60.9638, 27.74);
+		draw(60.9638, 48.74);
+		draw(67.9638, 51.74);
+		draw(67.9638, 43.74);
+		draw(60.9638, 39.74);
+		move(63.9   , 41.0 );
+		draw(67.9638, 30.74);
+
+		move(70.9638, 31.74);
+		draw(70.9638, 53.74);
+		draw(73.9638, 55.74);
+		move(70.9638, 43.74);
+		draw(73.9638, 44.74);
+		move(70.9638, 31.74);
+		draw(73.9638, 33.74);
+	    }
+}
+
+TYPE Alias3SdlFile
+    MATCH	(!(mode & 0111)) && string(0, 10) == "DEFINITION";
+    LEGEND	Alias V3 SDL file
+    SUPERTYPE	AsciiTextFile
+    CMD OPEN inform "This is an Alias SDL file. Use Alt-Open to edit it."
+    CMD ALTOPEN $WINEDITOR $LEADER $REST
+    CMD PRINT	routeprint -g -t $LEADERTYPE $LEADER $REST
+    ICON
+{
+
+#	Icon Shadow
+		color(shadowcolor);
+		pmv(38.833, 0.2172);
+		pdr(22, 9.1224);
+		pdr(60.553, 28.779);
+		pdr(77.8204, 20.1996);
+		pclos();
+		
+#	Paper Sheet 1
+		color(iconcolor);
+		pmv(22, 19.8738);
+		pdr(22, 79.4952);
+		pdr(60.01, 98.9346);
+		pdr(60.01, 39.2046);
+		bclos(outlinecolor);
+		
+#	Paper Sheet 2
+		color(iconcolor);
+		pmv(30.688, 15.5298);
+		pdr(30.688, 74.8254);
+		pdr(68.698, 94.5906);
+		pdr(68.698, 34.9692);
+		bclos(outlinecolor);
+		
+	if (opened) {
+
+#	Open Paper Sheet 3 -- Back Part
+		color(iconcolor);
+		pmv(39.5932, 11.5116);
+		pdr(39.5932, 70.4814);
+		pdr(51.4306, 76.4544);
+		pdr(53.6026, 76.7802);
+		pdr(54.9058, 76.4544);
+		pdr(57.295, 76.1286);
+		pdr(58.381, 75.477);
+		pdr(59.7928, 74.6082);
+		pdr(61.4218, 73.0878);
+		pdr(62.5078, 71.3502);
+		pdr(77.386, 30.8424);
+		bclos(outlinecolor);
+		
+#	Numbers Dropped on Open Sheet -- Line One
+#		color(outlinecolor);
+#		move(45.2404, 47);
+#		draw(45.2404, 60.88);
+#		draw(50.5618, 63.567);
+#		draw(50.5618, 49.6);
+#		draw(45.2404, 47);
+#		
+#		color(outlinecolor);
+#		move(55.1456, 52.5194);
+#		draw(55.1456, 65.66);
+#		
+#		color(outlinecolor);
+#		move(61.5078, 56.0806);
+#		draw(61.5078, 64.117);
+
+#	Line Two: the letters "SDL"?
+		color(outlinecolor);
+		move(52.9638, 42.74);
+		draw(45.7404, 38.3992);
+		draw(45.7404, 30.3992);
+		draw(52.7404, 30.3992);
+		draw(52.7404, 23.3992);
+		draw(45.7404, 19.3992);
+
+		move(57.9638, 25.74);
+		draw(57.9638, 46.74);
+		draw(61.9638, 49.74);
+		draw(64.9638, 47.74);
+		draw(64.9638, 32.74);
+		draw(61.9638, 28.74);
+		draw(57.9638, 25.74);
+
+		move(69.9638, 52.74);
+		draw(69.9638, 31.74);
+		draw(73.9638, 33.74);
+
+#	Open Paper Sheet 3 -- Furled Part
+		color(iconcolor);
+		pmv(77.386, 30.8424);
+		pdr(55.0144, 53.1054);
+		pdr(56.5348, 55.1688);
+		pdr(58.1638, 57.2322);
+		pdr(59.2498, 58.7526);
+		pdr(60.3358, 60.273);
+		pdr(61.096, 61.902);
+		pdr(62.2906, 63.8568);
+		pdr(62.8336, 66.1374);
+		pdr(62.725, 68.6352);
+		pdr(62.5078, 71.3502);
+		bclos(outlinecolor);
+
+	} else {
+		
+#	Third Sheet of Paper -- Closed
+		color(iconcolor);
+		pmv(39.5932, 11.5116);
+		pdr(39.5932, 70.4814);
+		pdr(77.386, 89.9208);
+		pdr(77.386, 30.8424);
+		bclos(outlinecolor);
+		
+#	Numbers Dropped on Closed Sheet -- Line One
+#		color(outlinecolor);
+#		move(45.2404, 47);
+#		draw(45.2404, 60.88);
+#		draw(50.5618, 63.567);
+#		draw(50.5618, 49.6);
+#		draw(45.2404, 47);
+#		
+#		color(outlinecolor);
+#		move(55.1456, 52.5194);
+#		draw(55.1456, 65.56);
+#
+#		color(outlinecolor);
+#		move(61.5078, 55.972);
+#		draw(61.5078, 68.7868);
+#
+#		color(outlinecolor);
+#		move(66.1518, 58);
+#		draw(66.1516, 71.2024);
+#		draw(71.0872, 73.6698);
+#		draw(71.0872, 60.5294);
+#		draw(66.1518, 58);
+		
+#	Line Two: the letters "SDL"?
+		color(outlinecolor);
+		move(52.9638, 42.74);
+		draw(45.7404, 38.3992);
+		draw(45.7404, 30.3992);
+		draw(52.7404, 30.3992);
+		draw(52.7404, 23.3992);
+		draw(45.7404, 19.3992);
+
+		move(57.9638, 25.74);
+		draw(57.9638, 46.74);
+		draw(61.9638, 49.74);
+		draw(64.9638, 47.74);
+		draw(64.9638, 32.74);
+		draw(61.9638, 28.74);
+		draw(57.9638, 25.74);
+
+		move(69.9638, 52.74);
+		draw(69.9638, 31.74);
+		draw(73.9638, 33.74);
+	    }
+}
+
+TYPE Alias3AnimFile
+    MATCH	(!(mode & 0111)) && string( 1, 10) == "DEFINITION";
+    LEGEND	Alias V3 ANIM file
+    SUPERTYPE	AsciiTextFile
+    CMD OPEN inform "This is an Alias ANIM file. Use Alt-Open to edit it."
+    CMD ALTOPEN $WINEDITOR $LEADER $REST
+    CMD PRINT	routeprint -g -t $LEADERTYPE $LEADER $REST
+    ICON
+{
+
+#   Icon Shadow
+        color(shadowcolor);
+        bgnpolygon();
+            vertex(38.83, 0.22);
+            vertex(22.00, 9.12);
+            vertex(60.55, 28.78);
+            vertex(77.82, 20.20);
+        endpolygon();
+
+#   Paper Sheet 1
+        color(iconcolor);
+        bgnoutlinepolygon();
+            vertex(22.00, 19.87);
+            vertex(22.00, 79.50);
+            vertex(60.01, 98.93);
+            vertex(60.01, 39.20);
+        endoutlinepolygon(outlinecolor);
+
+#   Paper Sheet 2
+        bgnoutlinepolygon();
+            vertex(30.69, 15.53);
+            vertex(30.69, 74.83);
+            vertex(68.70, 94.59);
+            vertex(68.70, 34.97);
+        endoutlinepolygon(outlinecolor);
+		
+	if (opened) {
+
+#   Open Paper Sheet 3 -- Back Part
+        bgnoutlinepolygon();
+            vertex(39.59, 11.51);
+            vertex(39.59, 70.48);
+            vertex(51.43, 76.45);
+            vertex(53.60, 76.78);
+            vertex(54.91, 76.45);
+            vertex(57.29, 76.13);
+            vertex(58.38, 75.48);
+            vertex(59.79, 74.61);
+            vertex(61.42, 73.09);
+            vertex(62.51, 71.35);
+            vertex(77.39, 30.84);
+        endoutlinepolygon(outlinecolor);
+
+        color(outlinecolor);
+        bgnline();
+            vertex(52.96, 42.74);
+            vertex(45.74, 38.40);
+            vertex(45.74, 30.40);
+            vertex(52.74, 30.40);
+            vertex(52.74, 23.40);
+            vertex(45.74, 19.40);
+        endline();
+
+#   Path_5
+        color(iconcolor);
+        bgnoutlinepolygon();
+            vertex(57.96, 25.74);
+            vertex(57.96, 46.74);
+            vertex(61.96, 49.74);
+            vertex(64.96, 47.74);
+            vertex(64.96, 32.74);
+            vertex(61.96, 28.74);
+        endoutlinepolygon(outlinecolor);
+
+#   Path_6
+        color(outlinecolor);
+        bgnline();
+            vertex(69.96, 52.74);
+            vertex(69.96, 31.74);
+            vertex(73.96, 33.74);
+        endline();
+
+#   Open Paper Sheet 3 -- Furled Part
+        color(iconcolor);
+        bgnoutlinepolygon();
+            vertex(77.39, 30.84);
+            vertex(55.01, 53.11);
+            vertex(56.53, 55.17);
+            vertex(58.16, 57.23);
+            vertex(59.25, 58.75);
+            vertex(60.34, 60.27);
+            vertex(61.10, 61.90);
+            vertex(62.29, 63.86);
+            vertex(62.83, 66.14);
+            vertex(62.72, 68.64);
+            vertex(62.51, 71.35);
+        endoutlinepolygon(outlinecolor);
+
+	} else {
+		
+#   Third Sheet of Paper -- Closed
+        bgnoutlinepolygon();
+            vertex(39.59, 11.51);
+            vertex(39.59, 70.48);
+            vertex(77.39, 89.92);
+            vertex(77.39, 30.84);
+        endoutlinepolygon(outlinecolor);
+
+#   The letters "ANIM"
+#   Path_9
+        color(0);
+        bgnline();
+            vertex(50.16, 21.76);
+            vertex(47.55, 40.39);
+            vertex(44.94, 39.00);
+            vertex(42.33, 17.58);
+        endline();
+
+#   Path_10
+        bgnline();
+            vertex(49.01, 30.01);
+            vertex(43.49, 27.10);
+        endline();
+
+#   Path_11
+        bgnline();
+            vertex(59.21, 46.56);
+            vertex(59.21, 26.54);
+            vertex(52.68, 43.09);
+            vertex(52.68, 23.06);
+        endline();
+
+#   Path_12
+        bgnline();
+            vertex(63.27, 49.16);
+            vertex(63.27, 29.14);
+        endline();
+
+#   Path_13
+        bgnline();
+            vertex(74.60, 35.49);
+            vertex(74.60, 55.52);
+            vertex(70.68, 42.30);
+            vertex(66.76, 51.34);
+            vertex(66.76, 31.32);
+        endline();
+	    }
+}
+
+TYPE AliasSdlFile
+    MATCH	(!(mode & 0111)) && string( 0, 9) == "OPERATION";
+    LEGEND	Alias V2 SDL file
+    SUPERTYPE	AsciiTextFile
+    CMD OPEN inform "This is an Alias SDL file. Use Alt-Open to edit it."
+    CMD ALTOPEN $WINEDITOR $LEADER $REST
+    CMD PRINT	routeprint -g -t $LEADERTYPE $LEADER $REST
+    ICON
+{
+
+#	Icon Shadow
+		color(shadowcolor);
+		pmv(38.833, 0.2172);
+		pdr(22, 9.1224);
+		pdr(60.553, 28.779);
+		pdr(77.8204, 20.1996);
+		pclos();
+		
+#	Paper Sheet 1
+		color(iconcolor);
+		pmv(22, 19.8738);
+		pdr(22, 79.4952);
+		pdr(60.01, 98.9346);
+		pdr(60.01, 39.2046);
+		bclos(outlinecolor);
+		
+#	Paper Sheet 2
+		color(iconcolor);
+		pmv(30.688, 15.5298);
+		pdr(30.688, 74.8254);
+		pdr(68.698, 94.5906);
+		pdr(68.698, 34.9692);
+		bclos(outlinecolor);
+		
+	if (opened) {
+
+#	Open Paper Sheet 3 -- Back Part
+		color(iconcolor);
+		pmv(39.5932, 11.5116);
+		pdr(39.5932, 70.4814);
+		pdr(51.4306, 76.4544);
+		pdr(53.6026, 76.7802);
+		pdr(54.9058, 76.4544);
+		pdr(57.295, 76.1286);
+		pdr(58.381, 75.477);
+		pdr(59.7928, 74.6082);
+		pdr(61.4218, 73.0878);
+		pdr(62.5078, 71.3502);
+		pdr(77.386, 30.8424);
+		bclos(outlinecolor);
+		
+#	The letters "SDL"
+		color(outlinecolor);
+		move(52.9638, 42.74);
+		draw(45.7404, 38.3992);
+		draw(45.7404, 30.3992);
+		draw(52.7404, 30.3992);
+		draw(52.7404, 23.3992);
+		draw(45.7404, 19.3992);
+
+		move(57.9638, 25.74);
+		draw(57.9638, 46.74);
+		draw(61.9638, 49.74);
+		draw(64.9638, 47.74);
+		draw(64.9638, 32.74);
+		draw(61.9638, 28.74);
+		draw(57.9638, 25.74);
+
+		move(69.9638, 52.74);
+		draw(69.9638, 31.74);
+		draw(73.9638, 33.74);
+
+#	Open Paper Sheet 3 -- Furled Part
+		color(iconcolor);
+		pmv(77.386, 30.8424);
+		pdr(55.0144, 53.1054);
+		pdr(56.5348, 55.1688);
+		pdr(58.1638, 57.2322);
+		pdr(59.2498, 58.7526);
+		pdr(60.3358, 60.273);
+		pdr(61.096, 61.902);
+		pdr(62.2906, 63.8568);
+		pdr(62.8336, 66.1374);
+		pdr(62.725, 68.6352);
+		pdr(62.5078, 71.3502);
+		bclos(outlinecolor);
+
+	} else {
+		
+#	Third Sheet of Paper -- Closed
+		color(iconcolor);
+		pmv(39.5932, 11.5116);
+		pdr(39.5932, 70.4814);
+		pdr(77.386, 89.9208);
+		pdr(77.386, 30.8424);
+		bclos(outlinecolor);
+		
+#	The letters "SDL"
+		color(outlinecolor);
+		move(52.9638, 42.74);
+		draw(45.7404, 38.3992);
+		draw(45.7404, 30.3992);
+		draw(52.7404, 30.3992);
+		draw(52.7404, 23.3992);
+		draw(45.7404, 19.3992);
+
+		move(57.9638, 25.74);
+		draw(57.9638, 46.74);
+		draw(61.9638, 49.74);
+		draw(64.9638, 47.74);
+		draw(64.9638, 32.74);
+		draw(61.9638, 28.74);
+		draw(57.9638, 25.74);
+
+		move(69.9638, 52.74);
+		draw(69.9638, 31.74);
+		draw(73.9638, 33.74);
+	    }
+}
+
+TYPE AliasImageFile
+    MATCH	(!(mode & 0111)) && (short(8) == 24 || short(8) == 8) &&
+		(short(0) > 0 || short(2) > 0);
+    LEGEND	Alias Image file
+    SUPERTYPE	SGIImage
+    CMD OPEN    wrl $SELECTED
+    CMD ALTOPEN paint $SELECTED
+#    CMD PRINT	 inform "A print action is not defined for this file type."
+    ICON
+{
+#	Icon Shadow
+		color(shadowcolor);
+		pmv(32.5, 0);
+		pdr(22.5, 5);
+		pdr(68.5, 28);
+		pdr(77.5, 23);
+		pclos();
+		
+#	Icon
+		color(iconcolor);
+		pmv(27.5, 13);
+		pdr(27.5, 78);
+		pdr(72.5, 100);
+		pdr(72.5, 35);
+		bclos(outlinecolor);
+		
+#	Solid Poly 
+		color(9);
+		pmv(34.5, 33.5);
+		pdr(34.5, 69.5);
+		pdr(39.5, 66);
+		pdr(39.5, 63);
+		pdr(39.5, 60);
+		pdr(40.0, 57);
+		pdr(40.5, 55);
+		pdr(41.5, 52.05);
+		pdr(43.5, 50);
+		pdr(45.0, 47.7);
+		pdr(46.5, 45);
+		pdr(52.5, 42);
+		pclos();
+
+#	Line 1 Drop Over Poly
+		color(8);
+		move(35, 33.5);
+		draw(65.5, 49);
+#	Line 2
+		color(0);
+		move(35, 69.5);
+		draw(40.5, 72);
+#	Line 3
+		color(0);
+		move(35, 73);
+		draw(65.5, 88.25);
+#	Line 4
+		color(9);
+		move(55.5, 77);
+		draw(65.5, 82);
+#	Line 5
+		color(0);
+		move(55.5, 75);
+		draw(61.5, 78);
+#	Line 6
+		color(0);
+		move(61.5, 77);
+		draw(65.5, 79);
+#	Line 7
+		color(12);
+		move(56.5, 73);
+		draw(60.5, 75);
+#	Line 8
+		color(4);
+		move(55.5, 71);
+		draw(60.5, 73.5);
+#	Line 9
+		color(9);
+		move(63.5, 74.5);
+		draw(65.5, 75.5);
+#	Line 10
+		color(8);
+		move(56.5, 70);
+		draw(62.5, 73);
+#	Line 11
+		color(8);
+		move(63.5, 59.5);
+		draw(65.5, 60.5);
+#	Line 12
+		color(8);
+		move(62.5, 55.5);
+		draw(65.5, 57);
+#	Line 13
+		color(8);
+		move(61.5, 52);
+		draw(65.5, 54);
+#	Line 14
+		color(8);
+		move(60.5, 48.6);
+		draw(65.5, 51.1);
+#	Line 15: Eye brows?
+		color(0);
+		move(43.5, 71);
+		draw(48.5, 73.5);
+#	Line 16
+		color(0);
+		move(41.5, 69);
+		draw(49.5, 73);
+#	Line 17: Eyes?
+		color(8);
+		move(44.5, 67);
+		draw(49.5, 69.5);
+#	Line 18
+		color(4);
+		move(43.5, 64);
+		draw(51, 67.75);
+#	Line 19
+		color(8);
+		move(47.5, 65);
+		draw(49.5, 66);
+#	Line 20
+		color(8);
+		move(51.5, 61);
+		draw(53.5, 62);
+#	Line 21
+		color(8);
+		move(51.5, 60);
+		draw(53.5, 61);
+#	Line 22
+		color(8);
+		move(55.5, 62);
+		draw(57.5, 63);
+#	Line 23: Lips?
+		color(1);
+		move(51.5, 54.5);
+		draw(52.5, 55);
+#	Line 24
+		color(1);
+		move(55, 56.25);
+		draw(59.5, 58.5);
+#	Line 25
+		color(1);
+		move(50.5, 52.5);
+		draw(59.5, 57);
+#	Line 26
+		color(9);
+		move(51.5, 52.5);
+		draw(59.5, 56.5);
+#	Line 27
+		color(1);
+		move(52.5, 51.5);
+		draw(59.5, 55.0);
+		
+}
+
+TYPE QuickModelFile
+    MATCH	ascii && string(0,5) == "model";
+    LEGEND	QuickModel file
+    CMD OPEN    for i in $SELECTED
+		    do
+			quickmodel $i
+		    done
+    CMD ALTOPEN	$WINEDITOR $SELECTED
+    CMD PRINT	routeprint -g -t $LEADERTYPE $LEADER $REST
+    ICON	{
+
+#	Icon Shadow
+		color(shadowcolor);
+		pmv(38.833, 0.2172);
+		pdr(22, 9.1224);
+		pdr(60.553, 28.779);
+		pdr(77.8204, 20.1996);
+		pclos();
+		
+#	Paper Sheet 1
+		color(iconcolor);
+		pmv(22, 19.8738);
+		pdr(22, 79.4952);
+		pdr(60.01, 98.9346);
+		pdr(60.01, 39.2046);
+		bclos(outlinecolor);
+		
+#	Paper Sheet 2
+		color(iconcolor);
+		pmv(30.688, 15.5298);
+		pdr(30.688, 74.8254);
+		pdr(68.698, 94.5906);
+		pdr(68.698, 34.9692);
+		bclos(outlinecolor);
+		
+	if (opened) {
+
+#	Open Paper Sheet 3 -- Back Part
+		color(iconcolor);
+		pmv(39.5932, 11.5116);
+		pdr(39.5932, 70.4814);
+		pdr(51.4306, 76.4544);
+		pdr(53.6026, 76.7802);
+		pdr(54.9058, 76.4544);
+		pdr(57.295, 76.1286);
+		pdr(58.381, 75.477);
+		pdr(59.7928, 74.6082);
+		pdr(61.4218, 73.0878);
+		pdr(62.5078, 71.3502);
+		pdr(77.386, 30.8424);
+		bclos(outlinecolor);
+		
+
+#	Open Paper Sheet 3 -- Furled Part
+		color(iconcolor);
+		pmv(77.386, 30.8424);
+		pdr(55.0144, 53.1054);
+		pdr(56.5348, 55.1688);
+		pdr(58.1638, 57.2322);
+		pdr(59.2498, 58.7526);
+		pdr(60.3358, 60.273);
+		pdr(61.096, 61.902);
+		pdr(62.2906, 63.8568);
+		pdr(62.8336, 66.1374);
+		pdr(62.725, 68.6352);
+		pdr(62.5078, 71.3502);
+		bclos(outlinecolor);
+
+	} else {
+		
+#	Third Sheet of Paper -- Closed
+		color(iconcolor);
+		pmv(39.5932, 11.5116);
+		pdr(39.7018, 70.4814);
+		pdr(77.386, 89.9208);
+		pdr(77.386, 30.8424);
+		bclos(outlinecolor);
+	}
+		
+#	Drop Quickmodel Pieces on Top
+#	Cone
+		color(5);
+		pmv(54, 57.4);
+		pdr(54, 67.8);
+		pdr(85.52, 83.24);
+		pdr(70.8, 33.16);
+		bclos(outlinecolor);
+		
+		color(7);
+		pmv(54, 63);
+		pdr(84.72, 82.44);
+		pdr(55.76, 56.44);
+		pdr(54, 57.4);
+		pclos();
+		
+		color(9);
+		pmv(55.76, 56.44);
+		pdr(84.72, 82.44);
+		pdr(60, 53.08);
+		pclos();
+		
+		color(13);
+		pmv(70.8, 33.16);
+		pdr(69.68, 31.16);
+		pdr(68.24, 29.96);
+		pdr(65.76, 29.24);
+		pdr(63.04, 29.16);
+		pdr(62, 29.4);
+		pdr(58.8, 30.2);
+		pdr(55.6, 31);
+		pdr(54, 31.8);
+		pdr(54, 57.4);
+		pdr(55.76, 56.44);
+		pdr(60, 53.08);
+		pdr(62.88, 50.52);
+		pdr(65.76, 47.24);
+		pdr(68.24, 43.96);
+		pdr(69.92, 40.76);
+		pdr(70.8, 37.72);
+		pdr(71.04, 35.56);
+		bclos(outlinecolor);
+
+	}
+
+CONVERT QuickModelFile Ascii
+
+TYPE QuickModel
+    MATCH	tag == 0x00271002;
+    LEGEND	QuickModel application
+    SUPERTYPE	Executable
+    CMD OPEN	if [ $ARGC = 1 ]	
+		then
+    		    $LEADER
+		else
+		    for i in $REST
+		    do
+			$LEADER $i
+		    done
+		fi
+    CMD ALTOPEN	launch -c $LEADER $REST
+    CMD DROP	for i in $SELECTED
+		do
+		    $TARGET $i
+		done
+    ICON	{
+	if (opened) {
+#	Icon Shadow - Open
+		color(shadowcolor);
+		pmv(18, 16);
+		pdr(10, 20);
+		pdr(50, 40);
+		pdr(58, 36);
+		pclos();
+		
+#	Icon - Open
+		color(iconcolor);
+		pmv(18, 26);
+		pdr(16, 28);
+		pdr(14, 29);
+		pdr(12, 32);
+		pdr(11, 34);
+		pdr(10, 36);
+		pdr(10, 40);
+		pdr(10, 80);
+		pdr(50, 100);
+		pdr(50, 60);
+		pdr(50, 56);
+		pdr(51, 54);
+		pdr(52, 52);
+		pdr(54, 49);
+		pdr(55, 48);
+		pdr(58, 46);
+		bclos(outlinecolor);
+	} else {
+		
+#	Icon Shadow - Closed
+		color(shadowcolor);
+		pmv(50, 0);
+		pdr(10, 20);
+		pdr(50, 40);
+		pdr(90, 20);
+		pclos();
+		
+#   	Icon - Closed
+		color(iconcolor);
+		pmv(50, 10);
+		pdr(18, 26);
+		pdr(16, 28);
+		pdr(14, 29);
+		pdr(12, 32);
+		pdr(11, 34);
+		pdr(10, 36);
+		pdr(10, 40);
+		pdr(50, 60);
+		pdr(50, 56);
+		pdr(51, 53);
+		pdr(52, 52);
+		pdr(54, 49);
+		pdr(55, 48);
+		pdr(58, 46);
+		pdr(90, 30);
+		bclos(outlinecolor);
+		
+    }
+
+#	Drop Quickmodel Pieces on Top
+#	Cone
+		color(5);
+		pmv(28.35, 60.955);
+		pdr(77.99, 84.755);
+		pdr(62.35, 31.545);
+		bclos(outlinecolor);
+		
+		color(7);
+		pmv(38.72, 60.36);
+		pdr(76.99, 83.755);
+		pdr(46.37, 56.28);
+		pdr(42.375, 58.575);
+		pclos();
+		
+		color(9);
+		pmv(50.875, 52.71);
+		pdr(46.37, 56.28);
+		pdr(76.99, 83.755);
+		pclos();
+		
+		color(13);
+		pmv(62.35, 31.545);
+		pdr(61.16, 29.42);
+		pdr(59.63, 28.145);
+		pdr(56.995, 27.38);
+		pdr(54.105, 27.295);
+		pdr(49.26, 28.315);
+		pdr(45.945, 29.59);
+		pdr(42.545, 31.375);
+		pdr(38.975, 33.67);
+		pdr(36, 36.39);
+		pdr(32.26, 39.875);
+		pdr(29.37, 43.36);
+		pdr(27.245, 46.845);
+		pdr(25.63, 50.67);
+		pdr(24.95, 54.24);
+		pdr(25.29, 57.215);
+		pdr(26.565, 59.51);
+		pdr(28.35, 60.955);
+		pdr(31.24, 61.635);
+		pdr(34.725, 61.21);
+		pdr(38.72, 60.36);
+		pdr(42.375, 58.575);
+		pdr(46.37, 56.28);
+		pdr(50.875, 52.71);
+		pdr(53.935, 49.99);
+		pdr(56.995, 46.505);
+		pdr(59.63, 43.02);
+		pdr(61.415, 39.62);
+		pdr(62.35, 36.39);
+		pdr(62.605, 34.095);
+		bclos(outlinecolor);
+    }
+
+TYPE QuickPaintFile
+    MATCH	(short(0) == 000732 || short(0) == 0155001) &&
+		    string(030,10) == "QuickPaint";
+    LEGEND	QuickPaint image
+    SUPERTYPE	SGIImage
+    CMD OPEN    for i in $SELECTED
+		    do
+			quickpaint $i
+		    done
+    CMD ALTOPEN	for i in $SELECTED
+		    do
+			ipaste $i
+		    done
+    CMD PRINT	routeprint -g -t $LEADERTYPE $LEADER $REST
+    ICON	{
+
+#	Icon Shadow
+		color(shadowcolor);
+		pmv(38.833, 0.2172);
+		pdr(22, 9.1224);
+		pdr(60.553, 28.779);
+		pdr(77.8204, 20.1996);
+		pclos();
+		
+#	Paper Sheet 1
+		color(iconcolor);
+		pmv(22, 19.8738);
+		pdr(22, 79.4952);
+		pdr(60.01, 98.9346);
+		pdr(60.01, 39.2046);
+		bclos(outlinecolor);
+		
+#	Paper Sheet 2
+		color(iconcolor);
+		pmv(30.688, 15.5298);
+		pdr(30.688, 74.8254);
+		pdr(68.698, 94.5906);
+		pdr(68.698, 34.9692);
+		bclos(outlinecolor);
+		
+	if (opened) {
+
+#	Open Paper Sheet 3 -- Back Part
+		color(iconcolor);
+		pmv(39.5932, 11.5116);
+		pdr(39.5932, 70.4814);
+		pdr(51.4306, 76.4544);
+		pdr(53.6026, 76.7802);
+		pdr(54.9058, 76.4544);
+		pdr(57.295, 76.1286);
+		pdr(58.381, 75.477);
+		pdr(59.7928, 74.6082);
+		pdr(61.4218, 73.0878);
+		pdr(62.5078, 71.3502);
+		pdr(77.386, 30.8424);
+		bclos(outlinecolor);
+		
+#	Open Paper Sheet 3 -- Furled Part
+		color(iconcolor);
+		pmv(77.386, 30.8424);
+		pdr(55.0144, 53.1054);
+		pdr(56.5348, 55.1688);
+		pdr(58.1638, 57.2322);
+		pdr(59.2498, 58.7526);
+		pdr(60.3358, 60.273);
+		pdr(61.096, 61.902);
+		pdr(62.2906, 63.8568);
+		pdr(62.8336, 66.1374);
+		pdr(62.725, 68.6352);
+		pdr(62.5078, 71.3502);
+		bclos(outlinecolor);
+
+	} else {
+		
+#	Third Sheet of Paper -- Closed
+		color(iconcolor);
+		pmv(39.5932, 11.5116);
+		pdr(39.7018, 70.4814);
+		pdr(77.386, 89.9208);
+		pdr(77.386, 30.8424);
+		bclos(outlinecolor);
+		
+	}
+
+#	Drop Quickpaint Pieces on Top
+#	Brush stroke Polygon 1
+		color(13);
+		pmv(70.8, 40.35);
+		pdr(68.625, 38.175);
+		pdr(66.3, 36.15);
+		pdr(63.675, 34.575);
+		pdr(61.8, 33.075);
+		pdr(59.85, 30.975);
+		pdr(56.925, 28.2);
+		pdr(54.75, 25.575);
+		pdr(52.65, 26.925);
+		pdr(52.575, 28.875);
+		pdr(54.225, 31.65);
+		pdr(54.3, 33.15);
+		pdr(55.65, 33.975);
+		pdr(57.525, 36.225);
+		pdr(60.675, 39.9);
+		pclos();
+		
+#	Brush Stroke Polygon 2
+		color(13);
+		pmv(60.675, 39.9);
+		pdr(58.425, 38.7);
+		pdr(56.325, 37.575);
+		pdr(54.975, 36.15);
+		pdr(54.3, 36.675);
+		pdr(55.125, 39.3);
+		pdr(56.025, 39.675);
+		pdr(57.15, 41.325);
+		pdr(59.1, 43.35);
+		pdr(61.125, 45.825);
+		pclos();
+		
+#	Brush Stroke Polygon 3
+		color(13);
+		pmv(61.125, 45.825);
+		pdr(58.5, 44.775);
+		pdr(56.175, 43.2);
+		pdr(55.275, 42.075);
+		pdr(52.65, 38.7);
+		pdr(51.975, 38.925);
+		pdr(51.45, 39.15);
+		pdr(48.15, 37.275);
+		pdr(49.275, 39.3);
+		pdr(49.575, 41.25);
+		pdr(51, 42.75);
+		pdr(52.875, 44.175);
+		pdr(53.925, 45.3);
+		pdr(55.2, 45.3);
+		pdr(56.25, 46.875);
+		pclos();
+		
+#	Brush Stroke Polygon 4
+		color(13);
+		pmv(56.25, 46.875);
+		pdr(56.4, 46.875);
+		pdr(58.05, 48.75);
+		pdr(58.875, 49.875);
+		pdr(60.525, 51);
+		pdr(65.25, 52.5);
+		pdr(68.25, 55.5);
+		pdr(63.75, 54.9);
+		pdr(69.375, 63.3);
+		pdr(78.45, 63.75);
+		pdr(81.075, 64.275);
+		pdr(83.7, 64.275);
+		pdr(86.475, 63.375);
+		pdr(87.375, 62.1);
+		pdr(87.3, 59.175);
+		pdr(87.075, 55.95);
+		pdr(85.05, 53.4);
+		pdr(82.8, 51.45);
+		pdr(81.3, 50.175);
+		pdr(78.75, 48.075);
+		pdr(77.475, 46.2);
+		pdr(76.35, 44.475);
+		pdr(72.975, 42.3);
+		pdr(70.8, 40.35);
+		pdr(60.675, 39.9);
+		pdr(60.975, 45.9);
+		pclos();
+		
+#	Brush Stroke Polygon 5
+		color(13);
+		pmv(63.75, 54.9);
+		pdr(60.75, 56.25);
+		pdr(60, 58.5);
+		pdr(60.75, 60);
+		pdr(61.65, 63.6);
+		pdr(69.375, 63.3);
+		pclos();
+		
+#	Brush Stroke Polygon 6
+		color(13);
+		pmv(61.65, 63.6);
+		pdr(64.5, 66.45);
+		pdr(64.725, 67.275);
+		pdr(64.65, 68.175);
+		pdr(67.425, 70.725);
+		pdr(71.85, 73.875);
+		pdr(74.625, 76.275);
+		pdr(76.5, 77.25);
+		pdr(78.75, 78.75);
+		pdr(82.5, 78.75);
+		pdr(84.75, 80.25);
+		pdr(87, 82.5);
+		pdr(87.225, 80.325);
+		pdr(87.525, 77.55);
+		pdr(86.775, 73.95);
+		pdr(84.3, 71.025);
+		pdr(82.8, 69.15);
+		pdr(80.25, 66.9);
+		pdr(78, 64.875);
+		pdr(78.45, 63.75);
+		pclos();
+
+#	Brush Stroke Polygon 7
+		color(13);
+		pmv(45.375, 30.075);
+		pdr(46.35, 32.025);
+		pdr(47.175, 33.675);
+		pdr(48.525, 34.65);
+		pdr(50.475, 34.65);
+		pdr(51.225, 32.7);
+		pdr(50.325, 31.95);
+		pdr(48.675, 31.65);
+		pdr(45.375, 30.15);
+		bclos(5);
+		
+#	Brush Stroke Polygon 8
+		color(13);
+		pmv(50.175, 46.05);
+		pdr(51.15, 48.075);
+		pdr(51.75, 50.1);
+		pdr(53.1, 51);
+		pdr(54.3, 50.925);
+		pdr(55.2, 50.325);
+		pdr(55.2, 49.05);
+		pdr(54.075, 47.475);
+		pdr(52.725, 46.8);
+		bclos(5);
+
+#	Outlines
+		color(5);
+		move(70.8, 40.35);
+		draw(68.625, 38.175);
+		draw(66.3, 36.15);
+		draw(63.675, 34.575);
+		draw(61.8, 33.075);
+		draw(59.85, 30.975);
+		draw(56.925, 28.2);
+		draw(54.75, 25.575);
+		draw(52.65, 26.925);
+		draw(52.575, 28.875);
+		draw(54.225, 31.65);
+		draw(54.3, 33.15);
+		draw(55.65, 33.975);
+		draw(57.525, 36.225);
+		draw(60.675, 39.9);
+		draw(58.425, 38.7);
+		draw(56.325, 37.575);
+		draw(54.975, 36.15);
+		draw(54.3, 36.675);
+		draw(55.125, 39.3);
+		draw(56.025, 39.675);
+		draw(57.15, 41.325);
+		draw(59.1, 43.35);
+		draw(61.125, 45.825);
+		draw(58.5, 44.775);
+		draw(56.175, 43.2);
+		draw(55.275, 42.075);
+		draw(52.65, 38.7);
+		draw(51.975, 38.925);
+		draw(51.45, 39.15);
+		draw(48.15, 37.275);
+		draw(49.275, 39.3);
+		draw(49.575, 41.25);
+		draw(51, 42.75);
+		draw(52.875, 44.175);
+		draw(53.925, 45.3);
+		draw(55.2, 45.3);
+		draw(56.25, 46.875);
+		draw(56.4, 46.875);
+		draw(58.05, 48.75);
+		draw(58.875, 49.875);
+		draw(60.525, 51);
+		draw(65.25, 52.5);
+		draw(68.25, 55.5);
+		draw(63.75, 54.9);
+		draw(63.75, 54.9);
+		draw(60.75, 56.25);
+		draw(60, 58.5);
+		draw(60.75, 60);
+		draw(61.65, 63.6);
+		draw(64.5, 66.45);
+		draw(64.725, 67.275);
+		draw(64.65, 68.175);
+		draw(67.425, 70.725);
+		draw(71.85, 73.875);
+		draw(74.625, 76.275);
+		draw(76.5, 77.25);
+		draw(78.75, 78.75);
+		draw(82.5, 78.75);
+		draw(84.75, 80.25);
+		draw(87, 82.5);
+		draw(87.225, 80.325);
+		draw(87.225, 80.325);
+		draw(87.525, 77.55);
+		draw(86.775, 73.95);
+		draw(84.3, 71.025);
+		draw(82.8, 69.15);
+		draw(80.25, 66.9);
+		draw(78, 64.875);
+		draw(78.45, 63.75);
+		draw(81.075, 64.275);
+		draw(83.7, 64.275);
+		draw(86.475, 63.375);
+		draw(87.375, 62.1);
+		draw(87.3, 59.175);
+		draw(87.075, 55.95);
+		draw(85.05, 53.4);
+		draw(82.8, 51.45);
+		draw(81.3, 50.175);
+		draw(78.75, 48.075);
+		draw(77.475, 46.2);
+		draw(76.35, 44.475);
+		draw(72.975, 42.3);
+		draw(70.8, 40.35);
+
+	}
+
+CONVERT QuickPaintFile	SGIImage
+
+TYPE QuickPaint
+    MATCH	tag == 0x00271003;
+    LEGEND	QuickPaint application
+    SUPERTYPE	Executable
+    CMD OPEN	if [ $ARGC = 1 ]	
+		then
+    		    $LEADER
+		else
+		    for i in $REST
+		    do
+    		        $LEADER $i
+		    done
+		fi
+    CMD ALTOPEN	launch -c $LEADER $REST
+    CMD DROP	for i in $SELECTED
+		do
+		    $TARGET $i
+		done
+    ICON	{
+	if (opened) {
+#	Icon Shadow - Open
+		color(shadowcolor);
+		pmv(18, 16);
+		pdr(10, 20);
+		pdr(50, 40);
+		pdr(58, 36);
+		pclos();
+		
+#	Icon - Open
+		color(iconcolor);
+		pmv(18, 26);
+		pdr(16, 28);
+		pdr(14, 29);
+		pdr(12, 32);
+		pdr(11, 34);
+		pdr(10, 36);
+		pdr(10, 40);
+		pdr(10, 80);
+		pdr(50, 100);
+		pdr(50, 60);
+		pdr(50, 56);
+		pdr(51, 54);
+		pdr(52, 52);
+		pdr(54, 49);
+		pdr(55, 48);
+		pdr(58, 46);
+		bclos(outlinecolor);
+	} else {
+		
+#	Icon Shadow - Closed
+		color(shadowcolor);
+		pmv(50, 0);
+		pdr(10, 20);
+		pdr(50, 40);
+		pdr(90, 20);
+		pclos();
+		
+#   	Icon - Closed
+		color(iconcolor);
+		pmv(50, 10);
+		pdr(18, 26);
+		pdr(16, 28);
+		pdr(14, 29);
+		pdr(12, 32);
+		pdr(11, 34);
+		pdr(10, 36);
+		pdr(10, 40);
+		pdr(50, 60);
+		pdr(50, 56);
+		pdr(51, 53);
+		pdr(52, 52);
+		pdr(54, 49);
+		pdr(55, 48);
+		pdr(58, 46);
+		pdr(90, 30);
+		bclos(outlinecolor);
+	}
+
+#	Drop on Top
+#	Brush stroke Polygon 1
+		color(13);
+		pmv(66.4, 37.8);
+		pdr(63.5, 34.9);
+		pdr(60.4, 32.2);
+		pdr(56.9, 30.1);
+		pdr(54.4, 28.1);
+		pdr(51.8, 25.3);
+		pdr(47.9, 21.6);
+		pdr(45.0, 18.1);
+		pdr(42.2, 19.9);
+		pdr(42.1, 22.5);
+		pdr(44.3, 26.2);
+		pdr(44.4, 28.2);
+		pdr(46.2, 29.3);
+		pdr(48.7, 32.3);
+		pdr(52.9, 37.2);
+		pclos();
+		
+#	Brush Stroke Polygon 2
+		color(13);
+		pmv(52.9, 37.2);
+		pdr(49.9, 35.6);
+		pdr(47.1, 34.1);
+		pdr(45.3, 32.2);
+		pdr(44.4, 32.9);
+		pdr(45.5, 36.4);
+		pdr(46.7, 36.9);
+		pdr(48.2, 39.1);
+		pdr(50.8, 41.8);
+		pdr(53.5, 45.1);
+		pclos();
+		
+#	Brush Stroke Polygon 3
+		color(13);
+		pmv(53.5, 45.1);
+		pdr(50.0, 43.7);
+		pdr(46.9, 41.6);
+		pdr(45.7, 40.1);
+		pdr(42.2, 35.6);
+		pdr(41.3, 35.9);
+		pdr(40.6, 36.2);
+		pdr(36.2, 33.7);
+		pdr(37.7, 36.4);
+		pdr(38.1, 39.0);
+		pdr(40.0, 41.0);
+		pdr(42.5, 42.9);
+		pdr(43.9, 44.4);
+		pdr(45.6, 44.4);
+		pdr(47.0, 46.5);
+		pclos();
+		
+#	Brush Stroke Polygon 4
+		color(13);
+		pmv(47.0, 46.5);
+		pdr(47.2, 46.5);
+		pdr(49.4, 49.0);
+		pdr(50.5, 50.5);
+		pdr(52.7, 52.0);
+		pdr(59, 54);
+		pdr(63, 58);
+		pdr(57.0, 57.2);
+		pdr(64.5, 68.4);
+		pdr(76.6, 69.0);
+		pdr(80.1, 69.7);
+		pdr(83.6, 69.7);
+		pdr(87.3, 68.5);
+		pdr(88.5, 66.8);
+		pdr(88.4, 62.9);
+		pdr(88.1, 58.6);
+		pdr(85.4, 55.2);
+		pdr(82.4, 52.6);
+		pdr(80.4, 50.9);
+		pdr(77.0, 48.1);
+		pdr(75.3, 45.6);
+		pdr(73.8, 43.3);
+		pdr(69.3, 40.4);
+		pdr(66.4, 37.8);
+		pdr(52.9, 37.2);
+		pdr(53.3, 45.2);
+		pclos();
+		
+#	Brush Stroke Polygon 5
+		color(13);
+		pmv(57.0, 57.2);
+		pdr(53.0, 59.0);
+		pdr(52.0, 62.0);
+		pdr(53.0, 64.0);
+		pdr(54.2, 68.8);
+		pdr(64.5, 68.4);
+		pclos();
+		
+#	Brush Stroke Polygon 6
+		color(13);
+		pmv(54.2, 68.8);
+		pdr(58.0, 72.6);
+		pdr(58.3, 73.7);
+		pdr(58.2, 74.9);
+		pdr(61.9, 78.3);
+		pdr(67.8, 82.5);
+		pdr(71.5, 85.7);
+		pdr(74.0, 87.0);
+		pdr(77.0, 89.0);
+		pdr(82.0, 89.0);
+		pdr(85.0, 91.0);
+		pdr(88.0, 94.0);
+		pdr(88.3, 91.1);
+		pdr(88.7, 87.4);
+		pdr(87.7, 82.6);
+		pdr(84.4, 78.7);
+		pdr(82.4, 76.2);
+		pdr(79.0, 73.2);
+		pdr(76.0, 70.5);
+		pdr(76.6, 69);
+		pclos();
+
+#	Brush Stroke Polygon 7
+		color(13);
+		pmv(32.5, 24.1);
+		pdr(33.8, 26.7);
+		pdr(34.9, 28.9);
+		pdr(36.7, 30.2);
+		pdr(39.3, 30.2);
+		pdr(40.3, 27.6);
+		pdr(39.1, 26.6);
+		pdr(36.9, 26.2);
+		pdr(32.5, 24.2);
+		bclos(5);
+		
+#	Brush Stroke Polygon 8
+		color(13);
+		pmv(38.9, 45.4);
+		pdr(40.2, 48.1);
+		pdr(41.0, 50.8);
+		pdr(42.8, 52.0);
+		pdr(44.4, 51.9);
+		pdr(45.6, 51.1);
+		pdr(45.6, 49.4);
+		pdr(44.1, 47.3);
+		pdr(42.3, 46.4);
+		bclos(5);
+
+#	Outlines
+		color(5);
+		move(66.4, 37.8);
+		draw(63.5, 34.9);
+		draw(60.4, 32.2);
+		draw(56.9, 30.1);
+		draw(54.4, 28.1);
+		draw(51.8, 25.3);
+		draw(47.9, 21.6);
+		draw(45.0, 18.1);
+		draw(42.2, 19.9);
+		draw(42.1, 22.5);
+		draw(44.3, 26.2);
+		draw(44.4, 28.2);
+		draw(46.2, 29.3);
+		draw(48.7, 32.3);
+		draw(52.9, 37.2);
+		draw(49.9, 35.6);
+		draw(47.1, 34.1);
+		draw(45.3, 32.2);
+		draw(44.4, 32.9);
+		draw(45.5, 36.4);
+		draw(46.7, 36.9);
+		draw(48.2, 39.1);
+		draw(50.8, 41.8);
+		draw(53.5, 45.1);
+		draw(50.0, 43.7);
+		draw(46.9, 41.6);
+		draw(45.7, 40.1);
+		draw(42.2, 35.6);
+		draw(41.3, 35.9);
+		draw(40.6, 36.2);
+		draw(36.2, 33.7);
+		draw(37.7, 36.4);
+		draw(38.1, 39.0);
+		draw(40.0, 41.0);
+		draw(42.5, 42.9);
+		draw(43.9, 44.4);
+		draw(45.6, 44.4);
+		draw(47.0, 46.5);
+		draw(47.2, 46.5);
+		draw(49.4, 49.0);
+		draw(50.5, 50.5);
+		draw(52.7, 52.0);
+		draw(59, 54);
+		draw(63, 58);
+		draw(57.0, 57.2);
+		draw(57.0, 57.2);
+		draw(53.0, 59.0);
+		draw(52.0, 62.0);
+		draw(53.0, 64.0);
+		draw(54.2, 68.8);
+		draw(58.0, 72.6);
+		draw(58.3, 73.7);
+		draw(58.2, 74.9);
+		draw(61.9, 78.3);
+		draw(67.8, 82.5);
+		draw(71.5, 85.7);
+		draw(74.0, 87.0);
+		draw(77.0, 89.0);
+		draw(82.0, 89.0);
+		draw(85.0, 91.0);
+		draw(88.0, 94.0);
+		draw(88.3, 91.1);
+		draw(88.3, 91.1);
+		draw(88.7, 87.4);
+		draw(87.7, 82.6);
+		draw(84.4, 78.7);
+		draw(82.4, 76.2);
+		draw(79.0, 73.2);
+		draw(76.0, 70.5);
+		draw(76.6, 69);
+		draw(80.1, 69.7);
+		draw(83.6, 69.7);
+		draw(87.3, 68.5);
+		draw(88.5, 66.8);
+		draw(88.4, 62.9);
+		draw(88.1, 58.6);
+		draw(85.4, 55.2);
+		draw(82.4, 52.6);
+		draw(80.4, 50.9);
+		draw(77.0, 48.1);
+		draw(75.3, 45.6);
+		draw(73.8, 43.3);
+		draw(69.3, 40.4);
+		draw(66.4, 37.8);
+
+
+    }

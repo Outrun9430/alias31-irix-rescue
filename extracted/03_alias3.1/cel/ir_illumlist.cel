@@ -1,0 +1,559 @@
+Startcellfile
+
+window {
+	name = "ir_illumlist";
+	loc = 630, 718;
+	size = 642, 298;
+	displaymode = DOUBLE;
+	functionset = "cell_eventhandler",
+			CELLREDRAW;
+	functionset = "cell_draw_border",
+			CELLREDRAW;
+	functionset = "Ir_ed_do_modeling_refresh","M:refresh",
+			CELLMESSAGE;
+
+	cell {
+		name = "right";
+		loc	= 636, 6;
+		size	= 6, 271;
+		functionset	= "window_frame_redraw", 
+			CELLREDRAW;
+		functionset	= "window_move", CELLMOUSEDN, CELLMOUSEUP, CELLMOUSEMV;
+	}
+
+	cell {
+		name = "bottom";
+		loc	= 0, 0;
+		size	= 642, 6;
+		functionset	= "window_frame_redraw", 
+			CELLREDRAW;
+		functionset	= "window_move", CELLMOUSEDN, CELLMOUSEUP, CELLMOUSEMV;
+	}
+
+	cell {
+		name = "left";
+		loc	= 0, 6;
+		size	= 6, 271;
+		functionset	= "window_frame_redraw", 
+			CELLREDRAW;
+		functionset	= "window_move", CELLMOUSEDN, CELLMOUSEUP, CELLMOUSEMV;
+	}
+
+	cell {
+		name = "top";
+		loc	= 0, 277;
+		size	= 642, 21;
+		functionset	= "window_frame_redraw", 
+			CELLREDRAW;
+		functionset	= "window_move", CELLMOUSEDN, CELLMOUSEUP, CELLMOUSEMV;
+
+		cell {
+			name = "(null)";
+			loc	= 5, 2;
+			size	= 17, 17;
+			functionset	= "close_box","M:closed", 
+				CELLMESSAGE, CELLREDRAW, CELLENTER, CELLEXIT, 
+				CELLMOUSEUP, CELLCLOSE, CELLFREE;
+		}
+
+		cell {
+			name = "(null)";
+			loc	= 32, 3;
+			size	= 195, 16;
+			label	= 3, 3, "Link Editor";
+			functionset	= "cell_TITLEredraw", 
+				CELLREDRAW;
+			functionset	= "window_move", CELLMOUSEDN, CELLMOUSEUP, CELLMOUSEMV;
+		}
+	}
+
+	cell {
+		name = "reference";
+		type = ED_SLIDER;
+		loc	= 224, 9;
+		size	= 215, 263;
+		label	= 9, 247, "Current Links";
+		functionset	= "cell_redraw", 
+			CELLREDRAW;
+
+		cell {
+			name = "reference";
+			loc	= 0, 0;
+			size	= 215, 241;
+			functionset	= "cell_redraw", 
+				CELLREDRAW;
+
+			cell {
+				name = "Ref Scroll bar";
+				loc	= 193, 0;
+				size	= 22, 241;
+				functionset	= "cell_eventhandler","M:changevalue", 
+					CELLREDRAW;
+				functionset	= "cellslider_eh","%d p0 >0 < 100","M:changevalue", CELLMESSAGE, CELLOPEN, CELLCREATE, 
+					CELLFREE;
+
+				cell {
+					name = "bar";
+					loc	= 3, 29;
+					size	= 16, 209;
+					functionset	= "cell_HIGHredraw", 
+						CELLREDRAW;
+					functionset	= "cellsliderbar", CELLENTER, CELLEXIT, CELLMOUSEDN, 
+						CELLMOUSEUP, CELLMOUSEMV;
+
+					cell {
+						name = "marker";
+						loc	= 0, 64;
+						size	= 16, 21;
+						functionset	= "cellslidermarker", 
+							CELLREDRAW;
+						functionset	= "cellsliderbar", CELLENTER, CELLEXIT, CELLMOUSEDN, 
+							CELLMOUSEUP, CELLMOUSEMV;
+					}
+				}
+
+				cell {
+					name = "step down";
+					loc	= 3, 3;
+					size	= 16, 11;
+					functionset	= "slider_nudge_down", 
+						CELLREDRAW, CELLENTER, CELLEXIT, CELLMOUSEDN, 
+						CELLMOUSEUP, CELLMOUSEMV, CELLFOCUSON, CELLFOCUSOFF;
+				}
+
+				cell {
+					name = "step up";
+					loc	= 3, 15;
+					size	= 16, 12;
+					functionset	= "slider_nudge_up", 
+						CELLREDRAW, CELLENTER, CELLEXIT, CELLMOUSEDN, 
+						CELLMOUSEUP, CELLMOUSEMV, CELLFOCUSON, CELLFOCUSOFF;
+				}
+			}
+
+			cell {
+				name = "ref lister";
+				type = ED_LISTER;
+				loc	= 3, 28;
+				size	= 188, 210;
+				functionset	= "lister_attach_vertsbar","Ref Scroll bar", 
+					CELLOPEN;
+				functionset	= "IR_ed_adda_PickListManipulator", CELLOPEN;
+				functionset	= "IR_ed_dela_PickListManipulator", CELLCLOSE;
+				functionset	= "cell_lister_eh","0 1","M:changevalue", CELLMESSAGE, 
+					CELLCREATE, CELLFREE;
+				functionset	= "Ir_ed_LeafNameRedraw", CELLREDRAW;
+				functionset	= "Ir_ed_update_entry_in_complist","M:select", CELLMESSAGE;
+				functionset	= "Ir_ed_lister_autoupdate_pick","M:select", CELLMESSAGE;
+				functionset	= "Ir_ed_picklist_update_lister","M:update", 
+					CELLMESSAGE;
+				functionset	= "Ir_ed_lister_compact","M:compact", CELLMESSAGE;
+
+				cell {
+					name = "item";
+					loc	= 0, 189;
+					size	= 188, 21;
+					functionset	= "cell_continuous_button", 
+						CELLENTER, CELLEXIT, CELLMOUSEUP;
+					functionset	= "Ir_ed_LeafNameRedraw", CELLREDRAW;
+				}
+			}
+
+			cell {
+				name = "selected";
+				loc	= 3, 3;
+				size	= 188, 24;
+				label	= 4, 7, "Select";
+				functionset	= "IR_ed_adda_PickListManipulator", 
+					CELLOPEN;
+				functionset	= "IR_ed_dela_PickListManipulator", CELLCLOSE;
+				functionset	= "cell_redraw", CELLREDRAW;
+
+				cell {
+					name = "selects";
+					state = PICKED;
+					loc	= 142, 3;
+					size	= 43, 18;
+					label	= 18, 4, "0";
+					functionset	= "Ir_ed_update_selection", 
+						CELLREDRAW;
+					functionset	= "cell_BWredraw", CELLREDRAW;
+				}
+
+				cell {
+					name = "none";
+					loc	= 58, 3;
+					size	= 41, 18;
+					label	= 3, 4, "none";
+					functionset	= "cell_momentary_button", 
+						CELLREDRAW, CELLENTER, CELLEXIT, CELLMOUSEUP;
+					functionset	= "Ir_ed_lister_select", 
+						CELLMOUSEUP;
+				}
+
+				cell {
+					name = "all";
+					loc	= 100, 3;
+					size	= 41, 18;
+					label	= 8, 4, "all";
+					functionset	= "cell_momentary_button", 
+						CELLREDRAW, CELLENTER, CELLEXIT, CELLMOUSEUP;
+					functionset	= "Ir_ed_lister_select", 
+						CELLMOUSEUP;
+				}
+			}
+		}
+	}
+
+	cell {
+		name = "picklist";
+		type = ED_SLIDER;
+		loc	= 444, 9;
+		size	= 190, 263;
+		label	= 6, 246, "Picklist";
+		functionset	= "cell_redraw", 
+			CELLREDRAW;
+
+		cell {
+			name = "picklisterparent";
+			loc	= 0, 41;
+			size	= 190, 200;
+			functionset	= "cell_redraw", 
+				CELLREDRAW;
+
+			cell {
+				name = "Picklist Scroll Bar";
+				loc	= 0, 0;
+				size	= 22, 200;
+				functionset	= "cell_eventhandler","M:changevalue", 
+					CELLREDRAW;
+				functionset	= "cellslider_eh","%d p0 >0 < 100","M:changevalue", CELLMESSAGE, CELLOPEN, CELLCREATE, 
+					CELLFREE;
+
+				cell {
+					name = "bar";
+					loc	= 3, 29;
+					size	= 16, 168;
+					functionset	= "cell_HIGHredraw", 
+						CELLREDRAW;
+					functionset	= "cellsliderbar", CELLENTER, CELLEXIT, CELLMOUSEDN, 
+						CELLMOUSEUP, CELLMOUSEMV;
+
+					cell {
+						name = "marker";
+						loc	= 0, 64;
+						size	= 16, 21;
+						functionset	= "cellslidermarker", 
+							CELLREDRAW;
+						functionset	= "cellsliderbar", CELLENTER, CELLEXIT, CELLMOUSEDN, 
+							CELLMOUSEUP, CELLMOUSEMV;
+					}
+				}
+
+				cell {
+					name = "step down";
+					loc	= 3, 3;
+					size	= 16, 11;
+					functionset	= "slider_nudge_down", 
+						CELLREDRAW, CELLENTER, CELLEXIT, CELLMOUSEDN, 
+						CELLMOUSEUP, CELLMOUSEMV, CELLFOCUSON, CELLFOCUSOFF;
+				}
+
+				cell {
+					name = "step up";
+					loc	= 3, 15;
+					size	= 16, 12;
+					functionset	= "slider_nudge_up", 
+						CELLREDRAW, CELLENTER, CELLEXIT, CELLMOUSEDN, 
+						CELLMOUSEUP, CELLMOUSEMV, CELLFOCUSON, CELLFOCUSOFF;
+				}
+			}
+
+			cell {
+				name = "picklister";
+				type = ED_LISTER;
+				loc	= 24, 29;
+				size	= 163, 168;
+				functionset	= "lister_attach_vertsbar","Picklist Scroll Bar", 
+					CELLOPEN;
+				functionset	= "cell_lister_eh","0 1","M:changevalue", CELLMESSAGE, CELLCREATE, CELLFREE;
+				functionset	= "Ir_ed_LeafNameRedraw", 
+					CELLREDRAW;
+				functionset	= "Ir_ed_load_picklist_lister","M:reload", CELLMESSAGE, CELLOPEN;
+				functionset	= "Ir_ed_picklist_update_lister","M:update", CELLMESSAGE;
+				functionset	= "Ir_ed_lister_compact","M:compact", CELLMESSAGE;
+
+				cell {
+					name = "item";
+					type = ED_CONTINUOUS_BUTTON;
+					state = PICKED;
+					loc	= 0, 147;
+					size	= 163, 21;
+					functionset	= "Ir_ed_LeafNameRedraw", 
+						CELLREDRAW;
+				}
+			}
+
+			cell {
+				name = "selected";
+				loc	= 24, 3;
+				size	= 163, 24;
+				label	= 20, 7, "Selected";
+				functionset	= "cell_redraw", 
+					CELLREDRAW;
+
+				cell {
+					name = "selects";
+					state = PICKED;
+					loc	= 98, 3;
+					size	= 62, 18;
+					label	= 27, 4, "0";
+					functionset	= "Ir_ed_update_selection", 
+						CELLREDRAW;
+					functionset	= "cell_BWredraw", CELLREDRAW;
+				}
+			}
+		}
+
+		cell {
+			name = "linker";
+			loc	= 5, 5;
+			size	= 180, 32;
+			functionset	= "Ir_ed_LeafNameRedraw", 
+				CELLREDRAW;
+			functionset	= "Ir_ed_linklist_linker","M:select", CELLMESSAGE;
+
+			cell {
+				name = "link";
+				loc	= 3, 2;
+				size	= 86, 28;
+				label	= 26, 9, "Link";
+				functionset	= "cell_momentary_button", 
+					CELLREDRAW, CELLENTER, CELLEXIT, CELLMOUSEUP;
+			}
+
+			cell {
+				name = "unlink";
+				loc	= 91, 2;
+				size	= 86, 28;
+				label	= 19, 9, "Unlink";
+				functionset	= "cell_momentary_button", 
+					CELLREDRAW, CELLENTER, CELLEXIT, CELLMOUSEUP;
+			}
+		}
+
+		cell {
+			name = "auto";
+			state = PICKED;
+			loc	= 82, 242;
+			size	= 43, 19;
+			label	= 5, 5, "auto";
+			functionset	= "IR_ed_adda_PickListManipulator", 
+				CELLOPEN;
+			functionset	= "IR_ed_dela_PickListManipulator", CELLCLOSE;
+			functionset	= "cell_continuous_button", CELLREDRAW, CELLENTER, 
+				CELLEXIT, CELLMOUSEUP;
+			functionset	= "Ir_ed_tgl_update", CELLREDRAW;
+		}
+
+		cell {
+			name = "update";
+			loc	= 127, 242;
+			size	= 60, 19;
+			label	= 4, 5, "update";
+			functionset	= "IR_ed_adda_PickListManipulator", 
+				CELLOPEN;
+			functionset	= "IR_ed_dela_PickListManipulator", CELLCLOSE;
+			functionset	= "cell_momentary_button", CELLENTER, CELLEXIT, 
+				CELLMOUSEUP;
+			functionset	= "cell_bevalredraw", CELLREDRAW;
+			functionset	= "Ir_ed_lister_update_pick","M:select", CELLMOUSEUP;
+		}
+	}
+
+	cell {
+		name = "component";
+		type = ED_SLIDER;
+		loc	= 8, 9;
+		size	= 217, 263;
+		label	= 5, 247, "Components";
+		functionset	= "cell_redraw", 
+			CELLREDRAW;
+
+		cell {
+			name = "component";
+			loc	= 0, 41;
+			size	= 217, 200;
+			functionset	= "cell_redraw", 
+				CELLREDRAW;
+
+			cell {
+				name = "Component Scroll bar";
+				loc	= 0, 0;
+				size	= 22, 200;
+				functionset	= "cell_eventhandler","M:changevalue", 
+					CELLREDRAW;
+				functionset	= "cellslider_eh","%d p0 >0 < 100","M:changevalue", CELLMESSAGE, CELLOPEN, CELLCREATE, 
+					CELLFREE;
+
+				cell {
+					name = "bar";
+					loc	= 3, 29;
+					size	= 16, 168;
+					functionset	= "cell_HIGHredraw", 
+						CELLREDRAW;
+					functionset	= "cellsliderbar", CELLENTER, CELLEXIT, CELLMOUSEDN, 
+						CELLMOUSEUP, CELLMOUSEMV;
+
+					cell {
+						name = "marker";
+						loc	= 0, 64;
+						size	= 16, 21;
+						functionset	= "cellslidermarker", 
+							CELLREDRAW;
+						functionset	= "cellsliderbar", CELLENTER, CELLEXIT, CELLMOUSEDN, 
+							CELLMOUSEUP, CELLMOUSEMV;
+					}
+				}
+
+				cell {
+					name = "step down";
+					loc	= 3, 3;
+					size	= 16, 11;
+					functionset	= "slider_nudge_down", 
+						CELLREDRAW, CELLENTER, CELLEXIT, CELLMOUSEDN, 
+						CELLMOUSEUP, CELLMOUSEMV, CELLFOCUSON, CELLFOCUSOFF;
+				}
+
+				cell {
+					name = "step up";
+					loc	= 3, 15;
+					size	= 16, 12;
+					functionset	= "slider_nudge_up", 
+						CELLREDRAW, CELLENTER, CELLEXIT, CELLMOUSEDN, 
+						CELLMOUSEUP, CELLMOUSEMV, CELLFOCUSON, CELLFOCUSOFF;
+				}
+			}
+
+			cell {
+				name = "comp lister";
+				type = ED_LISTER;
+				loc	= 24, 29;
+				size	= 190, 168;
+				functionset	= "lister_attach_vertsbar","Component Scroll bar", 
+					CELLOPEN;
+				functionset	= "IR_ed_adda_PickListManipulator", CELLOPEN;
+				functionset	= "IR_ed_dela_PickListManipulator", CELLCLOSE;
+				functionset	= "cell_lister_eh","0 1","M:changevalue", CELLMESSAGE, 
+					CELLCREATE, CELLFREE;
+				functionset	= "Ir_ed_LeafNameRedraw", CELLREDRAW;
+				functionset	= "Ir_ed_load_illuminationlist","M:reload", CELLMESSAGE, CELLOPEN;
+				functionset	= "Ir_ed_update_entry_in_reflist","M:select", 
+					CELLMESSAGE;
+				functionset	= "Ir_ed_lister_autoupdate_pick","M:select", CELLMESSAGE;
+				functionset	= "Ir_ed_picklist_update_lister","M:update", CELLMESSAGE;
+				functionset	= "Ir_ed_lister_compact","M:compact", CELLMESSAGE;
+
+				cell {
+					name = "item";
+					type = ED_CONTINUOUS_BUTTON;
+					loc	= 0, 147;
+					size	= 190, 21;
+					functionset	= "cell_continuous_button", 
+						CELLENTER, CELLEXIT, CELLMOUSEUP;
+					functionset	= "Ir_ed_update_reference_list","M:select", CELLMESSAGE;
+					functionset	= "Ir_ed_LeafNameRedraw", 
+						CELLREDRAW;
+
+					cell {
+						name = "link";
+						loc	= 163, 0;
+						size	= 27, 21;
+						label	= 7, 6, "->";
+						functionset	= "Ir_ed_update_linked_state", 
+							CELLREDRAW;
+						functionset	= "cell_momentary_button", CELLREDRAW, CELLENTER, CELLEXIT, 
+							CELLMOUSEUP;
+					}
+				}
+			}
+
+			cell {
+				name = "selected";
+				loc	= 24, 3;
+				size	= 190, 24;
+				label	= 5, 7, "Select";
+				functionset	= "IR_ed_adda_PickListManipulator", 
+					CELLOPEN;
+				functionset	= "IR_ed_dela_PickListManipulator", CELLCLOSE;
+				functionset	= "cell_redraw", CELLREDRAW;
+
+				cell {
+					name = "selects";
+					state = PICKED;
+					loc	= 144, 3;
+					size	= 43, 18;
+					label	= 18, 4, "0";
+					functionset	= "Ir_ed_update_selection", 
+						CELLREDRAW;
+					functionset	= "cell_BWredraw", CELLREDRAW;
+				}
+
+				cell {
+					name = "none";
+					loc	= 60, 3;
+					size	= 41, 18;
+					label	= 2, 4, "none";
+					functionset	= "cell_momentary_button", 
+						CELLREDRAW, CELLENTER, CELLEXIT, CELLMOUSEUP;
+					functionset	= "Ir_ed_lister_select", 
+						CELLMOUSEUP;
+				}
+
+				cell {
+					name = "all";
+					loc	= 102, 3;
+					size	= 41, 18;
+					label	= 8, 4, "all";
+					functionset	= "cell_momentary_button", 
+						CELLREDRAW, CELLENTER, CELLEXIT, CELLMOUSEUP;
+					functionset	= "Ir_ed_lister_select", 
+						CELLMOUSEUP;
+				}
+			}
+		}
+
+		cell {
+			name = "list_parent";
+			loc	= 5, 5;
+			size	= 207, 32;
+			functionset	= "Ir_ed_LeafNameRedraw", 
+				CELLREDRAW;
+
+			cell {
+				name = "add";
+				loc	= 3, 2;
+				size	= 100, 28;
+				label	= 37, 9, "Add";
+				functionset	= "cell_momentary_button", 
+					CELLREDRAW, CELLENTER, CELLEXIT, CELLMOUSEUP;
+				functionset	= "Ir_ed_add_pick_to_lister", 
+					CELLMOUSEUP;
+			}
+
+			cell {
+				name = "remove";
+				loc	= 104, 2;
+				size	= 100, 28;
+				label	= 25, 9, "Remove";
+				functionset	= "cell_momentary_button", 
+					CELLREDRAW, CELLENTER, CELLEXIT, CELLMOUSEUP;
+				functionset	= "Ir_ed_remove_component_selects","M:select", 
+					CELLMOUSEUP;
+			}
+		}
+	}
+}
+
+
+Endcellfile

@@ -1,0 +1,124 @@
+
+%
+% Page stuff
+%
+
+statusdict /setpageparams known
+{
+   statusdict begin
+   page_width page_height 0 1 setpageparams
+   end
+   /is_lino true def
+}
+{
+   /is_lino false def
+}
+ifelse
+
+/RegiMark % stack xpos ypos
+{
+   gsave
+   translate
+   0 setgray
+   0 -10 moveto 0 6 rlineto
+   0   4 moveto 0 6 rlineto
+   -10 0 moveto 6 0 rlineto
+   4   0 moveto 6 0 rlineto
+   0 0 7 0 360 arc stroke
+   0 0 4 0 360 arc fill
+   1 setgray
+   0 -4 moveto 0 8 rlineto
+   -4 0 moveto 8 0 rlineto
+   stroke
+   grestore
+} def
+
+/CropMarkLL % stack
+{
+   gsave
+   0 -20 moveto 0 10 rlineto
+   -20 0 moveto 10 0 rlineto
+   stroke
+   grestore
+} def
+
+/CropMarkLR % stack page_xlen 0
+{
+   gsave
+   -1 1 scale
+   0 exch sub exch 0 exch sub exch % make top 2 numbers negative
+   translate
+   CropMarkLL
+   grestore
+} def
+
+/CropMarkUL % stack 0 page_ylen
+{
+   gsave
+   1 -1 scale
+   0 exch sub exch 0 exch sub exch % make top 2 numbers negative
+   translate
+   CropMarkLL
+   grestore
+} def
+
+/CropMarkUR % stack page_xlen  page_ylen
+{
+   gsave
+   -1 -1 scale
+   0 exch sub exch 0 exch sub exch % make top 2 numbers negative
+   translate
+   CropMarkLL
+   grestore
+} def
+
+gsave
+
+is_lino
+{
+   is_negative
+   {
+      % make negative
+
+      scrn_freq scrn_angle negfunc setscreen
+      { 1 exch sub } settransfer
+      % clear to black
+      0 0 moveto
+      page_width 0 lineto
+      page_width page_height lineto
+      0 page_height lineto
+      0 0 lineto
+      1 setgray
+      fill
+   }
+   {
+      scrn_freq scrn_angle posfunc setscreen
+   }
+   ifelse
+
+   is_reversed
+   {
+      % flip over
+      page_width 0 translate
+      -1 1 scale
+   }
+   if 
+
+   % set page position
+   page_pos_x page_pos_y translate
+}
+if
+
+gsave
+
+newpath
+bleed neg bleed neg moveto
+page_len_x bleed add bleed neg lineto
+page_len_x bleed add page_len_y bleed add lineto
+bleed neg page_len_y bleed add lineto
+closepath
+clip
+newpath
+
+% End Lino
+

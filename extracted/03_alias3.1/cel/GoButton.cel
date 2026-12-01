@@ -1,0 +1,29 @@
+Startcellfile
+
+window {
+	name = "GoButton";
+	loc = 433, 199;
+	size = 95, 31;
+	displaymode = POP;
+	functionset = "v2_event_function","M:select",
+			CELLMESSAGE;
+	functionset = "window_close","M:select",
+			CELLMESSAGE;
+	functionset = "cell_redraw",
+			CELLREDRAW;
+	functionset = "cell_draw_border",
+			CELLREDRAW;
+
+	cell {
+		name = "(noname)";
+		type = ED_MOMENTARY_BUTTON;
+		loc	= 9, 5;
+		size	= 76, 22;
+		label	= 28, 5, "Go";
+		functionset	= "cell_momentary_button", 
+			CELLREDRAW, CELLENTER, CELLEXIT, CELLMOUSEUP;
+	}
+}
+
+
+Endcellfile

@@ -1,0 +1,121 @@
+DEFINITION
+
+/* Create an animated sunrise over water */
+
+    output = "pix/sunrise";
+    xleft = 0; xright = 639;
+    ylow  = 0; yhigh  = 487;
+    aalevelmin = 0; aalevelmax = 0; aathreshold = 0.0; aawidth = 1;
+    up = yaxis;
+    preview_ray_trace = FALSE;
+    startframe = 0;
+    endframe   = 700;
+
+    scalar start_elevation( -9.0 );
+    scalar end_elevation( 30.0 );
+
+
+/* Define the water surface as a bump map with a Sky reflection map */
+shader Shader1 ( model = phong,
+    diffuse = 0.8,
+    shinyness = 50.0,
+    color = (50.0, 120.0, 100.0),
+    incandescence = (0.0, 0.0, 0.0),
+    specular = (1.0, 1.0, 1.0),
+    transparency = 0.0,
+    reflectivity = 0.600000,
+    reflection = texture(procedure = Sky
+        ,total_brightness = 0.6 / (fabs(tand(ease( start_elevation,
+                                             end_elevation,
+                                             OUT, 1, 700))) + 0.075 )
+        ,subcloud_samples = 3.0
+        ,sky_density = 1.0
+        ,sky_dust_density = 0.0
+        ,sun_halo = (0.2, 0.2, 0.2)
+        ,cloud_front = (150.0, 150.0, 150.0)
+        ,sun_elevation = ease(start_elevation,end_elevation,OUT, 1, 700)
+        ,sun_azimuth = 0.0 
+        ,sun_radius = ease(1.7, 1.4, OUT, 1, 700) 
+        ,cloud_width_offset = ((((-frame * 0.04) * 0.1) * 40.0) / 400.0)
+        ,cloud_depth_offset = ((((-frame * 0.10) * 0.1) * 40.0) / 400.0)
+        ,cloud_density = 1.4
+        ,cloud_threshold = (0.45 + (0.15 * (1.0 - exp( (-frame / 400.0) ))))
+        ,has_floor = FALSE
+        ,cloud_texture = "/hunterusr/u/jimc/test/inputs/mask/fractalbw8"
+        ),
+    bump = texture(procedure = Water
+        ,urepeat = 300.0
+        ,vrepeat = 300.0
+        ,blurmult = 0.0
+        ,bluroffset = 0.0001
+        ,amult = 0.01
+        ,numwaves = 32.0
+        ,wave_frequency_step = 0.125
+        ,wave_time = ((-0.5 * frame) / 96.0)
+        ),
+    reflection_limit = 1,
+    refraction_limit = 0,
+    shadow_level_limit = -1,
+    transparency_shade = 0.0
+);
+
+
+ENVIRONMENT
+/* Define the background to be a direct view of the sky environment */
+    background = texture(procedure = Sky
+        ,total_brightness = 0.6 / (fabs(tand(ease( start_elevation,
+                                             end_elevation,
+                                             OUT, 1, 700))) + 0.075 )
+        ,subcloud_samples = 3
+        ,sky_density = 1.0
+        ,sky_dust_density = 0.0
+        ,sun_halo = (0.2, 0.2, 0.2)
+        ,cloud_front = (150.0, 150.0, 150.0)
+        ,sun_elevation = ease(start_elevation,end_elevation,OUT, 1, 700)
+        ,sun_azimuth = 0.0 
+        ,sun_radius = ease(1.7, 1.4, OUT, 1, 700) 
+        ,cloud_width_offset = ((((-frame * 0.04) * 0.1) * 40.0) / 400.0)
+        ,cloud_depth_offset = ((((-frame * 0.10) * 0.1) * 40.0) / 400.0)
+        ,cloud_density = 1.4
+        ,cloud_threshold = (0.45 + (0.15 * (1.0 - exp( (-frame / 400.0) ))))
+        ,has_floor = FALSE
+        ,cloud_texture = "/hunterusr/u/jimc/test/inputs/mask/fractalbw8"
+    );
+
+MODEL
+{
+    camera( eye      = (0.0, 0.5, 4.0),
+            view     = (0.0, 0.5, 0.0),
+            fov      = (90.0),
+            viewport = (xleft, xright, ylow, yhigh),
+            aspect   = ((xright-xleft)+1)/((yhigh-ylow)+1)
+          );
+}
+{
+    scale     (2000.0, 2000.0, 2000.0);
+    rotate    ( xaxis, 90.0);
+    rotate    ( zaxis, 15.0);
+    patch( shader = ( Shader1 ),
+           doublesided = TRUE, 
+           subdivide = uniform, divisions = (1.0, 1.0),
+           udegree = 3, vdegree = 3,
+           uknots = (0.0, 0.0, 0.0, 1.0, 1.0, 1.0),
+           vknots = (0.0, 0.0, 0.0, 1.0, 1.0, 1.0),
+           cvs = ((cv( (-0.100000, -0.100000, 0.0), 1.0),
+                   cv( (-0.033333, -0.100000, 0.0), 1.0),
+                   cv( ( 0.033333, -0.100000, 0.0), 1.0),
+                   cv( ( 0.100000, -0.100000, 0.0), 1.0)),
+                  (cv( (-0.100000, -0.033333, 0.0), 1.0),
+                   cv( (-0.033333, -0.033333, 0.0), 1.0),
+                   cv( ( 0.033333, -0.033333, 0.0), 1.0),
+                   cv( ( 0.100000, -0.033333, 0.0), 1.0)),
+                  (cv( (-0.100000,  0.033333, 0.0), 1.0),
+                   cv( (-0.033333,  0.033333, 0.0), 1.0),
+                   cv( ( 0.033333,  0.033333, 0.0), 1.0),
+                   cv( ( 0.100000,  0.033333, 0.0), 1.0)),
+                  (cv( (-0.100000,  0.100000, 0.0), 1.0),
+                   cv( (-0.033333,  0.100000, 0.0), 1.0),
+                   cv( ( 0.033333,  0.100000, 0.0), 1.0),
+                   cv( ( 0.100000,  0.100000, 0.0), 1.0)))
+         );
+}

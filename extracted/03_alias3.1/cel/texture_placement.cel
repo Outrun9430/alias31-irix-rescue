@@ -1,0 +1,282 @@
+Startcellfile
+
+window {
+	name = "texture_placement";
+	loc = 93, 324;
+	size = 548, 474;
+	displaymode = RGBSINGLE;
+	functionset = "cell_redraw",
+			CELLREDRAW;
+	functionset = "invoker_subwindow_close",
+			CELLCLOSE;
+
+	cell {
+		name = "right";
+		loc	= 542, 6;
+		size	= 6, 447;
+		functionset	= "window_frame_redraw", 
+			CELLREDRAW;
+		functionset	= "window_move", CELLMOUSEDN, CELLMOUSEUP, CELLMOUSEMV;
+	}
+
+	cell {
+		name = "bottom";
+		loc	= 0, 0;
+		size	= 548, 6;
+		functionset	= "window_frame_redraw", 
+			CELLREDRAW;
+		functionset	= "window_move", CELLMOUSEDN, CELLMOUSEUP, CELLMOUSEMV;
+	}
+
+	cell {
+		name = "left";
+		loc	= 0, 6;
+		size	= 6, 447;
+		functionset	= "window_frame_redraw", 
+			CELLREDRAW;
+		functionset	= "window_move", CELLMOUSEDN, CELLMOUSEUP, CELLMOUSEMV;
+	}
+
+	cell {
+		name = "top";
+		loc	= 0, 453;
+		size	= 548, 21;
+		functionset	= "window_frame_redraw", 
+			CELLREDRAW;
+		functionset	= "window_move", CELLMOUSEDN, CELLMOUSEUP, CELLMOUSEMV;
+
+		cell {
+			name = "(null)";
+			loc	= 5, 2;
+			size	= 17, 17;
+			functionset	= "close_box","M:closed", 
+				CELLMESSAGE, CELLREDRAW, CELLENTER, CELLEXIT, 
+				CELLMOUSEUP, CELLCLOSE, CELLFREE;
+		}
+
+		cell {
+			name = "TexNameField";
+			loc	= 329, 1;
+			size	= 162, 19;
+			functionset	= "window_move", 
+				CELLMOUSEDN, CELLMOUSEUP, CELLMOUSEMV;
+			functionset	= "cell_TITLEredraw", CELLREDRAW;
+			functionset	= "tp_title_eh", 
+				CELLOPEN, CELLCLOSE;
+		}
+
+		cell {
+			name = "(null)";
+			loc	= 31, 1;
+			size	= 163, 19;
+			label	= 1, 4, "Texture Placement:";
+			functionset	= "window_move", 
+				CELLMOUSEDN, CELLMOUSEUP, CELLMOUSEMV;
+			functionset	= "cell_TITLEredraw", CELLREDRAW;
+		}
+
+		cell {
+			name = "track_icon";
+			loc	= 517, 2;
+			size	= 19, 17;
+			functionset	= "tp_track_button","M:do another", 
+				CELLMESSAGE, CELLREDRAW, CELLMOUSEDN, CELLMOUSEUP, 
+				CELLMOUSEMV;
+		}
+
+		cell {
+			name = "zoom_icon";
+			loc	= 492, 2;
+			size	= 19, 17;
+			functionset	= "tp_zoom_button","M:do another", 
+				CELLMESSAGE, CELLREDRAW, CELLMOUSEDN, CELLMOUSEUP, 
+				CELLMOUSEMV;
+		}
+
+		cell {
+			name = "ObjNameField";
+			loc	= 193, 1;
+			size	= 134, 19;
+			functionset	= "window_move", 
+				CELLMOUSEDN, CELLMOUSEUP, CELLMOUSEMV;
+			functionset	= "cell_TITLEredraw", CELLREDRAW;
+			functionset	= "tp_title_eh", 
+				CELLOPEN, CELLCLOSE;
+		}
+	}
+
+	cell {
+		name = "master";
+		loc	= 7, 7;
+		size	= 534, 446;
+
+		cell {
+			name = "tmapcell";
+			loc	= 4, 4;
+			size	= 437, 437;
+			functionset	= "lock_cellinput", 
+				CELLMOUSEDN;
+			functionset	= "texplace_eh","M:reset","M:new tex val","M:tx changevalue","M:tx change_end","M:select", CELLMESSAGE, CELLREDRAW, CELLMOUSEDN, 
+				CELLMOUSEUP, CELLMOUSEMV, CELLOPEN, CELLCLOSE, CELLCREATE, 
+				CELLFREE;
+			functionset	= "unlock_cellinput", CELLMOUSEUP;
+			functionset	= "texture_update_shaderball", CELLMOUSEUP;
+		}
+
+		cell {
+			name = "surfonly";
+			state = PICKED;
+			loc	= 445, 4;
+			size	= 86, 49;
+			label	= 6, 20, "Auto";
+			label	= 47, 20, "Draw";
+			functionset	= "cell_continuous_button", 
+				CELLREDRAW, CELLENTER, CELLEXIT, CELLMOUSEUP;
+			functionset	= "set_tplace_autodraw", 
+				CELLMOUSEUP, CELLOPEN;
+		}
+
+		cell {
+			name = "null";
+			type = ED_RADIO;
+			loc	= 445, 272;
+			size	= 86, 169;
+			functionset	= "tp_radio_eh","M:select", 
+				CELLMESSAGE, CELLOPEN;
+
+			cell {
+				name = "Translate";
+				type = ED_RADIOBUTTON;
+				loc	= 0, 101;
+				size	= 86, 35;
+				label	= 3, 12, "Translate";
+				functionset	= "cell_radio_button", 
+					CELLREDRAW, CELLENTER, CELLEXIT, CELLMOUSEUP;
+			}
+
+			cell {
+				name = "Rotate";
+				type = ED_RADIOBUTTON;
+				loc	= 0, 0;
+				size	= 86, 35;
+				label	= 17, 11, "Rotate";
+				functionset	= "cell_radio_button", 
+					CELLREDRAW, CELLENTER, CELLEXIT, CELLMOUSEUP;
+			}
+
+			cell {
+				name = "Coverage";
+				type = ED_RADIOBUTTON;
+				loc	= 0, 135;
+				size	= 86, 34;
+				label	= 7, 12, "Coverage";
+				functionset	= "cell_radio_button", 
+					CELLREDRAW, CELLENTER, CELLEXIT, CELLMOUSEUP;
+			}
+
+			cell {
+				name = "Repeat";
+				type = ED_RADIOBUTTON;
+				state = PICKED;
+				loc	= 0, 68;
+				size	= 86, 34;
+				label	= 17, 11, "Repeat";
+				functionset	= "cell_radio_button", 
+					CELLREDRAW, CELLENTER, CELLEXIT, CELLMOUSEUP;
+			}
+
+			cell {
+				name = "Offset";
+				type = ED_RADIOBUTTON;
+				loc	= 0, 34;
+				size	= 86, 35;
+				label	= 18, 11, "Offset";
+				functionset	= "cell_radio_button", 
+					CELLREDRAW, CELLENTER, CELLEXIT, CELLMOUSEUP;
+			}
+		}
+
+		cell {
+			name = "surfonly";
+			type = ED_RADIO;
+			loc	= 445, 166;
+			size	= 86, 93;
+			functionset	= "set_tplace_rez","M:select", 
+				CELLMESSAGE, CELLOPEN;
+
+			cell {
+				name = "lowres";
+				type = ED_RADIOBUTTON;
+				loc	= 0, 60;
+				size	= 86, 33;
+				label	= 12, 11, "Low Res";
+				functionset	= "cell_radio_button", 
+					CELLREDRAW, CELLENTER, CELLEXIT, CELLMOUSEUP;
+			}
+
+			cell {
+				name = "hires";
+				type = ED_RADIOBUTTON;
+				loc	= 0, 0;
+				size	= 86, 32;
+				label	= 7, 11, "High Res";
+				functionset	= "cell_radio_button", 
+					CELLREDRAW, CELLENTER, CELLEXIT, CELLMOUSEUP;
+			}
+
+			cell {
+				name = "medres";
+				type = ED_RADIOBUTTON;
+				state = PICKED;
+				loc	= 0, 31;
+				size	= 86, 30;
+				label	= 12, 10, "Med Res";
+				functionset	= "cell_radio_button", 
+					CELLREDRAW, CELLENTER, CELLEXIT, CELLMOUSEUP;
+			}
+		}
+
+		cell {
+			name = "surfonly";
+			type = ED_RADIO;
+			loc	= 445, 63;
+			size	= 86, 93;
+			functionset	= "set_tplace_pixdraw","M:select", 
+				CELLMESSAGE, CELLOPEN;
+
+			cell {
+				name = "wire";
+				type = ED_RADIOBUTTON;
+				loc	= 0, 60;
+				size	= 86, 33;
+				label	= 25, 10, "Wire";
+				functionset	= "cell_radio_button", 
+					CELLREDRAW, CELLENTER, CELLEXIT, CELLMOUSEUP;
+			}
+
+			cell {
+				name = "realtime";
+				type = ED_RADIOBUTTON;
+				loc	= 0, 0;
+				size	= 86, 32;
+				label	= 7, 12, "Realtime";
+				functionset	= "cell_radio_button", 
+					CELLREDRAW, CELLENTER, CELLEXIT, CELLMOUSEUP;
+			}
+
+			cell {
+				name = "pix";
+				type = ED_RADIOBUTTON;
+				state = PICKED;
+				loc	= 0, 31;
+				size	= 86, 30;
+				label	= 29, 10, "Pix";
+				functionset	= "cell_radio_button", 
+					CELLREDRAW, CELLENTER, CELLEXIT, CELLMOUSEUP;
+			}
+		}
+	}
+}
+
+
+Endcellfile

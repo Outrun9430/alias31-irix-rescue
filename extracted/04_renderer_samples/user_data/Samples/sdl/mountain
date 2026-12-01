@@ -1,0 +1,76 @@
+DEFINITION
+
+/*   This example uses Mount to produce a mountain with snow.     */
+/*   The procedure is used to color both the rock and the snow,   */
+/*   and again to displacement map the terrain, although with     */
+/*   different arguments in the displacement case.                */
+
+    output = "pix/mountain";
+    xleft = 0; xright = 511;
+    ylow  = 0; yhigh  = 383;
+    aalevelmax = 4;
+    aathreshold = 60.000000;
+    up = yaxis;
+
+shader Shader1( model        = lambert,
+                diffuse      = 0.900000,
+                color        = texture( procedure = Mount ),
+                displacement = texture( procedure          =  Mount,
+                                        urepeat            =  0.125,
+                                        vrepeat            =  0.125,
+                                        blurmult           =  0.7,
+                                        amult              =  0.15,
+                                        aoffset            = -0.125,
+                                        snow_fractal_ratio =  0.27
+                                      )
+              );
+
+ENVIRONMENT
+    background = ramp( type = bg_linear, name = "bg_ramp",
+        color_table = ( (0.000000, (40.000000, 60.000000, 120.000000) )
+        )
+    );
+
+MODEL
+{
+    translate(0.100000, 0.150000, 0.500000);
+    light (model = ambient, color = (130.000000, 130.000000, 130.000000));
+}
+{
+    camera ( eye   = (0.100000, 0.150000, 0.500000)
+        ,view  = (0.000000, 0.000000, 0.000000)
+        ,fov   = (60.000000)
+        ,viewport = (0.000000, 511.000000, 0.000000, 383.000000)
+        ,aspect   = 1.333333
+    );
+}
+
+light( model = directional, color = (255.0, 255.0, 255),
+       direction = (1.0, 2.0, 1.0), spread = 180.0, intensity = 1.0 );
+
+rotate    ( xaxis, -70.000000);
+scale     (10.000000, 10.000000, 10.000000);
+patch (shader = ( Shader1 ),
+    doublesided = TRUE, 
+    subdivide = uniform, divisions = (256.000000, 256.000000),
+    udegree = 3, vdegree = 3,
+    uknots = (0.000000, 0.000000, 0.000000, 1.000000, 1.000000, 1.000000),
+    vknots = (0.000000, 0.000000, 0.000000, 1.000000, 1.000000, 1.000000),
+    cvs = ((cv( (-0.100000, -0.100000, 0.000000), 1.000000),
+            cv( (-0.033333, -0.100000, 0.000000), 1.000000),
+            cv( ( 0.033333, -0.100000, 0.000000), 1.000000),
+            cv( ( 0.100000, -0.100000, 0.000000), 1.000000)),
+           (cv( (-0.100000, -0.033333, 0.000000), 1.000000),
+            cv( (-0.033333, -0.033333, 0.000000), 1.000000),
+            cv( ( 0.033333, -0.033333, 0.000000), 1.000000),
+            cv( ( 0.100000, -0.033333, 0.000000), 1.000000)),
+           (cv( (-0.100000,  0.033333, 0.000000), 1.000000),
+            cv( (-0.033333,  0.033333, 0.000000), 1.000000),
+            cv( ( 0.033333,  0.033333, 0.000000), 1.000000),
+            cv( ( 0.100000,  0.033333, 0.000000), 1.000000)),
+           (cv( (-0.100000,  0.100000, 0.000000), 1.000000),
+            cv( (-0.033333,  0.100000, 0.000000), 1.000000),
+            cv( ( 0.033333,  0.100000, 0.000000), 1.000000),
+            cv( ( 0.100000,  0.100000, 0.000000), 1.000000))
+    )
+);

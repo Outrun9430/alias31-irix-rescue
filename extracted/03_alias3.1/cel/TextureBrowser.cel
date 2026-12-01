@@ -1,0 +1,199 @@
+Startcellfile
+
+window {
+	name = "TextureBrowser";
+	loc = 212, 463;
+	size = 393, 364;
+	displaymode = RGBSINGLE;
+	functionset = "cell_redraw",
+			CELLREDRAW;
+	functionset = "wincell_handler",
+			CELLCLOSE,
+			CELLFREE;
+
+	cell {
+		name = "right";
+		loc	= 387, 6;
+		size	= 6, 337;
+		functionset	= "window_frame_redraw", 
+			CELLREDRAW;
+		functionset	= "window_move", CELLMOUSEDN, CELLMOUSEUP, CELLMOUSEMV;
+	}
+
+	cell {
+		name = "bottom";
+		loc	= 0, 0;
+		size	= 393, 6;
+		functionset	= "window_frame_redraw", 
+			CELLREDRAW;
+		functionset	= "window_move", CELLMOUSEDN, CELLMOUSEUP, CELLMOUSEMV;
+	}
+
+	cell {
+		name = "left";
+		loc	= 0, 6;
+		size	= 6, 337;
+		functionset	= "window_frame_redraw", 
+			CELLREDRAW;
+		functionset	= "window_move", CELLMOUSEDN, CELLMOUSEUP, CELLMOUSEMV;
+	}
+
+	cell {
+		name = "top";
+		loc	= 0, 343;
+		size	= 393, 21;
+		functionset	= "window_frame_redraw", 
+			CELLREDRAW;
+		functionset	= "window_move", CELLMOUSEDN, CELLMOUSEUP, CELLMOUSEMV;
+
+		cell {
+			name = "(null)";
+			loc	= 26, 2;
+			size	= 144, 18;
+			label	= 3, 3, "Predef Textures";
+			functionset	= "cell_TITLEredraw", 
+				CELLREDRAW;
+			functionset	= "window_move", CELLMOUSEDN, CELLMOUSEUP, CELLMOUSEMV;
+		}
+
+		cell {
+			name = "(null)";
+			loc	= 5, 2;
+			size	= 17, 17;
+			functionset	= "cell_momentary_button", 
+				CELLENTER, CELLEXIT, CELLMOUSEUP;
+			functionset	= "window_close", 
+				CELLMOUSEUP;
+			functionset	= "close_box", 
+				CELLREDRAW;
+			functionset	= "window_free", CELLMOUSEUP;
+		}
+
+		cell {
+			name = "(null)";
+			loc	= 178, 2;
+			size	= 212, 18;
+			functionset	= "invoker_label_draw", 
+				CELLREDRAW;
+			functionset	= "window_move", CELLMOUSEDN, CELLMOUSEUP, CELLMOUSEMV;
+		}
+	}
+
+	cell {
+		name = "alllist";
+		loc	= 8, 9;
+		size	= 376, 331;
+		functionset	= "cell_eventhandler", 
+			CELLREDRAW;
+
+		cell {
+			name = "vslid";
+			type = ED_SLIDER;
+			loc	= 1, 36;
+			size	= 37, 295;
+			functionset	= "cellslider_eh","%d > 0 < 1","M:changevalue", 
+				CELLMESSAGE, CELLOPEN, CELLCREATE, CELLFREE;
+			functionset	= "cell_redraw", 
+				CELLREDRAW;
+
+			cell {
+				name = "bar";
+				type = ED_SLIDERBAR;
+				loc	= 4, 41;
+				size	= 26, 251;
+				functionset	= "cell_HIGHredraw", 
+					CELLREDRAW;
+				functionset	= "cellsliderbar", CELLENTER, CELLEXIT, CELLMOUSEDN, 
+					CELLMOUSEUP, CELLMOUSEMV;
+
+				cell {
+					name = "marker";
+					type = ED_SLIDERMARKER;
+					loc	= 1, 3;
+					size	= 24, 38;
+					functionset	= "cellslidermarker", 
+						CELLREDRAW;
+					functionset	= "cellsliderbar", CELLENTER, CELLEXIT, CELLMOUSEDN, 
+						CELLMOUSEUP, CELLMOUSEMV;
+				}
+			}
+
+			cell {
+				name = "step down";
+				loc	= 5, 4;
+				size	= 24, 14;
+				functionset	= "slider_nudge_down", 
+					CELLREDRAW, CELLENTER, CELLEXIT, CELLMOUSEDN, 
+					CELLMOUSEUP, CELLMOUSEMV, CELLFOCUSON, CELLFOCUSOFF;
+			}
+
+			cell {
+				name = "step up";
+				loc	= 5, 21;
+				size	= 24, 15;
+				functionset	= "slider_nudge_up", 
+					CELLREDRAW, CELLENTER, CELLEXIT, CELLMOUSEDN, 
+					CELLMOUSEUP, CELLMOUSEMV, CELLFOCUSON, CELLFOCUSOFF;
+			}
+		}
+
+		cell {
+			name = "delete";
+			loc	= 4, 3;
+			size	= 113, 30;
+			label	= 22, 10, "Delete";
+			functionset	= "cell_momentary_button", 
+				CELLREDRAW, CELLENTER, CELLEXIT, CELLMOUSEUP;
+			functionset	= "predef_delete_texture", 
+				CELLMOUSEUP;
+		}
+
+		cell {
+			name = "edit";
+			loc	= 243, 3;
+			size	= 129, 30;
+			label	= 45, 9, "Edit";
+			functionset	= "cell_momentary_button", 
+				CELLREDRAW, CELLENTER, CELLEXIT, CELLMOUSEUP;
+			functionset	= "predef_edit_texture", 
+				CELLMOUSEUP;
+			functionset	= "texture_update_shaderball", CELLMOUSEUP;
+		}
+
+		cell {
+			name = "use";
+			loc	= 120, 3;
+			size	= 120, 30;
+			label	= 46, 9, "Use";
+			functionset	= "cell_momentary_button", 
+				CELLREDRAW, CELLENTER, CELLEXIT, CELLMOUSEUP;
+			functionset	= "predef_use_texture", 
+				CELLMOUSEUP;
+			functionset	= "texture_update_shaderball", CELLMOUSEUP;
+		}
+
+		cell {
+			name = "List area";
+			type = ED_LISTER;
+			loc	= 36, 36;
+			size	= 338, 295;
+			functionset	= "cell_lister_eh","0 3","M:changevalue", 
+				CELLMESSAGE, CELLCREATE, CELLFREE;
+			functionset	= "init_texture_browser", CELLOPEN;
+			functionset	= "lister_attach_vertsbar","vslid", 
+				CELLOPEN;
+			functionset	= "cell_HIGHredraw", CELLREDRAW;
+
+			cell {
+				name = "list item";
+				loc	= 0, 197;
+				size	= 109, 98;
+				functionset	= "predef_tex_sample_draw", 
+					CELLREDRAW, CELLENTER, CELLEXIT, CELLMOUSEUP;
+			}
+		}
+	}
+}
+
+
+Endcellfile

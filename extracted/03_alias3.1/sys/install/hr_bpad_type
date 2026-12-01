@@ -1,0 +1,76 @@
+#
+# This file is used to tell the ALIAS system what type of tablet is being used
+# 
+# All supported tablet types are listed in this file. To use a particular
+# tablet, find the line that corresponds to the tablet that will be used
+# and uncomment it. This file is read by both the interactive package and the
+# atabletd program. After updating this file, the system should be rebooted.
+#
+# Atabletd is the master ALIAS tablet daemon. It reads this file and starts
+# the appropriate tablet daemon. For atabletd to work properly there should
+# be a line like the following in /etc/inittab:
+#
+# ad:234:once:/usr/alias/etc/atabletd > /dev/null 2>&1 < /dev/null
+#
+# Also any other lines in the /etc/inittab file that refer to the port
+# being used by the tablet should be disabled. atabletd uses a default
+# device for each particular tablet which is mentioned below in the
+# descriptions. This default device can be overridden using the -t option
+# to atabletd.
+#
+# atabletd does a standard search for the ALIAS distribution directory. If
+# the ALIAS distribution directory is in a non-standard place (/usr/alias
+# or ~dist are not the distribution directory) use the -d option of atabletd
+# to tell atabletd where the distribution directory is.
+#
+# The rest of this file is made up of description lines and a corresponding
+# config line for that tablet. To use the tablet uncomment the single word
+# config line.
+
+# Kurta 24" by 24" tablet - default device /dev/kurta_tablet
+# kurta2424
+
+# Kurta 36" by 48" tablet - default device /dev/kurta_tablet
+# kurta3648
+
+# Wacom A4 11" by 11" tablet - default device /dev/wacom_tablet
+# wacom1111
+
+# Wacom A3 15" by 15" tablet - default device /dev/wacom_tablet
+# wacom1515
+
+# Wacom A2 25" by 18" tablet - default device /dev/wacom_tablet
+# wacom2518
+
+# Wacom A1 35" by 25" tablet - default device /dev/wacom_tablet
+# wacom3525
+
+# Wacom A0 47" by 35" tablet - default device /dev/wacom_tablet
+# wacom4735
+
+# Hitachi HDG-1111C or HDG-1111CN - default device /dev/hitachi_tablet
+# hdg1111c
+
+# Hitachi HDG-1111B or HDG-1111BN - default device /dev/hitachi_tablet
+# hdg1111b
+
+# Hitachi HDG-1515B or HDG-1515BN - default device /dev/hitachi_tablet
+# hdg1515b
+
+# Hitachi HDG-2222 - default device /dev/hitachi_tablet
+# hdg2222
+
+# Hitachi HDG-2029 - default device /dev/hitachi_tablet
+# hdg2029
+
+# Hitachi HDG-2436 - default device /dev/hitachi_tablet
+# hdg2436
+
+# Hitachi HDG-3040 - default device /dev/hitachi_tablet
+# hdg3040
+
+# Hitachi HDG-3648 - default device /dev/hitachi_tablet
+# hdg3648
+
+# Hitachi HDG-4460 - default device /dev/hitachi_tablet
+# hdg4460

@@ -1,0 +1,4410 @@
+#!/bin/csh -f
+
+# Loadtape: loads the ALIAS V3.1 Software Tape or ALIAS V3.1 Renderer Software
+#           Tape and customizes the user environment so that the package can be
+#           run. The ALIAS V3.1 software tape contains 5 separate tar images:
+#
+#               - Loadtape
+#
+#               - Optional system support files
+#
+#               - ALIAS V3.1 software
+#
+#               - Rendering samples
+#
+#               - Full Color Publisher software
+#
+#           and the ALIAS V3.1 renderer software tape contains 2 separate tar
+#           images:
+#
+#               - Loadtape
+#
+#               - ALIAS V3.1 renderer software
+#
+#    The following steps are performed to install the ALIAS V3.1 software or
+#    ALIAS V3.1 renderer software:
+#
+#    1) Set a default search path:
+#
+#       The components of the search path are directories that contain tools
+#       which are used to load the ALIAS V3.1 software.
+#
+#    2) Verify that the user is root. If not, exit.
+#
+#    3) Determine if the installer is a guru. If loadtape runs in guru mode,
+#       it may ask some detailed questions about how the installation of the
+#       ALIAS software should proceed. It will try not to assume anything.
+#
+#       If loadtape does not run in guru mode, it will tend to assume some of
+#       the more detailed unix things and not ask the user for their opinion.
+#
+#       Once the installer makes their choice of which mode to install the
+#       ALIAS software in, loadtape informs them of their choice.
+#
+#    4) Determine where loadtape will place its working files. If /usr/tmp is a
+#       directory and is writable, working files will go there; otherwise they
+#       will be placed in /tmp.
+#
+#    5) Set the file creation mask (umask) to 022 so that when files are created
+#       (i.e.: read off tape), they will be readable by everyone but only
+#       writable by the owner.
+#
+#    6) Determine if loadtape is going to use a remote tape drive for the
+#       installation of the ALIAS software. If the environment variable
+#       ALIAS_REMOTETAPE is set, it should represent the hostname and device
+#       name of a remote tape drive (<hostname>:/dev/tape)
+#
+#       Before loadtape attempts to use the remote tape drive, it must perform a
+#       few steps of authentication:
+#
+#       - Verify ALIAS_REMOTETAPE is of the form <hostname>:/dev/tape
+#       - Verify that <hostname> is a known host (Search /etc/hosts)
+#       - Verify that <hostname>:/dev/tape and <hostname>:/dev/nrtape exists
+#
+#       If any of the above is not true, loadtape exits with an explanatory
+#       error message.
+#
+#       If all the steps are passed, 2 shell variables (TAPE, NRTAPE) are
+#       set to the name of the respective remote tape devices
+#       (<hostname>:/dev/{tape,nrtape}).
+#
+#       If ALIAS_REMOTETAPE is not set, the same shell variables are set to the
+#       names of the local tape devices (/dev/{tape,nrtape}).
+#
+#       These shell variables are used by the `mt' and `tar' commands throughout
+#       loadtape.
+#
+#    7) Verify that the correct operating system is installed:
+#
+#       Determine what operating system is running on the machine. If it is not
+#       IRIX 3.3.2, explain to the user that the ALIAS V3.1 software is
+#       currently supported only under IRIX 3.3.2. Inform them what version of
+#       the operating system that their machine is currently running and advise
+#       them to update their  machine to IRIX 3.3.2.
+#
+#       If the operating system was incorrect, ask the user if they wish to
+#       continue with the installation. If they respond negatively, abort the
+#       installation and exit.
+#
+#    8) Determine the type of tape that is being installed:
+#
+#       Find the pathname of the first file on the second tar image on the tape.
+#       This pathname should be "quickmodel" (ALIAS tape) or ".cshrc"
+#       (renderer tape).
+#
+#       If the first file on the second image of the distribution tape is not
+#       "quickmodel" or ".cshrc", the tape may be corrupted. Inform the user
+#       of the problem and tell them to retry the installation.
+#
+#    9) Based on the type of tape being installed, determine the space
+#       requirements and location of the software on the distribution tape:
+#
+#           - renderer tape requires 7 megabytes and loadtape must do a
+#             `mt rew ; mt fsf 1' to reach the ALIAS software
+#
+#           - ALIAS tape requires 31 megabytes and loadtape must do a
+#             `mt rew ; mt fsf 2' to reach the ALIAS software
+#
+#   10) Save any system files that may be modified during an attempt to install
+#       the ALIAS software:
+#
+#       Foreach filename, if filename.pre_aliasv31 does not exist, copy filename
+#       to filename.pre_aliasv31.
+#
+#       When the installation succeeds, the saved files reflect the state of the
+#       system before the ALIAS software was installed.
+#
+#       The files affected by this step are:
+#
+#           /etc/passwd
+#           /etc/inittab
+#           /etc/services
+#           /usr/etc/inetd.conf
+#
+#   11) Find all filesystems that have sufficient free disk space for the
+#       ALIAS V3.1 software.
+#
+#       Find the amount of free disk space available on each local filesystem:
+#
+#       All disk space information is specified in units of kilobytes (rounded
+#       up).
+#
+#       The disk space required for the ALIAS V3.1 software is approximately
+#       31Mb and for the renderer software, 7Mb. If there are no filesystems
+#       with sufficient disk space, echo an error message and exit.
+#
+#   12) Choose the host filesystem and directory for the ALIAS software:
+#
+#       If only one filesystem has sufficient free disk space, it is chosen by
+#       default; else inform the installer of the "the filesystems with
+#       sufficient disk space" and let them choose the one where the ALIAS V3.1
+#       software is to be installed ($sftwfs).
+#
+#       Once it has been determined on what filesystem the ALIAS software is to
+#       be installed, ask the installer where the software should be installed
+#       on the filesystem.
+#
+#       Ask the installer if they wish to install the ALIAS software in
+#       /<filesys>/alias3.1, where /<filesys> is the filesystem specified by the
+#       installer ($sftwfs).
+#
+#       If they don't want to install the software in /<filesys>/alias3.1, ask
+#       them where they do want it.
+#
+#       When the installer specifies a location for the ALIAS software, verify
+#       that:
+#
+#       - the directory is located in the filesystem that the installer approved
+#       - the name of the directory is alias3.1 (i.e: /usr/u/alias3.1)
+#
+#       If any of these points are not met, loadtape warns the installer and
+#       asks them to specify a location which matches the criteria.
+#
+#       Assuming everything goes okay, the shell variable `sftwdir' will contain
+#       the pathname of the directory where the ALIAS software will be
+#       installed, pending installer approval.
+#
+#       Once the pathname of the eventual location of the ALIAS software has
+#       been agreed upon($sftwdir), ask the installer if it is okay to continue
+#       with the installation. If they say `yes', continue; else abort the
+#       installation.
+#
+#   13) Verify that the home directory for the ALIAS software does not exist:
+#
+#       The ALIAS V3.1 software will be loaded in a directory specified by the
+#       installer, that ends with alias3.1 ($sftwdir)[See last step]. If this
+#       directory already exists (i.e.: if ALIAS V3.1 software has been
+#       installed), loadtape will do two things:
+#
+#       If an ALIAS V3.1 encryption file (/<directory>/alias3.1/sys/install/en)
+#       exists and is not empty, make a copy of it. Since the encryption
+#       string(s) in the en file enable any version of ALIAS V3.1 software,
+#       loadtape can spare the customer a phone call and valuable time by
+#       saving and restoring the encryption strings across installations of the
+#       ALIAS V3.1 software. The contents of the saved encryption file will be
+#       added to the `new' encryption file (/usr/alias/sys/install/en) later on
+#       in the script.
+#
+#       Ask the installer for approval to remove the directory and replace it
+#       with the ALIAS V3.1 software on the distribution tape. If they say `no',
+#       explain the situation and exit; else remove the file/directory and
+#       continue with the installation.
+#
+#   14) Create a symbolic link between the home of the ALIAS software and
+#       /usr/alias (i.e: /usr/alias ->  /usr/alias3.1):
+#
+#       If /usr/alias is a symbolic link and it's target is the home of the
+#       ALIAS V3.1 software, the link is correct.
+#
+#       If /usr/alias exists(and it is not a symbolic link to the home of the
+#       ALIAS V3.1 software), inform the user of it's existence and give them
+#       the option to remove it. If they say `no', print an error message which
+#       explains the problem and exit; else remove /usr/alias and form a
+#       symbolic link from /usr/alias to the home of the ALIAS V3.1 software.
+#
+#   15) Create/Verify an account for the owner of the ALIAS V3.1 software:
+#
+#       This section of loadtape operates in one of two modes; guru and
+#       non-guru modes.
+#
+#       If loadtape is running in guru mode, the installer has the ability to
+#       to specify who should own the ALIAS V3.1 software when it is installed.
+#
+#       If loadtape is not running in guru mode, it will install/verify the
+#       dist account and install the software such that it is owned by dist.
+#
+#       First, a description of how the code operates in guru mode:
+#
+#       - Ask the installer who should own the ALIAS V3.1 software.
+#       - If there is a password entry for the specified user, an owner for the
+#         software has been found. Skip to the next step.
+#       - If there is no password entry for the specified user, construct one.
+#         Inform the installer that they will be given the option of picking the
+#         value of each password field and that loadtape will pick the value if
+#         they do not.
+#       - If the installer does not specify the numeric userid for the user,
+#         loadtape will choose an unused value and report it to the installer.
+#       - If the installer does not specify the group for the user, the user
+#         is placed in group 20 (user group on default SGI systems).
+#       - Ask the installer where they want the user's home directory to be
+#         located. It is preferred if the installer specifies /usr/alias for
+#         the home directory so that the account acts as a administrator for
+#         the ALIAS V3.1 software.
+#       - Inform the installer that the default shell for the account is csh.
+#       - Once the password entry for the user is complete, ask the installer
+#         if they wish to add it to the local password file. If they say `yes',
+#         the password entry is added to the password file. This user will own
+#         the ALIAS V3.1 software.
+#       - If an owner for the ALIAS V3.1 software has not been found (if the
+#         installer answered `no' to the above question), ask the installer if
+#         they wish to specify another potential owner for the software. If
+#         they say `no', loadtape exits; else ask them who should own the
+#         ALIAS V3.1 software. This process is repeated until an owner for
+#         the software is found or loadtape exits.
+#       - If the home directory of the user is not /usr/alias (symbolic link
+#         to ALIAS V3.1 software) and it does not exist, ask the installer if
+#         they wish to create it. If they say `yes', create the home directory
+#         and fix the permissions.
+#       - Ask the installer if they wish to set the owners' password. If they
+#         say `yes', set the password.
+#
+#       Now a description of how the code operates in non-guru mode:
+#
+#       - If there is no password entry for the dist account, search for a
+#         possible value for dist's userid.
+#       - When an unused userid has been found, add a password entry for the
+#         dist account with the userid just chosen and home directory of
+#         /usr/alias, where /usr/alias is a symbolic link to the directory
+#         containing the ALIAS V3.1 software (see previous step).
+#       - Inform the user that the chosen userid has been assigned to the dist
+#         account.
+#
+#   16) If loadtape is using a remote tape drive to install the ALIAS V3.1
+#       software, verify that the owner of the software (installer specified or
+#       `dist') can access the tape drive. This requires that the owner has an
+#       account on the remote machine and the ability to execute remote commands
+#       (the hostname of this machine must appear in the hosts.equiv or .rhosts
+#       file on the remote machine to allow remote command execution). Loadtape
+#       checks for the hostname on a line by itself or as part of a fully
+#       qualified domain name (hostname.<DOMAIN>). If these requirements are
+#       not met, explain the problem and exit.
+#
+#   17) Conditionally create a demo account for the ALIAS V3.1 software:
+#
+#       This section of loadtape operates in one of two modes; guru and
+#       non-guru modes.
+#
+#       If loadtape is running in guru mode, ask the installer if they wish to
+#       create a demo account for the ALIAS V3.1 software. If they say `yes',
+#       a demo account will be verified/created. If they say `no', loadtape
+#       continues without a demo account.
+#
+#       if loadtape is not running in guru mode, an a3demo account will be
+#       verified/created.
+#
+#       First, a description of how the code operates in guru mode:
+#
+#       - Ask the installer the username of the demo account.
+#       - If the installer specified a demo account whose password entry exists,
+#         do the following.If the home directory doesn't exist, create it and
+#         fix the permissions. Skip to the next step.
+#       - If there is no password entry for the specified user, construct one.
+#         Inform the installer that they will be given the option of picking the
+#         value of each password field and that loadtape will pick the value if
+#         they do not.
+#       - If the installer does not specify the numeric userid for the user,
+#         loadtape will choose an unused value and report it to the installer.
+#       - If the installer does not specify the group for the user, the account
+#         is placed in group 20 (user group on default SGI systems).
+#       - Ask the installer where they want the user's home directory to be
+#         located.
+#       - Inform the installer that the default shell for the account is csh.
+#       - Once the password entry for the user is complete, ask the installer
+#         if they wish to add it to the local password file. If they say `yes',
+#         the password entry is added to the password file. This user will act
+#         as the demo account for the ALIAS V3.1 software.
+#       - If the demo account has not been setup (if the installer answered `no'
+#         to the above question), ask the installer if they wish to specify
+#         another potential demo account. If they say `no', loadtape continues
+#         without a demo account ; else ask them  the name of the demo account.
+#         This process is repeated until a demo account is setup or the
+#         installer indicates they do not want one.
+#       - If a demo account was added, create its home directory and fix the
+#         permissions.
+#       - If a demo account was added, ask the installer if they wish to set
+#         the password of the account. If they say `yes', set the password.
+#
+#       Now a description of how the code operates in non-guru mode:
+#
+#       - If a password entry for a3demo is found and the home directory
+#         specified by the entry exists, assume that it specifies the location
+#         of a3demo's home directory.
+#       - If a home directory for the a3demo account has not been determined,
+#         try to find one on any filesystem but /.
+#       - If we are considering the home filesystem of the ALIAS software
+#         as a candidate for the home filesystem for the a3demo account,
+#         subtract the size of the ALIAS V3.1 software from the filesystem's
+#         free disk space to arrive at a more accurate figure for free space.
+#       - If there is one filesystem (besides /) on the machine, a3demo's home
+#         directory will be on that filesystem.
+#       - If there is more than one filesystem available for a3demo's home
+#         directory, check each filesystem for a directory called a3demo. If
+#         such a directory is found, it will become a3demo's home directory;
+#         else inform the user of the available filesystems and let them choose
+#         where a3demo's home directory will be.
+#       - If there is no password entry for a3demo, search for a possible value
+#         for a3demo's userid. When an unused userid has been found, add a
+#         password entry for the a3demo account with the userid and home
+#         directory (/<filesys>/a3demo) that we just chose, then report the
+#         value of a3demo's userid
+#       - If a password entry for a3demo was found, but the home directory
+#         specified by the entry is not what we chose (/<filesys>/a3demo), edit
+#         the password entry such that it specifies the "correct" home
+#         directory.
+#       - Report the location of a3demo's home directory.
+#       - If a3demo's home directory does not exist, create it and fix
+#         permissions.
+#
+#   18) If the home directory for the ALIAS V3.1 software does not exist,
+#       create it and fix the permissions.
+#
+#   19) Install the ALIAS V3.1 software:
+#
+#       Change directories to the home of the ALIAS V3.1 software and extract
+#       the (ALIAS or renderer) software from the ALIAS V3.1 distribution tape.
+#       Extraction is performed using the set owner on extract option ('o')
+#       while su'ed to the owner of the software (see step #15). This sets the
+#       ownership of all ALIAS files to the owner of the software as they are
+#       written to disk. After the extraction is complete, verify that the
+#       first file extracted from the tape was .cshrc. If .cshrc was not
+#       extracted first, the tape was not read correctly and the installation
+#       is incomplete. In this case, inform the installer of the problem and
+#       ask them if they wish to try the installation again. If they answer
+#       `yes', reposition the tape and reattempt the installation; else abort
+#       the installation and exit.
+#
+#       If loadtape made a copy of an old ALIAS V3.1 encryption file before the
+#       new ALIAS V3.1 software was installed (see step #13), loadtape adds its
+#       contents to the new encryption file (/usr/alias/sys/install/en). This
+#       should allow the new ALIAS V3.1 software to run on completion of
+#       loadtape.
+#
+#   20) Fix permissions of the ALIAS software so that only the owner of the
+#       software may modify the files (remove write permissions for others),
+#       but everyone may read them. When tar extracts files from tape, it
+#       attempts to restore their original permission modes. The value of the
+#       umask has no control on the modes of these files.
+#
+#   21) Setup/Clean the demo account's home directory:
+#
+#       If a demo account exists, ask the installer if they wish to customize
+#       it to use the ALIAS V3.1 software. If they say `no', explain what files
+#       that they must copy to the home directory in order to use the ALIAS
+#       software. If they say `yes', customize the demo account:
+#
+#       If the demo account's dotfiles (.cshrc, .login) exist and an original
+#       copy of each file has not been renamed to file.pre_aliasv31, rename the
+#       dotfiles to <file>.pre_aliasv31 (i.e.: .cshrc becomes
+#       .cshrc.pre_aliasv31). Add the original filename to the list of
+#       "saved system files". If loadtape did not complete, the original
+#       dotfiles (.cshrc.pre_aliasv31, .login.pre_aliasv31) may still exist
+#       and have to be "cleaned up" (renamed to filename= or removed).
+#
+#       If the demo account's .cshrc and .login are being replaced with
+#       ALIAS V3.1 versions of the same files, inform the user that loadtape
+#       is customizing the demo account as a generic user area under which
+#       ALIAS V3.1 may be run.
+#
+#       Copy ALIAS V3.1 .cshrc and .login to the demo account's home directory
+#       and fix ownerships. (These files set variables that are key to the
+#       operation of ALIAS V3.1).
+#
+#       If there is a .AliasVariables file in the demo account's home directory,
+#       ask the installer to ensure that it is not out of date with respect to
+#       the ALIAS V3.1 software (compare it with /usr/alias/.AliasVariables).
+#
+#   22) If a renderer tape is being installed and a demo account exists, create
+#       three directories in ~<demo account>/user_data/demo (default
+#       ALIAS_RENDER_LOCATION):
+#
+#           mask
+#           pix
+#           sdl
+#
+#       then skip to the cleanup process (goto step #27).
+#
+#   23) Conditionally setup the IRIX Workspace:
+#
+#       The following files are necessary for the customization of the IRIX
+#       workspace:
+#
+#           /usr/lib/filetype/local/Alias.ftr
+#           /usr/NeWS/icons/Alias2.icon
+#
+#       and appear in the support system files image of the ALIAS software tape.
+#       The customization of the IRIX Workspace also involves the modification
+#       of /usr/lib/workspace/sgidefault.wsrc to recognize the ALIAS V3.1
+#       software.
+#
+#       If loadtape is running in guru mode, ask the installer if they wish to
+#       customize workspace on the machine. If they say `no', the workspace will
+#       not be customized.
+#
+#       If loadtape is running in guru mode and the installer approved the
+#       customization of the IRIX workspace, or loadtape is not running in guru
+#       mode, customize the IRIX workspace. The two files named above are
+#       extracted from the distribution tape and installed in the correct
+#       directories.
+#
+#       If a demo account exists and  the directory ~<demo account>/.workspace
+#       does not exist, copy the standard workspace directory from /usr/alias.
+#
+#       If the IRIX workspace was not customized, give some hints to the
+#       installer on how to do so.
+#
+#   24) Conditionally install rendering samples in the home directory of the
+#       demo account:
+#
+#       If there is a demo account and sufficient disk space, ask the installer
+#       if they want to install the rendering samples. If the user answers
+#       `yes', prepare to install the samples in the directory
+#       ~<demo account>/user_data/Samples.
+#
+#       If the rendering samples are being installed via a tape drive on a
+#       remote machine, verify that the demo account has permission to access
+#       the tape drive.
+#
+#       If all the requirements are met, install the rendering samples in
+#       ~<demo account>/user_data/Samples.
+#
+#       If the samples are not installed, give instructions how to do so.
+#
+#   25) Customize peripherals software:
+#
+#       The shared library /usr/lib/libvfr_s is required by recon and grab at
+#       runtime.
+#
+#       If loadtape is running in guru mode, ask the installer if wish to
+#       install the video framer shared library (libvfr_s) in /usr/lib. If
+#       they say `yes', the library is extracted from the distribution tape
+#       and installed in /usr/lib.
+#
+#       If loadtape is not running in guru mode, the shared library is
+#       installed.
+#
+#       The installed video framer shared library should be owned by bin, in
+#       the bin group and executable.
+#
+#       If the video framer shared library was not installed, inform the
+#       installer how to do so.
+#
+#       In order for grab and recon to access remote video devices, they must
+#       be setuid root. If loadtape is running in guru mode, ask the installer
+#       if they wish to make grab and recon setuid root.
+#
+#       If the guru said `yes' or loadtape is not running in guru mode,
+#       make recon and grab setuid and owned by root.
+#
+#       Setup gpib server daemon:
+#
+#       Search the inetd configuration file for an entry for the gpib daemon. If
+#       no entry is found and loadtape is running in guru_mode, ask the
+#       installer if they wish to setup the gpib daemon. If they say `yes' or
+#       loadtape is not running in guru mode, loadtape checks for an entry for
+#       `alias_gpibd' in the services file as the first step in setting up the
+#       gpib daemon. If there is no entry for `alias-gpibd' in the services
+#       file, one must be added.
+#
+#       If loadtape is running in guru mode and the installer wishes to pick
+#       the port number, ask the installer for their choice and verify that it
+#       is not already in use.
+#
+#       If loadtape is not running in guru mode or a guru did not pick a port
+#       number, loadtape finds the first unused port <= 5999.
+#
+#       When a port number has been determined, a complete entry is added to
+#       the services file.
+#
+#       If there is no entry for the gpib daemon in the inetd config file
+#       (/usr/etc/inetd.conf), determine the pathname of the daemon
+#       (/usr/alias/etc/gpibd), add a complete entry to the inetd configuration
+#       file and send the inetd process a hangup signal which causes it to
+#       reread its configuration file and start servicing requests for the
+#       Alias gpib daemon.
+#
+#       If there is an entry for the gpib daemon in the inetd configuration
+#       file, but the pathname of the daemon specified by the entry is not
+#       correct, replace the entry with a new entry which specifies the correct
+#       pathname (/usr/alias/etc/gpibd) and send the inetd process a hangup
+#       signal which causes it to reread its configuration file.
+#
+#       Conditionally install ALIAS V3.1 tablet support:
+#
+#       Check the inittab file for a line which executes the Alias tablet daemon
+#       (atabletd). Specifically, loadtape is looking for a line with an action
+#       field of "once" and the path of the tablet daemon is
+#       /usr/alias*/etc/atabletd. If such a line is found, it must be disabled
+#       (action field changed to "off") in order for ALIAS V3.1 tablet support
+#       to be added.
+#
+#       If loadtape is running in guru mode, ask the installer if they wish to
+#       disable the inittab entry for the Alias tablet daemon. If they say `yes'
+#       or loadtape is not running in guru mode, the inittab entry is disabled.
+#
+#       If the entry is to be disabled, loadtape edits /etc/inittab, finds the
+#       line for the atabletd and changes the action field to "off". When the
+#       action field has been changed to "off", loadtape runs the command
+#       `telinit q' to force the init process to reread the inittab and
+#       terminate a running atabletd.
+#
+#       If there was no previous inittab entry for the Alias tablet daemon
+#       (atabletd) or an existing entry was disabled, ALIAS V3.1 tablet
+#       support may be added to the machine.
+#
+#       Ask the user if they wish to install ALIAS V3.1 tablet support. If they
+#       answer `yes', loadtape will either add an atabletd entry to the inittab
+#       file or modify an existing entry.
+#
+#       Loadtape searches for an inittab entry with an action field of "off"
+#       and a tablet daemon pathname of /usr/alias/etc/atabletd. If one
+#       (or more) of these entries are found, loadtape edits the inittab file
+#       and changes  the action field of the last atabletd entry from "off" to
+#       "once".
+#
+#       If there are no "old" entries for the Alias tablet daemon in the inittab
+#       file, add a new entry.
+#
+#       If loadtape added (or enabled) an entry for the tablet daemon, inform
+#       the installer that they will have to reboot the machine to start the
+#       daemon.
+#
+#       If ALIAS V3.1 tablet support was not installed, instruct the installer
+#       how to do so.
+#
+#   26) At this point in the installation, loadtape attempts to install the
+#       IEEE object file from the ALIAS software tape. The object file will
+#       be installed only if the following points are met:
+#
+#       - The operating system running on the machine must be IRIX 3.3.2.
+#
+#       - If loadtape is running in guru mode, the installer must approve the
+#         installation of the file.
+#
+#       - If loadtape is not running in guru mode, the IEEE object file will be
+#         installed.
+#
+#       If the object file is successfully installed, a new unix kernel will be
+#       built and loadtape will instruct the installer to reboot the machine to
+#       start using the new kernel.
+#
+#       The only exception to the above occurs when the IEEE object file from
+#       the distribution tape is the same as an existing IEEE object file
+#       (/usr/sysgen/boot/gpib.o). In this case, the existing IEEE object file
+#       is left undisturbed.
+#
+#       If the new IEEE object file is installed, a new Unix kernel called
+#       /unix.install is built. When the rebuild is complete, instruct the
+#       installer to "Reboot the machine to start using the reconfigured
+#       kernel".
+#
+#       If the operating system on the machine is IRIX 3.3.2 and the new object
+#       file was not installed, inform the installer how to do so.
+#
+#   27) Rename changed system files:
+#
+#       Go though the "list of saved system files" (All files with a prefix of
+#       ".pre_aliasv31"). Compare each saved file with its namesake (minus the
+#       ".pre_aliasv31" suffix). If the two files are the same, remove the
+#       ".pre_aliasv31" file; else rename the ".pre_aliasv31" file to its
+#       namesake with a suffix of "=" (i.e.: mv /etc/passwd.pre_aliasv31
+#       /etc/passwd=). The files with a suffix of "=" represent the state of
+#       each file before ALIAS V3.1 was installed. As each file is renamed, it
+#       is reported to the installer.
+#
+#   28) If the en file for ALIAS (/usr/alias/sys/install/en) is empty, run getid
+#       and ask the user to record the numeric string, then phone Alias Assist
+#       to receive an encryption string. Previous versions of ALIAS encryption
+#       strings are incompatible with the ALIAS V3.1 software.
+#
+#   29) Clean up:
+#
+#       Remove any working files used during the installation of ALIAS V3.1
+#       Rewind the tape and report that the installation was successful.
+#
+#   30) Conditionally install quickmodel, quickpaint and kermit:
+#
+#       If loadtape is installing ALIAS V3.1 renderer software, its job is
+#       complete and it exits.
+#
+#       Now that the ALIAS V3.1 software has been installed, and loadtape is
+#       running in guru mode, ask the installer if they wish to install
+#       quickmodel, quickpaint and kermit. If they say `yes', ask them if they
+#       wish to install each specific program, then install those programs to
+#       which they answer `yes'.
+#
+#       These programs are automatically installed if loadtape is not running
+#       in guru mode.
+#
+#       If none of the files were installed, explain how to do so.
+#
+#   31) Conditionally install Full Color Publisher software.
+#
+#       If there is sufficient disk space for Full Color Publisher, ask the
+#       user if they wish to install it. If the software is installed, it will
+#       be owned by the user who owns the ALIAS V3.1 software ($distname). If
+#       the user wants Full Color Publisher installed, ask them where it should
+#       be installed. Loadtape requires that the software be installed in a
+#       directory whose pathname ends with `fcc'. If the software is not
+#       installed in /usr/fcc, loadtape forms a symbolic link, /usr/fcc, which
+#       points to the home of the Full Color Publisher software. Install the
+#       software and fix the permissions; all directories are made read, write
+#       and examinable for everyone; all files are made read, write for everyone
+#       except for fcp (Full Color Publisher executable) which is made read,
+#       executable for all, but writable only for the owner.
+#
+#       In order to avoid any permission problems, a users umask value should be
+#       zero when fcp is executed. This way, any files or directories created by
+#       fcp will be equally accessible by everyone.
+#
+#       If the Full Color Publisher software was not installed, inform the user
+#       how to do so later.
+#
+#   32) Exit loadtape.
+#
+
+onintr userexit
+
+#    Set the search path
+
+set path = (/usr/bsd /usr/bin /usr/sbin /usr/lbin /bin /etc)
+
+#    Verify that the user is root
+
+set whoami = `id | cut -c6-11`
+if ("$whoami" != "(root)") then
+    echo ""
+    echo "The loadtape procedure must be run by the super user."
+    echo "Please sign on as root and try again."
+    exit 1
+endif
+
+#    Determine if the installer is a guru. If loadtape runs in guru mode, it
+#    may ask some detailed questions about how the installation of the ALIAS
+#    software should proceed. It will try not to assume anything.
+#
+#    If loadtape does not run in guru mode, it will tend to assume some of
+#    the more detailed unix things and not ask the user for their opinion.
+
+set vers = "ALIAS V3.1"
+
+unset guru_mode
+echo ""
+echo "The loadtape procedure is capable of installing the $vers software in two"
+echo "modes, advanced and automatic. If you run loadtape in advanced (or unix guru)"
+echo 'mode, loadtape will ask you specific questions such as "what port should be'
+echo 'used for the gpib daemon".'
+echo ""
+echo "If you are unsure of which mode to choose, choose to run loadtape in automatic"
+echo "mode."
+echo ""
+echo -n "Do you wish to run loadtape in advanced mode? (yes/no): "
+while (1)
+    set ans = $<
+    if ($ans !~ [yY][eE][sS] && $ans !~ [nN][oO]) then
+        echo -n "Please specify yes or no: "
+    else
+        break
+    endif
+end
+echo ""
+if ($ans =~ [yY][eE][sS]) then
+    set guru_mode
+    echo "Loadtape will install the $vers software in advanced mode."
+else
+    echo "Loadtape will install the $vers software in automatic mode."
+endif
+
+#    Set variables required by loadtape
+
+set dir = alias3.1
+set distname = dist # default owner of the ALIAS V3.1 software
+set symlink_to_alias = /usr/alias # symbolic link to latest Alias software
+set demoname = a3demo # default username of demo account
+set owner_uid = 60  # minimum value of dist's uid when chosen by loadtape
+set demo_uid = 400 # minimum value of demo account's uid when chosen by loadtape
+
+set default_gid = 20
+set DLR = '$'
+
+#    Version of IRIX under which ALIAS V3.1 is known to run
+
+set OS1 = "3.3.2"
+
+#    Pathname of IEEE object file
+
+set GPIB_OBJ = /usr/sysgen/boot/gpib.o
+
+#    Determine where loadtape will place its working files. If /usr/tmp is a
+#    directory and is writable, working files will go there; otherwise they
+#    will be placed in /tmp.
+
+if (-d /usr/tmp && -w /usr/tmp) then
+    set TMPDIR = /usr/tmp
+else
+    set TMPDIR = /tmp
+endif
+
+#    Various variables used by loadtape
+
+set TOC = $TMPDIR/toc.$$
+set DD_OUT = $TMPDIR/dd_out.$$
+set TAR_OUT = $TMPDIR/tar_out.$$
+set HOSTS_TMP = $TMPDIR/hosts.$$
+set SAVED_EN = $TMPDIR/svd_en.$$
+set errmsg1=""
+set errmsg2=""
+set mod_files = "/etc/passwd /etc/inittab /etc/services /usr/etc/inetd.conf"
+set samples_reqd_space = 15360 # kilobytes -> 15 Mbytes
+
+set DF = "df -k"
+set DU = "du -s -k"
+
+umask 022
+
+#    Determine if loadtape is going to use a remote tape drive for the
+#    installation of the ALIAS software. If the environment variable
+#    ALIAS_REMOTETAPE is set, it should represent the hostname and device name
+#    of a remote tape drive (<hostname>:/dev/tape)
+#
+#    Before loadtape attempts to use the remote tape drive, it must perform a
+#    few steps of authentication:
+#
+#    - Verify ALIAS_REMOTETAPE is of the form <hostname>:/dev/tape
+#    - Verify that <hostname> is a known host (Search /etc/hosts)
+#    - Verify that <hostname>:/dev/tape and <hostname>:/dev/nrtape exist
+#
+#    If any of the above is not true, loadtape exits with an explanatory error
+#    message.
+#
+#    If all steps are passed, set TAPE and NRTAPE to the names of the remote
+#    tape drives
+
+if ($?ALIAS_REMOTETAPE) then
+    echo ""
+    echo "Validating the value of ALIAS_REMOTETAPE."
+
+#    Verify ALIAS_REMOTETAPE is of the form <hostname>:/dev/tape
+#
+#    Parse remote hostname (REMOTE_TAPE_HOST) and device name (devname) from the
+#    ALIAS_REMOTETAPE environment variable
+#
+#    Verify that this machine "knows" about the remote host (Search /etc/hosts).
+#    This step is probably unecessary; how did the installer get loadtape
+#    off of the remote tape if the host is unknown?
+#
+#    Verify that the device name is /dev/tape.
+
+    unset unknown_rem_host
+    set REMOTE_TAPE_HOST = `expr $ALIAS_REMOTETAPE : '\(.*\):/dev/'`
+    set devname = `expr $ALIAS_REMOTETAPE : '.*:\(.*\)'`
+    sed "/^#/d" /etc/hosts | awk '{print $2}' >& $HOSTS_TMP
+    grep -s "^${REMOTE_TAPE_HOST}${DLR}" $HOSTS_TMP >& /dev/null
+    if ($status != 0) set unknown_rem_host
+    if ($?unknown_rem_host || $devname != "/dev/tape") then
+        rm -f $HOSTS_TMP
+        echo ""
+        echo "The value of the environment variable ALIAS_REMOTETAPE ($ALIAS_REMOTETAPE) is"
+        echo "incorrect. It should be of the form <hostname>:/dev/tape, where hostname is the"
+        echo "name of another machine on your network with a tape drive. When you have set"
+        echo "ALIAS_REMOTETAPE to a valid value, restart the loadtape procedure."
+        echo ""
+        echo "If you are unsure of what to do next, contact Alias Assist for help."
+        exit 1
+    endif
+
+#    Verify that <hostname>:/dev/tape and <hostname>:/dev/nrtape exist.
+#
+#    Before loadtape does this, it has to test if can get root access to the
+#    remote machine as root. If "rsh <hostname> date" fails, it implies that
+#    this machine's hostname is not in the remote machine's /.rhosts file.
+
+    set hostname = `hostname`
+    rsh $REMOTE_TAPE_HOST date >& /dev/null
+    if ($status != 0) then
+        echo ""
+        echo "Loadtape cannot run commands as root on $REMOTE_TAPE_HOST. The hostname of this machine"
+        echo "($hostname) must appear in ${REMOTE_TAPE_HOST}'s /.rhosts file to allow this. Please add $hostname to"
+        echo "${REMOTE_TAPE_HOST}'s /.rhosts file and restart the loadtape procedure."
+        echo ""
+        echo "If you are unsure of what to do next, contact Alias Assist for help."
+        exit 1
+    endif
+
+    unset tapedev_error
+    foreach tapedev (/dev/tape /dev/nrtape)
+        mt -t ${REMOTE_TAPE_HOST}:$tapedev stat >& /dev/null
+
+#    Probe for the existence of the rewinding tape drive (/dev/tape) and
+#    non-rewinding tape drive (/dev/nrtape). If a probe fails, explain to the
+#    installer the possible causes and ask them to look into them.
+
+        if ($status != 0) then
+            set tapedev_error
+            echo ""
+            echo -n "The device $tapedev ("
+            if ($tapedev == "/dev/nrtape") echo -n "non-"
+            echo "rewinding tape drive) on $REMOTE_TAPE_HOST does not exist, is"
+            echo "in use or an error occurred. If it is in use, wait until it is free and restart"
+            echo "the loadtape procedure."
+        endif
+    end
+
+    if ($?tapedev_error) then
+        echo ""
+        echo "An error occurred while loadtape was attempting to verify the existence of a"
+        echo "tape drive on $REMOTE_TAPE_HOST. If you understand the nature of the problem, attempt to"
+        echo "fix it and restart the loadtape procedure."
+        echo ""
+        echo "If you do not understand the problem and require assistance, contact Alias"
+        echo "Assist."
+        exit 1
+    endif
+
+    set TAPE = $ALIAS_REMOTETAPE
+    set NRTAPE = `expr $ALIAS_REMOTETAPE : '\(.*:\)'`/dev/nrtape
+else
+
+#    If loadtape is not using a remote tape drive, set TAPE and NRTAPE to the
+#    names of the local tape devices
+
+    set TAPE = /dev/tape
+    set NRTAPE = /dev/nrtape
+endif
+
+#    Verify that the correct operating system is running for ALIAS V3.1
+
+set os = `uname -r`
+if ($os != $OS1) then
+    echo ""
+    echo "The $vers software is currently supported only under the IRIX $OS1"
+    echo "version of SGI's operating system."
+    echo ""
+    echo "This machine is not running that version (IRIX $os is currently"
+    echo "installed). Since $vers is known not to function properly without the"
+    echo "proper operating system, it is highly advised that you update your machine to"
+    echo "IRIX $OS1."
+    echo ""
+    echo "If you are uncertain about continuing, contact Alias Assist for assistance."
+    echo -n "Do you wish to continue? (yes/no): "
+    while (1)
+        set ans = $<
+        if ($ans !~ [yY][eE][sS] && $ans !~ [nN][oO]) then
+            echo -n "Please specify yes or no: "
+        else
+            break
+        endif
+    end
+    if ($ans =~ [nN][oO]) goto userexit
+endif
+
+#    Determine the type of tape that is being installed:
+#
+#    Find the pathname of the first file on the second tar image on the tape.
+#    This pathname should be "quickmodel" (ALIAS tape) or ".cshrc"
+#    (renderer tape).
+
+echo ""
+echo "Determining type of tape to install."
+
+unset render_tape
+mt -t $NRTAPE rew
+if ($status != 0) then
+    echo ""
+    echo "Error rewinding the tape. Make sure that the $vers distribution tape is"
+    echo "in the tape drive and start loadtape again."
+    goto determine_err
+endif
+
+mt -t $NRTAPE fsf 1
+if ($status != 0) then
+    echo ""
+    echo "Error advancing the tape to the $vers software. Make sure that the"
+    echo "$vers distribution tape is in the tape drive and start loadtape again."
+    goto determine_err
+endif
+
+if ($?ALIAS_REMOTETAPE) then
+    (rsh $REMOTE_TAPE_HOST "dd if=/dev/nrtape count=1" | dd of=$DD_OUT) >& /dev/null
+    set dd_status = $status
+else
+    dd if=/dev/nrtape count=1 of=$DD_OUT >& /dev/null
+    set dd_status = $status
+endif
+if ($dd_status != 0) then
+    echo ""
+    echo "Error reading the the $vers software tape. Make sure that the"
+    echo "$vers distribution tape is in the tape drive and start loadtape again."
+    goto determine_err
+endif
+
+(tar tf $DD_OUT > $TAR_OUT) >& /dev/null
+
+#    I wish I could do a status check here, but a `tar t' on one block of a
+#    tar image generates an error and exits with a non-zero status. A test for
+#    a zero length file should do. If a read error occurred and generated
+#    output into the tar output file, the next test (compares the output to
+#    "quickmodel" and ".cshrc") will determine if the tape is valid.
+
+if (-z $TAR_OUT) then
+    echo ""
+    echo "Error analyzing the output of the $vers software tape. Make sure that the"
+    echo "$vers distribution tape is in the tape drive and start loadtape again."
+    goto determine_err
+endif
+
+set filename = `cat $TAR_OUT` 
+
+#    If the first file on the second image of the distribution tape is not
+#    "quickmodel" or ".cshrc", the tape may be corrupted. Inform the
+#    user of the problem and tell them to retry the installation.
+
+if ($filename != "quickmodel" && $filename != ".cshrc") then
+    echo ""
+    echo "The first file in the $vers software image is $filename,"
+    echo 'not "quickmodel" or ".cshrc" as expected. You may have to attempt the'
+    echo "installation 2 or 3 times before it is successful. Make sure that the"
+    echo "$vers distribution tape is in the tape drive and start loadtape again."
+
+determine_err:
+    echo ""
+    echo "If the problem persists, contact Alias Assist for assistance."
+    foreach tmpfile ($DD_OUT $TAR_OUT)
+        if (-f $tmpfile) rm -f $tmpfile
+    end
+    exit 1
+endif
+
+#    If the first file in the second image of the distribution tape is ".cshrc",
+#    this is a renderer tape.
+
+if ($filename == ".cshrc") set render_tape
+
+#    Based on the type of tape being installed, determine the space requirements
+#    and location of the software on the distribution tape:
+#
+#        - renderer tape requires 7 megabytes and loadtape must do a
+#          `mt rew ; mt fsf 1' to reach the ALIAS software
+#
+#        - ALIAS tape requires 31 megabytes and loadtape must do a
+#          `mt rew ; mt fsf 2' to reach the ALIAS software
+
+echo ""
+if ($?render_tape) then
+    set alias_reqd_Mbspace = 7 # Megabytes required by ALIAS renderer software
+    set ALIAS_IMAGE = 1
+    echo "Installing ALIAS renderer software."
+else
+    set alias_reqd_Mbspace = 31 # Megabytes required by ALIAS software
+    set ALIAS_IMAGE = 2
+    echo "Installing ALIAS software."
+endif
+
+foreach fname ($mod_files)
+
+#    Save original copies of system files that may be modified by loadtape.
+#    Copy $fname to $fname.pre_aliasv31.
+
+    if (-e $fname && ! -e $fname.pre_aliasv31) cp $fname $fname.pre_aliasv31
+end
+
+#    Find all filesystems that have enough disk space for the ALIAS software.
+#    If none of the available filesystems have sufficient free disk space,
+#    inform the user of the situation and exit.
+
+@ alias_reqd_kbspace = $alias_reqd_Mbspace * 1024
+
+#    Find all local filesystems except the root filesystem
+
+set local_fsys = `$DF | awk '$2 == "efs" && $7 != "/" {print $7}'`
+
+unset fsystems
+
+#    If there are no local filesystems besides the root filesystem, the
+#    local file systems names array (local_fsys) will be null.
+#
+#    This situation would happen if the installer is running loadtape
+#    with no user filesystems mounted (i.e.: single user).
+
+if ($#local_fsys != 0) then
+
+#    Find the amount of free disk space available on each local filesystem:
+#
+#    All disk space information is specified in units of kilobytes.
+
+    set local_fsys_ds = ($local_fsys)
+    @ index = 1
+    foreach fsys ($local_fsys)
+        set local_fsys_ds[$index] = `$DF $fsys | awk '$2 == "efs"  {print $5}'`
+        @ index++
+    end
+
+#    Search through the list of local filesystems for a list of filesystems
+#    which have sufficient disk space to install the ALIAS V3.1 software.
+
+    @ index = 1
+    foreach fsys_ds ($local_fsys_ds)
+        if ($fsys_ds > $alias_reqd_kbspace) then
+            if ($?fsystems) then
+                set fsystems = ($fsystems $local_fsys[$index])
+            else
+                set fsystems = $local_fsys[$index]
+            endif
+        endif
+        @ index++
+    end
+endif
+
+if (! $?fsystems) then
+   echo ""
+   echo "There are no filesystems with sufficient disk space for $vers (requires"
+   echo "approx $alias_reqd_Mbspace megabytes). Please free sufficient disk space and restart the"
+   echo "loadtape procedure. Consider removing the old software to free sufficient"
+   echo "disk space. If you are unable to find enough space, ask Alias Assist for"
+   echo "assistance."
+   exit 1
+endif
+
+#    Determine the filesystem on which to install ALIAS:
+#
+#    If only one filesystem has sufficient free disk space, it is chosen by
+#    default; else inform the installer of the "the filesystems with sufficient
+#    disk space" and let them choose.
+
+if ($#fsystems != 1) then
+    echo "The filesystems with sufficient disk space are:"
+
+getfs:
+    echo ""
+    @ index = 1
+    while ($index <= $#fsystems)
+        echo $fsystems[$index] | sed "s/^/    /"
+        @ index++
+    end
+    echo ""
+    echo -n "Please enter your choice: "
+    set sftwfs = $<
+    @ index = 1
+    @ found = 0
+    while ($index <= $#fsystems && $found == 0)
+        if ($fsystems[$index] == $sftwfs) then
+            @ found++
+        else
+            @ index++
+        endif
+    end
+    if ($found == 0) then
+        echo "$sftwfs is not a valid choice. Please choose one of:"
+        goto getfs
+    endif
+else
+    set sftwfs = $fsystems
+    echo ""
+    echo "The only filesystem with sufficient disk space for the $vers software"
+    echo "is $sftwfs."
+endif
+
+#    Once it has been determined on what filesystem the ALIAS software is to be
+#    installed ($sftwfs), ask the installer where the software should be
+#    installed on the filesystem.
+
+echo ""
+echo "The $vers software will be installed in the $sftwfs filesystem in a"
+echo "directory whose pathname ends with $dir; for example $sftwfs/$dir or"
+echo "$sftwfs/u/$dir."
+
+#    Ask the installer if they wish to install the ALIAS software in
+#    /<filesys>/alias3.1, where /<filesys> is the filesystem specified by the
+#    installer ($sftwfs).
+#
+#    If they don't want to install the software in /<filesys>/alias3.1, ask
+#    them where they do want it.
+
+set sftwdir = $sftwfs/$dir
+echo ""
+echo -n "Do you wish to install the $vers software in $sftwdir? (yes/no): "
+
+while (1)
+    set ans = $<
+    if ($ans !~ [yY][eE][sS] && $ans !~ [nN][oO]) then
+        echo -n "Please specify yes or no: "
+    else
+        break
+    endif
+end
+
+if ($ans =~ [nN][oO]) then
+
+getlocn:
+    unset bad_root bad_suffix
+    echo ""
+    echo -n "Where do you wish to install the $vers software? "
+    set sftwdir = $<
+
+#    If the installer hits <RETURN> or the space bar a few times without
+#    entering any alphanumeric characters, sftwdir will be null. In this case,
+#    ask them to specify a valid location.
+#
+#    Without this check, the expr statement (next) complains about a syntax
+#    error.
+
+    if ($sftwdir == "") goto getlocn
+
+#    When the installer specifies a location for the ALIAS software, verify
+#    that:
+#
+#    - the directory is located in the filesystem that the installer approved
+#    - the name of the directory is alias3.1 (i.e: /usr/alias3.1)
+#
+#    If any of these points are not met, loadtape warns the installer and
+#    asks them to specify a location which matches the criteria.
+#
+#    Assuming everything goes okay, the shell variable sftwdir will contain
+#    the pathname of the directory where the ALIAS software will be installed,
+#    pending installer approval.
+
+    set root_fs = `expr $sftwdir : '\(/[^/]*\).*'  \| $sftwdir`
+    if ($root_fs != $sftwfs) set bad_root
+    set suffix = $sftwdir:t
+    if ($suffix != $dir) set bad_suffix
+    if ($?bad_root || $?bad_suffix) then
+        echo ""
+        echo ""
+        echo "$sftwdir is an invalid choice for the location of the"
+        echo "$vers software."
+        if ($?bad_root) then
+            echo ""
+            if ($#fsystems != 1) then
+                echo "Since you have chosen to install the software on $sftwfs, you must specify a"
+                echo "location on that filesystem."
+            else
+                echo "Since $sftwfs is the only filesystem with sufficient disk space, you must"
+                echo "specify a location on that filesystem."
+            endif
+            goto getlocn
+        endif
+        if ($?bad_suffix) then
+            echo ""
+            echo "For the purpose of identification, please specify a location whose pathname"
+            echo "ends with $dir."
+            goto getlocn
+        endif
+    endif
+endif
+
+#    Once the pathname of the eventual location of the ALIAS software has been
+#    agreed upon($sftwdir), ask the installer if it is okay to continue with
+#    the installation. If they respond affirmatively, continue; else abort the
+#    installation.
+
+echo ""
+echo "Proceeding to install the $vers software in $sftwdir."
+echo -n "Continue with the installation? (yes/no): "
+
+while (1)
+    set ans = $<
+    if ($ans !~ [yY][eE][sS] && $ans !~ [nN][oO]) then
+        echo -n "Please specify yes or no: "
+    else
+        break
+    endif
+end
+if ($ans =~ [nN][oO]) goto userexit
+
+#    Verify that the home directory for the ALIAS software does not exist. If
+#    it exists, inform the user of it's existence and how much disk space it
+#    occupies, then give them the option to remove it. If they respond
+#    negatively, explain the situation and exit; else remove the file/directory.
+#    Note that running `du' on a file does not provide any disk space
+#    information and `ls -l' must be used instead.
+
+if (-e $sftwdir) then
+    if (-d $sftwdir) then
+        set al_sp = `$DU $sftwdir | awk '{print $1}'`
+        set ftype = directory
+
+#    If an ALIAS V3.1 encryption file (/<directory>/alias3.1/sys/install/en)
+#    exists and is not empty, make a copy of it.
+#
+#    Since the encryption string(s) in the en file enable any version of
+#    ALIAS V3.1 software, loadtape can spare the customer a phone call and
+#    valuable time by saving and restoring the encryption strings across
+#    installations of the ALIAS V3.1 software.
+#
+#    The contents of the saved encryption file will be added to the `new'
+#    encryption file (/usr/alias/sys/install/en) later on in the script.
+
+        if (-f $sftwdir/sys/install/en && ! -z $sftwdir/sys/install/en) then
+            echo ""
+            echo "Saving copy of $vers encryption file for later restoration."
+            cp $sftwdir/sys/install/en $SAVED_EN
+        endif
+    else
+        set al_sp = `ls -l $sftwdir | awk '{printf "%.2f", $5 / 1024}'`
+        set ftype = file
+    endif
+    echo ""
+    echo "The $ftype $sftwdir exists and contains $al_sp kilobytes. It is"
+    echo "strongly recommended that this be removed and then replaced with the $vers"
+    echo "software on this distribution tape."
+    echo ""
+    echo "If this $ftype is not removed (or renamed), the $vers software cannot be"
+    echo "installed in the location that you specified."
+    echo ""
+    echo -n "Do you wish to remove $sftwdir ? (yes/no): "
+    while (1)
+        set ans = $<
+        if ($ans !~ [yY][eE][sS] && $ans !~ [nN][oO]) then
+            echo -n "Please specify yes or no: "
+        else
+            break
+        endif
+    end
+    if ($ans =~ [nN][oO]) then
+        set errmsg1 = "$sftwdir must be removed (or renamed) for the installation to succeed."
+        goto baderr
+    endif
+    echo ""
+    echo "Removing $sftwdir."
+    rm -fr $sftwdir
+endif
+
+#    Attempt to form a symbolic link between the home of the ALIAS software
+#    and /usr/alias (i.e: /usr/alias -> /usr/alias3.1):
+#
+#    If /usr/alias is a symbolic link and it's target is the home of the
+#    ALIAS software, the link is correct. 
+
+set link_usr_alias
+if (-l $symlink_to_alias) then
+    set target = `ls -l $symlink_to_alias | awk '{print $11}'`
+    if ($target == $sftwdir) unset link_usr_alias
+endif
+
+#    This code is executed if a symbolic link from /usr/alias to the home of the
+#    ALIAS software does not exist:
+#
+#    If /usr/alias exists, inform the user of it's existence and the disk space
+#    that it occupies, then give them the option to remove it. If they respond
+#    negatively, print an error message which explains the problem and exit;
+#    else remove /usr/alias and form a symbolic link from /usr/alias to the home
+#    of the ALIAS software.
+#
+#    The (-e <fname> || -l <fname>) is needed here due to a csh bug:
+#
+#        Let <fname> be a symbolic link to a non-existent file. If you test
+#        <fname> with "-e", it seems to do a stat() which fails because the
+#        target of the symlink (non-existent) does not exist. If you test
+#        <fname> with "-l", it does an lstat() which succeeds because lstat()
+#        examines the symlink and not the target of the symlink.
+
+if ($?link_usr_alias) then
+    if (-e $symlink_to_alias || -l $symlink_to_alias) then
+        echo ""
+        if (-l $symlink_to_alias) then
+
+#    At this point, we know that /usr/alias is a symbolic link whose target is
+#    not the home directory of the ALIAS V3.1 software (as it should be). The
+#    code reveals the target of the symbolic link and instructs the user to
+#    dispose of it somehow or the installation will not continue.
+
+            echo "It has been determined that $symlink_to_alias is a symbolic link to $target."
+
+#    Have to enclose string in double quotes so that `$symlink_to_alias' expands
+
+            echo -n "The purpose of $symlink_to_alias"
+            echo ' is to "point" to the latest version of ALIAS'
+            echo "software that has been installed on this machine, thus it must be removed (or"
+            echo "renamed) for the installation to continue."
+        else
+
+#    In this case, /usr/alias is anything except a symbolic link (directory,
+#    file, <etc>), but this procedure requires that it be a symbolic link to the
+#    home directory of the ALIAS V3.1 software. Unlike the previous section of
+#    code, the amount of disk space occupied by /usr/alias is computed and
+#    reported to the user. Note that running `du' on a file does not provide
+#    any disk space information and `ls -l' must be used instead.
+
+            if (-d $symlink_to_alias) then
+                set al_sp = `$DU $symlink_to_alias | awk '{print $1}'`
+                set ftype = directory
+            else
+                set al_sp = `ls -l $symlink_to_alias | awk '{printf "%.2f",$5 / 1024}'`
+                set ftype = file
+            endif
+            echo "The $ftype $symlink_to_alias exists and contains $al_sp kilobytes. The purpose"
+
+#    Have to enclose string in double quotes so that `$symlink_to_alias' expands
+
+            echo -n "of $symlink_to_alias"
+            echo ' is to "point" to the latest version of ALIAS software that'
+            echo "has been installed on this machine, thus it must be removed (or renamed)"
+            echo "for the installation to continue."
+        endif
+
+        echo ""
+        echo -n "Do you wish to remove $symlink_to_alias ? (yes/no): "
+        while (1)
+            set ans = $<
+            if ($ans !~ [yY][eE][sS] && $ans !~ [nN][oO]) then
+                echo -n "Please specify yes or no: "
+            else
+                break
+            endif
+        end
+        if ($ans =~ [nN][oO]) then
+            set errmsg1 = "$symlink_to_alias must be removed (or renamed) for the installation to succeed."
+            goto baderr
+        endif
+        rm -fr $symlink_to_alias
+    endif
+    ln -s $sftwdir $symlink_to_alias
+    if ($status != 0) then
+        echo ""
+        set errmsg1 = "Cannot form symbolic link from $symlink_to_alias to $sftwdir"
+        goto baderr
+    endif
+endif
+
+#    If loadtape is running in guru mode, the installer has the ability to
+#    to specify who should own the ALIAS V3.1 software when it is installed.
+#
+#    If loadtape is not running in guru mode, it will install/verify the
+#    dist account and install the software such that it is owned by dist.
+
+if ($?guru_mode) then
+
+#    Ask the guru who should own the ALIAS V3.1 software
+
+getoname:
+    unset have_owner
+    echo ""
+    echo -n "When the $vers software is installed, who should own it?: "
+    set distname = $<
+    if ($distname == "") goto getoname
+
+#    Check if there is a password entry for the specified user. If a password
+#    entry is found for the specified user, set the `have_owner' flag to
+#    indicate that an owner for the ALIAS V3.1 software has been found.
+
+    grep -s "^${distname}:" /etc/passwd >& /dev/null
+    if ($status == 0) set have_owner
+
+    if (! $?have_owner) then
+
+#    If there is no password entry for the specified user, construct one.
+#    Inform the installer that they will be given the option of picking the
+#    value of each password field and that loadtape will pick the value if
+#    they do not.
+
+        echo ""
+        echo "There is no password entry for $distname."
+        echo -n "Do you wish to create one? (yes/no): "
+        while (1)
+            set ans = $<
+            if ($ans !~ [yY][eE][sS] && $ans !~ [nN][oO]) then
+                echo -n "Please specify yes or no: "
+            else
+                break
+            endif
+        end
+        if ($ans =~ [yY][eE][sS]) then
+            echo ""
+            echo "A password entry for $distname must be created. Loadtape will ask you if you"
+            echo "wish to specify a value for each field of the entry. If you say no, loadtape"
+            echo "will choose a suitable value for that field."
+            echo ""
+
+#    Ask the user if they wish to specify the numeric uid for the specified
+#    user. If they respond affirmatively, loadtape asks for the userid and
+#    verifies that it is not in use by another user.
+#
+#    If the user indicates that they do not want to choose the userid, loadtape
+#    will choose an unused value.
+
+            echo -n "Do you wish to specify the numeric userid for $distname? (yes/no): "
+            while (1)
+                set ans = $<
+                if ($ans !~ [yY][eE][sS] && $ans !~ [nN][oO]) then
+                    echo -n "Please specify yes or no: "
+                else
+                    break
+                endif
+            end
+            if ($ans =~ [yY][eE][sS]) then
+                while (1)
+                    echo ""
+                    echo -n "Please specify an unused numeric userid: "
+                    set uid = $<
+                    if ($uid == "") continue
+                    set pwname = `grep "^[^:]*:[^:]*:${uid}:" /etc/passwd | awk -F: '{print $1}'`
+                    if ($#pwname != 0) then
+                        echo ""
+                        echo "The numeric userid of $uid is in use by $pwname."
+                    else
+                        break
+                    endif
+                end
+            else
+                @ uid = $owner_uid
+                set pwname = "dummy entry"
+                while ($#pwname != 0)
+                    set pwname = `grep "^[^:]*:[^:]*:${uid}:" /etc/passwd`
+                    @ uid++
+                end
+                @ uid--
+                echo ""
+                echo "The $distname account has been assigned a userid of $uid."
+            endif
+            @ owner_uid = $uid
+
+#    Ask the user if they wish to specify the group that the specified user
+#    belongs to. If they respond affirmatively, loadtape asks for the group
+#    identifer and verifies that it is valid.
+#
+#    If the user indicates that they do not want to choose the group, loadtape
+#    uses a default group of 20 (user group on default SGI systems).
+
+            echo ""
+            echo -n "Do you wish to specify the group that $distname belongs to? (yes/no): "
+            while (1)
+                set ans = $<
+                if ($ans !~ [yY][eE][sS] && $ans !~ [nN][oO]) then
+                    echo -n "Please specify yes or no: "
+                else
+                    break
+                endif
+            end
+
+            if ($ans =~ [yY][eE][sS]) then
+                while (1)
+                    echo ""
+                    echo -n "Please specify an existing group: "
+                    set group = $<
+                    if ($group == "") continue
+
+#    If the installer specifies the group that they wish the specified user
+#    to belong to, loadtape verifies that the group is valid by checking to
+#    see if it is a known group name or numeric group identifier.
+#
+#    The final group id must be numeric for inclusion in the password entry.
+
+                    unset valid_group
+                    set gid = `grep "^${group}:" /etc/group | awk -F: '{print $3}'`
+                    if ($#gid != 0) then
+                        set valid_group
+                    else
+                        set gid = `grep "^[^:]*:[^:]*:${group}:" /etc/group | awk -F: '{print $3}'`
+                        if ($#gid != 0) set valid_group
+                    endif
+                    if (! $?valid_group) then
+                        echo ""
+                        echo "The group specified by $group does not exist."
+                    else
+                        break
+                    endif
+                end
+            else
+                @ gid = $default_gid
+                echo ""
+                echo "The $distname account will be placed in group $gid."
+            endif
+            @ owner_gid = $gid
+
+#    Ask the installer where they want the specified user's home directory
+#    to be located. It is preferred if the installer specifies /usr/alias
+#    for the home directory so that the account acts as a administrator
+#    for the ALIAS V3.1 software.
+
+            echo ""
+            echo "If the only purpose of the $distname account is to act as the owner of"
+            echo "the $vers software, you may want to set ${distname}'s home directory"
+            echo "to $symlink_to_alias."
+            while(1)
+                echo ""
+                echo -n "Please specify the full pathname of ${distname}'s home directory: "
+                set owner_home = $<
+                if (-f $owner_home) then
+                    echo ""
+                    echo "$owner_home is a file, not a directory. Please choose again."
+                    continue
+                endif
+                if ($owner_home != "") break
+            end
+
+#    Inform the installer that the default shell for the account is csh.
+#    All ALIAS users must use csh unless they wish to convert the supplied
+#    .cshrc file into bourne shell (sh).
+
+            echo ""
+            echo "The default login shell is /bin/csh."
+
+#    Ask the installer if they wish to add the completed password entry to
+#    the password file. If they respond affirmatively, the password entry
+#    is added to the password file.
+
+            echo ""
+            echo "Do you wish to add the following password entry:"
+            echo ""
+            echo "    ${distname}:*:${owner_uid}:${owner_gid}:ALIAS3 Administrator:${owner_home}:/bin/csh"
+            echo ""
+            echo -n "to the local password file? (yes/no): "
+            while (1)
+                set ans = $<
+                if ($ans !~ [yY][eE][sS] && $ans !~ [nN][oO]) then
+                    echo -n "Please specify yes or no: "
+                else
+                    break
+                endif
+            end
+            if ($ans =~ [yY][eE][sS]) then
+
+#    Add the password entry to the local password file and set the
+#    `have_owner' flag (have an owner for the ALIAS V3.1 software).
+
+                ex - /etc/passwd << EOF
+                ${DLR}a
+${distname}:*:${owner_uid}:${owner_gid}:ALIAS3 Administrator:${owner_home}:/bin/csh
+.
+        w! /etc/passwd
+        q
+EOF
+                set have_owner
+            endif
+        endif
+
+#    If an owner for the ALIAS V3.1 software has not been found (`have_owner'
+#    flag is not set), ask the installer if they wish to specify another
+#    potential owner for the software. If they say no, exit loadtape; else
+#    ask them who should own the software.
+
+        if (! $?have_owner) then
+            echo ""
+            echo "Do you wish to specify another user to own the $vers software? If you"
+            echo -n "say no, loadtape will exit. Please specify your choice? (yes/no): "
+            while (1)
+                set ans = $<
+                if ($ans !~ [yY][eE][sS] && $ans !~ [nN][oO]) then
+                    echo -n "Please specify yes or no: "
+                else
+                    break
+                endif
+            end
+            if ($ans =~ [nN][oO]) goto userexit
+            goto getoname
+        endif
+
+#    If the home directory is not /usr/alias (symbolic link to ALIAS V3.1
+#    software) and it does not exist, ask the installer if they wish to
+#    create it.
+#
+#    If they say yes, create the home directory and fix the permissions.
+
+        if ($owner_home != $symlink_to_alias && ! -e $owner_home) then
+            echo ""
+            echo -n "Do you wish to create ${distname}'s home directory? (yes/no)? "
+            while (1)
+                set ans = $<
+                if ($ans !~ [yY][eE][sS] && $ans !~ [nN][oO]) then
+                    echo -n "Please specify yes or no: "
+                else
+                    break
+                endif
+            end
+            if ($ans =~ [yY][eE][sS]) then
+                echo ""
+                echo "Creating $owner_home and fixing permissions."
+                mkdir -m 755 -p $owner_home
+                if ($status != 0) then
+                    set errmsg1 = "Error creating ${distname}'s home directory ($owner_home)"
+                    goto baderr
+                endif
+                chown $distname.$owner_gid $owner_home
+            endif
+        endif
+
+#    Ask the installer if they wish to set the password on the account. If
+#    they say yes, call passwd to set the password.
+
+        echo ""
+        echo -n "Do you wish to set ${distname}'s password? (yes/no): "
+        while (1)
+            set ans = $<
+            if ($ans !~ [yY][eE][sS] && $ans !~ [nN][oO]) then
+                echo -n "Please specify yes or no: "
+            else
+                break
+            endif
+        end
+        if ($ans =~ [yY][eE][sS]) then
+            passwd $distname
+        endif
+
+    endif
+
+else
+
+#    If the installer does not run loadtape in guru mode, verify/install the
+#    dist account. When the ALIAS V3.1 software is installed, it will be
+#    owned by dist.
+
+    echo ""
+    echo "Installing/verifying $distname account in the password file."
+
+#    Check for a password entry for the dist account.
+
+    set dist_home = `grep "^${distname}:" /etc/passwd | awk -F: '{print $6}'`
+
+#    If a password entry for the dist account was not found, search for a
+#    possible value for dist's userid:
+#
+#    Set pwname to a dummy value, then loop until we find an unused userid. At
+#    the end of the while loop, decrement the userid to arrive at the correct
+#    value.
+#
+#    When an unused userid has been found, add a password entry for the dist
+#    account with the userid just chosen and home directory of /usr/alias, where
+#    /usr/alias is a symbolic link to the directory containing the ALIAS V3.1
+#    software. At this point of the installation, the symbolic link /usr/alias
+#    is guaranteed to exist.
+#
+#    Inform the user that the chosen userid has been assigned to the dist
+#    account.
+
+    if ($dist_home == "") then
+        set pwname = "dummy entry"
+        while ($#pwname != 0)
+            set pwname = `grep "^[^:]*:[^:]*:${owner_uid}:" /etc/passwd`
+            @ owner_uid++
+        end
+        @ owner_uid--
+
+        ex - /etc/passwd << EOF
+        ${DLR}a
+${distname}:9iMfi2d6xXn8Y:${owner_uid}:${default_gid}:ALIAS3 Administrator:${symlink_to_alias}:/bin/csh
+.
+        w! /etc/passwd
+        q
+EOF
+
+        echo ""
+        echo "The ${distname} account has been assigned a userid of $owner_uid."
+    endif
+endif
+
+#    Determine what group the software owner belongs to. This is required
+#    when fixing permissions on files/directories that belong to the owner.
+#
+#    In some cases, the value of owner_gid may already be known (but not in
+#    all cases).
+
+set owner_gid = `grep "^${distname}:" /etc/passwd | awk -F: '{print $4}'`
+
+#    If the installer is using a remote tape drive to install the ALIAS V3.1
+#    software, verify that the owner of the software ($distname) can access
+#    the tape drive.
+
+if ($?ALIAS_REMOTETAPE) then
+    unset valid_hostsequiv
+    echo ""
+    echo "Verifying that $distname can access the tape drive on $REMOTE_TAPE_HOST."
+    set owner_uid = `grep "^${distname}:" /etc/passwd | awk -F: '{print $3}'`
+    if ($owner_uid != 0) then
+
+#    If the uid of the owner of the ALIAS software is not 0 (root), verify
+#    that the hostname of this machine appears in the remote machines'
+#    hosts.equiv file (Root access was verified at the start of loadtape).
+#    This is required for the owner ($distname) to execute commands on the
+#    remote machine (i.e.: access the remote tape drive). Loadtape checks
+#    for the hostname on a line by itself or as part of a fully qualified
+#    domain name (hostname.<DOMAIN>).
+#
+#    If the requirement is not made, explain the problem and exit; else set
+#    valid_hostsequiv to indicate that the remote machine will allow the
+#    owner ($distname) to run remote commands provided owner has an account
+#    on the remote machine.
+
+        rsh $REMOTE_TAPE_HOST "sed '/^#/d' /etc/hosts.equiv" | awk '{print $1}' >& $HOSTS_TMP
+        set rhost = `grep "^${hostname}${DLR}" $HOSTS_TMP`
+        if ($#rhost != 0) then
+            set valid_hostsequiv
+        else
+            set rhost = `grep "^${hostname}\." $HOSTS_TMP`
+            if ($#rhost != 0) set valid_hostsequiv
+        endif
+        if (! $?valid_hostsequiv) then
+            set errmsg1 = "The hostname of this machine ($hostname) must appear in ${REMOTE_TAPE_HOST}'s hosts.equiv"
+            set errmsg2 = "file (/etc/hosts.equiv) in order for loadtape to access the remote tape drive."
+            goto baderr
+        endif
+    
+#    Verify that there is a password entry for the owner ($distname) on the
+#    remote machine. If this account does not exist, loadtape will fail when
+#    it attempts to extract from the ALIAS tape while su'ed to the owner.
+#
+#    Remember all this stuff happens if the owner is not root.
+    
+        set rem_usrname = `rsh $REMOTE_TAPE_HOST grep "^${distname}:" /etc/passwd | awk -F: '{print $1}'`
+        if ($rem_usrname != $distname) then
+            echo ""
+            echo "In order for the $vers software to be properly installed on $hostname, $distname"
+            echo "must have an account on $REMOTE_TAPE_HOST."
+            set errmsg1 = "$distname must have an account on $REMOTE_TAPE_HOST to access the tape drive."
+            goto baderr
+        endif
+    endif
+endif
+
+unset have_demo
+if ($?guru_mode) then
+
+#    If loadtape is running in guru mode, ask the installer if they wish to
+#    create a demo account for the ALIAS V3.1 software.
+
+    echo ""
+    echo "Do you wish to create a demo account to use the $vers"
+    echo -n "software? (yes/no): "
+    while (1)
+        set ans = $<
+        if ($ans !~ [yY][eE][sS] && $ans !~ [nN][oO]) then
+            echo -n "Please specify yes or no: "
+        else
+            break
+        endif
+    end
+    if ($ans =~ [yY][eE][sS]) then
+
+#    If the installer wants a demo account, ask them the username of the account.
+
+getdname:
+        echo ""
+        echo -n "What is the username of the account?: "
+        set demoname = $<
+        if ($demoname == "") goto getdname
+    
+#    Check if there is a password entry for the specified user. If a password
+#    entry is found, set the `have_demo' flag to indicate that a demo account
+#    has been found.
+#
+#    If the installer specified a demo account whose password entry exists,
+#    but the home directory doesn't, create the directory and fix permissions.
+    
+        set demo_home = `grep "^${demoname}:" /etc/passwd | awk -F: '{print $6}'`
+        if ($#demo_home != 0) then
+            set have_demo
+            if (! -e $demo_home) then
+                set demo_gid = `grep "^${demoname}:" /etc/passwd | awk -F: '{print $4}'`
+                echo ""
+                echo "Creating ${demoname}'s home directory and fixing permissions."
+                mkdir -m 755 -p $demo_home
+                if ($status != 0) then
+                    set errmsg1 = "Error creating ${demoname}'s home directory ($demo_home)"
+                    goto baderr
+                endif
+                chown $demoname.$demo_gid $demo_home
+            endif
+        endif
+    
+        if (! $?have_demo) then
+    
+#    If there is no password entry for the demo account, construct one.
+#    Inform the installer that they will be given the option of picking the
+#    value of each password field and that loadtape will pick the value if
+#    they do not.
+    
+            echo ""
+            echo "There is no password entry for $demoname."
+            echo -n "Do you wish to create one? (yes/no): "
+            while (1)
+                set ans = $<
+                if ($ans !~ [yY][eE][sS] && $ans !~ [nN][oO]) then
+                    echo -n "Please specify yes or no: "
+                else
+                    break
+                endif
+            end
+            if ($ans =~ [yY][eE][sS]) then
+                echo ""
+                echo "A password entry for $demoname must be created. Loadtape will ask you if you"
+                echo "wish to specify a value for each field of the entry. If you say no, loadtape"
+                echo "will choose a suitable value for that field."
+                echo ""
+    
+#    Ask the user if they wish to specify the numeric uid for the demo account.
+#    If they respond affirmatively, loadtape asks for the userid and verifies
+#    that it is not in use by another user.
+#
+#    If the user indicates that they do not want to choose the userid, loadtape
+#    will choose an unused value.
+    
+                echo -n "Do you wish to specify the numeric userid for $demoname? (yes/no): "
+                while (1)
+                    set ans = $<
+                    if ($ans !~ [yY][eE][sS] && $ans !~ [nN][oO]) then
+                        echo -n "Please specify yes or no: "
+                    else
+                        break
+                    endif
+                end
+                if ($ans =~ [yY][eE][sS]) then
+                    while (1)
+                        echo ""
+                        echo -n "Please specify an unused numeric userid: "
+                        set uid = $<
+                        if ($uid == "") continue
+                        set pwname = `grep "^[^:]*:[^:]*:${uid}:" /etc/passwd | awk -F: '{print $1}'`
+                        if ($#pwname != 0) then
+                            echo ""
+                            echo "The numeric userid of $uid is in use by $pwname."
+                        else
+                            break
+                        endif
+                    end
+                else
+                    @ uid = $demo_uid
+                    set pwname = "dummy entry"
+                    while ($#pwname != 0)
+                        set pwname = `grep "^[^:]*:[^:]*:${uid}:" /etc/passwd`
+                        @ uid++
+                    end
+                    @ uid--
+                    echo ""
+                    echo "The $demoname account has been assigned a userid of $uid."
+                endif
+                @ demo_uid = $uid
+    
+#    Ask the user if they wish to specify the group that the demo account
+#    belongs to. If they respond affirmatively, loadtape asks for the group
+#    identifer and verifies that it is valid.
+#
+#    If the user indicates that they do not want to choose the group, loadtape
+#    uses a default group of 20 (user group on default SGI systems).
+    
+                echo ""
+                echo -n "Do you wish to specify the group that $demoname belongs to? (yes/no): "
+                while (1)
+                    set ans = $<
+                    if ($ans !~ [yY][eE][sS] && $ans !~ [nN][oO]) then
+                        echo -n "Please specify yes or no: "
+                    else
+                        break
+                    endif
+                end
+    
+                if ($ans =~ [yY][eE][sS]) then
+                    while (1)
+                        echo ""
+                        echo -n "Please specify an existing group: "
+                        set group = $<
+                        if ($group == "") continue
+    
+#    If the installer specifies the group that they wish the demo account to
+#    belong to, loadtape verifies that the group is valid by checking to see
+#    if it is a known group name or numeric group identifier.
+#
+#    The final group id must be numeric for inclusion in the password entry.
+    
+                        unset valid_group
+                        set gid = `grep "^${group}:" /etc/group | awk -F: '{print $3}'`
+                        if ($#gid != 0) then
+                            set valid_group
+                        else
+                            set gid = `grep "^[^:]*:[^:]*:${group}:" /etc/group | awk -F: '{print $3}'`
+                            if ($#gid != 0) set valid_group
+                        endif
+                        if (! $?valid_group) then
+                            echo ""
+                            echo "The group specified by $group does not exist."
+                        else
+                            break
+                        endif
+                    end
+                else
+                    @ gid = $default_gid
+                    echo ""
+                    echo "The $demoname account will be placed in group $gid."
+                endif
+                @ demo_gid = $gid
+    
+#    Ask the installer where they want the demo account's home directory to
+#    be located.
+    
+                while(1)
+                    echo ""
+                    echo -n "Please specify the full pathname of ${demoname}'s home directory: "
+                    set demo_home = $<
+                    if (-f $demo_home) then
+                        echo ""
+                        echo "$demo_home is a file, not a directory. Please choose again."
+                        continue
+                    endif
+                    if ($demo_home != "") break
+                end
+   
+#    Inform the installer that the default shell for the account is csh.
+#    All ALIAS users must use csh unless they wish to convert the supplied
+#    .cshrc file into bourne shell (sh).
+    
+                echo ""
+                echo "The default login shell is /bin/csh."
+    
+#    Ask the installer if they wish to add the completed password entry to
+#    the password file. If they respond affirmatively, the password entry
+#    is added to the password file.
+    
+                echo ""
+                echo "Do you wish to add the following password entry:"
+                echo ""
+                echo "    ${demoname}:*:${demo_uid}:${demo_gid}:ALIAS3 Demo Account:${demo_home}:/bin/csh"
+                echo ""
+                echo -n "to the local password file? (yes/no): "
+                while (1)
+                    set ans = $<
+                    if ($ans !~ [yY][eE][sS] && $ans !~ [nN][oO]) then
+                        echo -n "Please specify yes or no: "
+                    else
+                        break
+                    endif
+                end
+                if ($ans =~ [yY][eE][sS]) then
+    
+#    Add the password entry to the local password file and set the
+#    `have_demo' flag (have a demo account).
+    
+                    ex - /etc/passwd << EOF
+                    ${DLR}a
+${demoname}:*:${demo_uid}:${demo_gid}:ALIAS3 Demo Account:${demo_home}:/bin/csh
+.
+            w! /etc/passwd
+            q
+EOF
+                    set have_demo
+                endif
+            endif
+    
+#    If a demo account has not been setup (`have_demo' flag is not set), ask
+#    the installer if they wish to specify another demo account.
+    
+            if (! $?have_demo) then
+                echo ""
+                echo "Do you wish to specify another demo account? If you say no, loadtape will"
+                echo -n "continue without a demo account. Please specify your choice? (yes/no): "
+                while (1)
+                    set ans = $<
+                    if ($ans !~ [yY][eE][sS] && $ans !~ [nN][oO]) then
+                        echo -n "Please specify yes or no: "
+                    else
+                        break
+                    endif
+                end
+                if ($ans =~ [yY][eE][sS]) goto getdname
+
+            else
+
+#    Create the home directory for the demo account and fix the permissions.
+    
+                if (! -e $demo_home) then
+                    echo ""
+                    echo "Creating ${demoname}'s home directory and fixing permissions."
+                    mkdir -m 755 -p $demo_home
+                    if ($status != 0) then
+                        set errmsg1 = "Error creating ${demoname}'s home directory ($demo_home)"
+                        goto baderr
+                    endif
+                    chown $demoname.$demo_gid $demo_home
+                endif
+        
+#    Ask the installer if they wish to set the password on the account.
+#    If they say yes, call passwd to set the password.
+        
+                echo ""
+                echo -n "Do you wish to set ${demoname}'s password? (yes/no): "
+                while (1)
+                    set ans = $<
+                    if ($ans !~ [yY][eE][sS] && $ans !~ [nN][oO]) then
+                        echo -n "Please specify yes or no: "
+                    else
+                        break
+                    endif
+                end
+                if ($ans =~ [yY][eE][sS]) then
+                    passwd $demoname
+                endif
+            endif
+        endif
+
+#    If a demo account was successfully created (`have_demo' flag is set),
+#    determine the filesystem that its home directory is located on. This
+#    variable is used below when installing the rendering samples.
+
+        if ($?have_demo) then
+            set demo_filesys = `expr $demo_home : '\(/[^/]*\).*'  \| $demo_home`
+        endif
+    endif
+else
+
+#    If loadtape is not running in guru mode, verify that the a3demo account
+#    is installed.
+
+    echo ""
+    echo "Installing/verifying $demoname account in the password file."
+    
+#    Check for a password entry for the a3demo account:
+#
+#    If a password entry is found and the home directory specified by the
+#    entry exists, assume that it specifies the true location of a3demo's
+#    home directory.
+    
+    unset demo_filesys
+    set demo_home=`grep "^${demoname}:" /etc/passwd | awk -F: '{print $6}'`
+    if ($#demo_home != 0) then
+        if (-d $demo_home) set demo_filesys = `expr $demo_home : '\(/[^/]*\).*'  \| $demo_home`
+    endif
+    
+#    If a home directory for the a3demo account has not been determined, try to
+#    find one on any filesystem but /.
+    
+    if (! $?demo_filesys) then
+        set ufs = `$DF | awk '$2 == "efs" && $7 != "/" { print $7}'`
+        set ufs_ds = `$DF | awk '$2 == "efs" && $7 != "/" { print $5}'`
+        @ ds = 1
+        while ($ds <= $#ufs_ds)
+        
+#    Compute number of Mb from df information
+        
+            @ ufs_ds[$ds] /= 1024
+    
+#    If we are considering the home filesystem of the ALIAS software ($sftwfs)
+#    as a candidate for the home filesystem for the a3demo account, subtract
+#    the size of the ALIAS software (not installed yet) from the filesystem's
+#    free disk space to arrive at a more accurate figure for free space.
+    
+            if ($ufs[$ds] == $sftwfs) then
+                @ ufs_ds[$ds] -= $alias_reqd_Mbspace
+            endif
+            @ ds++
+        end
+    
+#    If there is one filesystem (besides /) on the machine, a3demo's home
+#    directory will be on that filesystem.
+    
+        if ($#ufs == 1) then
+            set demo_filesys = $ufs
+        else
+        
+#    If there is more than one filesystem available for a3demo's home directory,
+#    check each filesystem for a directory called a3demo. If such a directory is
+#    found, it will become a3demo's home directory; else inform the user of the
+#    available filesystems and let them choose where a3demo's home directory
+#    will be.
+        
+            @ index = 1
+            while ($index <= $#ufs)
+                if (-d $ufs[$index]/$demoname) then
+                   set demo_filesys = $ufs[$index]
+                   break
+                endif
+                @ index++
+            end
+        
+            if (! $?demo_filesys) then
+        
+                echo -n "The ${demoname} account can be installed on one of the "
+                echo "following filesystems:"
+gethm:
+                echo ""
+                @ ds = 1
+                while ($ds <= $#ufs)
+                    echo "    $ufs[$ds] ($ufs_ds[$ds] Megabytes free)"
+                    @ ds++
+                end
+                echo ""
+                echo -n "Please enter your choice: "
+                set demo_filesys = $<
+                @ index = 1
+                @ found = 0
+                while ($index <= $#ufs && $found == 0)
+                    if ($ufs[$index] == $demo_filesys) then
+                        @ found++
+                    else
+                        @ index++
+                    endif
+                end
+                if ($found == 0) then
+                   echo ""
+                   echo "$demo_filesys is not a valid choice, please choose one of:"
+                   goto gethm
+                endif
+            endif
+        endif
+        
+        if ($#demo_home == 0) then
+        
+#    If there is no password entry for a3demo, search for a possible value for
+#    a3demo's userid:
+#
+#    Set pwname to a dummy value, then loop until we find an unused userid. At
+#    the end of the while loop, decrement the userid to arrive at the correct
+#    value.
+#
+#    Once we have found an unused userid, add a password entry for the a3demo
+#    account with the userid and home directory that we have chosen.
+#
+#    Inform the user that the chosen userid has been assigned to the a3demo
+#    account.
+        
+            set pwname = "dummy entry"
+            while ($#pwname != 0) 
+                set pwname = `grep "^[^:]*:[^:]*:${demo_uid}:" /etc/passwd`
+                @ demo_uid++
+            end
+            @ demo_uid--
+    
+            ex - /etc/passwd << EOF
+            ${DLR}a
+${demoname}::${demo_uid}:${default_gid}:ALIAS3 Demo Account:${demo_filesys}/${demoname}:/bin/csh
+.
+            w! /etc/passwd
+            q
+EOF
+            echo ""
+            echo "The ${demoname} account has been assigned a userid of $demo_uid"
+    
+        else
+        
+#    If a password entry for a3demo was found, but the home directory specified
+#    by the entry is not what we chose, edit the password entry such that it
+#    specifies the new home directory.
+        
+            if ($demo_home != $demo_filesys/$demoname) then
+                ex - /etc/passwd << EOF
+    /^${demoname}:/s,\(${demoname}\):\([^:]*\):\([^:]*\):\([^:]*\):\([^:]*\):[^:]*:\([^:]*\),\1:\2:\3:\4:\5:${demo_filesys}/${demoname}:\6,
+                w! /etc/passwd
+                q
+EOF
+            endif
+        endif
+        set demo_home = $demo_filesys/$demoname
+    endif
+
+#    Set have_demo flag to indicate that the a3demo account has successfully
+#    been added to the machine.
+
+    set have_demo
+    
+#    Report the location of a3demo's home directory
+    
+    echo ""
+    echo "Home for $demoname is $demo_home."
+    
+#    If a3demo's home directory does not exist, create it.
+    
+    echo ""
+    echo "Verifying existence of ${demoname}'s home directory."
+    if (! -e $demo_home) then
+        echo ""
+        echo "Creating ${demoname}'s home directory."
+        mkdir -m 755 -p $demo_home
+        if ($status != 0) then
+            set errmsg1 = "Error creating ${demoname}'s home directory ($demo_home)"
+            goto baderr
+        endif
+        chown $demoname.$default_gid $demo_home
+    endif
+endif
+
+#    If a demo account exists on the machine, determine what group it belongs
+#    to. This is required when fixing permissions on files/directories that
+#    belong to the demo account.
+#
+#    In some cases, the value of demo_gid may already be known (but not in
+#    all cases).
+
+if ($?have_demo) then
+    set demo_gid = `grep "^${demoname}:" /etc/passwd | awk -F: '{print $4}'`
+endif
+
+#    If the home directory for the ALIAS software does not exist, create it
+#    and set the ownerships
+
+if (! -d $sftwdir) then
+    echo ""
+    echo "Creating $vers directory."
+    mkdir -m 755 -p $sftwdir
+    if ($status != 0) then
+        set errmsg1 = "Error creating $vers directory ($sftwdir)"
+        goto baderr
+    endif
+    chown $distname.$owner_gid $sftwdir
+endif
+
+#    Prompt the user before installing the ALIAS software
+
+echo ""
+echo -n "Are you ready to read the $vers software from the tape ? (yes/no): "
+
+while (1)
+    set ans = $<
+    if ($ans !~ [yY][eE][sS] && $ans !~ [nN][oO]) then
+        echo -n "Please specify yes or no: "
+    else
+        break
+    endif
+end
+
+if ($ans =~ [nN][oO]) goto userexit
+
+#    Verify that the home of the ALIAS V3.1 software exists
+
+cd $sftwdir
+if ($status != 0) then
+    set errmsg1 = "Cannot change directories to home of the $vers software ($sftwdir)"
+    goto baderr
+endif
+
+while (1)
+
+    echo ""
+    echo "Positioning the tape ..."
+
+#    Install the ALIAS V3.1 software or ALIAS renderer software:
+#
+#    Rewind the tape drive, position it to the proper software image and
+#    extract the contents of the tape using su (allows use of tar 'o' option
+#    to set ownership on extraction.
+#
+#    The ALIAS V3.1 software tape is split into 5 tar images:
+#
+#        1) Loadtape
+#
+#        2) Optional system support files
+#
+#        3) ALIAS V3.1 software
+#
+#        4) renderer samples (user_data/Samples)
+#
+#        5) Full Color Publisher software
+#
+#
+#     The ALIAS V3.1 renderer software tape is split into 2 tar images:
+#
+#        1) Loadtape
+#
+#        2) ALIAS V3.1 renderer software
+#
+#
+#    The pathnames in the ALIAS V3.1 software image are all relative to
+#    alias3.1
+
+    mt -t $NRTAPE rew
+    if ($status != 0) then
+        echo ""
+        echo "Error rewinding the tape."
+        goto alias_tape_err
+    endif
+    mt -t $NRTAPE fsf $ALIAS_IMAGE
+    if ($status != 0) then
+        echo ""
+        echo "Error advancing the tape to the $vers software."
+        goto alias_tape_err
+    endif
+
+    echo ""
+    echo "Extracting $vers from the tape ... This will take a few minutes"
+    echo ""
+    su $distname -c "tar xvof $NRTAPE |& tee $TOC"
+
+#    If the tape was read successfully, verify that the first file read from the
+#    alias3.1 software image was .cshrc (no leading pathname)
+
+    if ($status == 0) then
+        set first_file = `head -1 $TOC`
+
+#    Format of output of tar is: "x <filename>, <size info>. Therefore, the
+#    second field of the first line of the table of contents file should be
+#    ".cshrc,".
+
+        if ($first_file[2] == ".cshrc,") break
+        echo ""
+        echo "The $vers software was not read correctly."
+        echo ""
+    endif
+
+#    If the first file read from the tape was not .cshrc, the tape was not read
+#    correctly. Inform the user of the problem and ask them if they wish to
+#    try to install the software again.
+
+alias_tape_err:
+    echo ""
+    echo "It appears that there was a problem in reading the tape. You may have to"
+    echo "attempt it 2 or 3 times before you're finally successful."
+    echo ""
+    echo -n "Do you wish to try reading the tape again? (yes/no): "
+
+    while (1)
+        set ans = $<
+        if ($ans !~ [yY][eE][sS] && $ans !~ [nN][oO]) then
+            echo -n "Please specify yes or no: "
+        else
+            break
+        endif
+    end
+    if ($ans =~ [nN][oO]) goto userexit
+end
+
+#    If loadtape made a copy of an old ALIAS V3.1 encryption file before the
+#    new ALIAS V3.1 software was installed, loadtape adds its contents to the
+#    new encryption file (/usr/alias/sys/install/en). This should allow
+#    the new ALIAS V3.1 software to run on completion of loadtape.
+
+if (-f $SAVED_EN) then
+    cat $SAVED_EN >> $symlink_to_alias/sys/install/en
+    echo ""
+    echo -n 'The contents of the "saved" '
+    echo "$vers encryption file have been put into the"
+    echo "new $vers encryption file. The contents of this file should be sufficient"
+    echo "to run the $vers software and need only be updated if you decide to"
+    echo "purchase more $vers software options."
+endif
+
+#    Fix permissions of the ALIAS software so that only dist may modify the
+#    files (remove write permissions for others), but everyone may read them.
+#    When tar extracts files from tape, it attempts to restore their original
+#    permission modes. The value of the umask has no control on the modes of
+#    these files.
+
+echo ""
+echo "Fixing permissions of $vers software."
+find $sftwdir ! -type l -exec chmod go-w+r {} \; >& /dev/null
+
+#    If a demo account exists, ask the installer if they wish to customize
+#    it to use the ALIAS V3.1 software.
+
+if ($?have_demo) then
+    echo ""
+    echo "Do you wish to customize the $demoname account to use the $vers"
+    echo -n "software? (yes/no): "
+    while (1)
+        set ans = $<
+        if ($ans !~ [yY][eE][sS] && $ans !~ [nN][oO]) then
+            echo -n "Please specify yes or no: "
+        else
+            break
+        endif
+    end
+    if ($ans =~ [nN][oO]) then
+        echo ""
+        echo "If you wish to customize your account to use the $vers software, you"
+        echo "must copy a few files to your directory:"
+        echo ""
+        echo "    $symlink_to_alias/.cshrc"
+        echo "    $symlink_to_alias/.login"
+        echo ""
+        echo "If you wish to use the IRIX workspace, you may want to copy the workspace"
+        echo "files to your directory:"
+        echo ""
+        echo "    cp -r $symlink_to_alias/.workspace  ~"
+        echo ""
+    else
+    
+        echo ""
+        echo "Customizing the environment in ${demoname}'s home directory."
+        
+        cd $demo_home
+        
+#    If the demo account's dotfiles (.cshrc, .login) exist and an original copy
+#    of each file has not been renamed to file.pre_aliasv31, rename the
+#    dotfiles to <file>.pre_aliasv31 (i.e.: .cshrc becomes .cshrc.pre_aliasv31).
+        
+        unset replace_dotfiles
+        foreach dotfile (.cshrc .login)
+            if (-f $dotfile && ! -f $dotfile.pre_aliasv31) then
+                mv $dotfile $dotfile.pre_aliasv31
+                set replace_dotfiles
+            endif
+        
+#    Add the original filename to the list of "saved system files". If loadtape
+#    did not complete, the original dotfiles (.cshrc.pre_aliasv31,
+#    .login.pre_aliasv31) may still exist and have to be "cleaned up" (renamed
+#    to filename= or removed).
+        
+            set mod_files = ($demo_home/$dotfile $mod_files)
+        end
+        
+#    If the demo account's .cshrc and .login are being replaced with ALIAS V3.1
+#    versions of the same files, inform the user that loadtape is customizing
+#    the demo account as a generic user area under which ALIAS V3.1 may be run
+#    and the dotfiles are an integral part of the customization.
+        
+        if ($?replace_dotfiles) then
+            echo ""
+            echo "The purpose of the $demoname account is to provide a generic user area under"
+            echo "which $vers may be run. In accordance with this, the following files"
+            echo "must be replaced with more recent versions that set variables that are"
+            echo "critical to the proper operation of the $vers package:"
+            echo ""
+            echo "    .cshrc"
+            echo "    .login"
+            echo ""
+            echo "If these files currently exist and they differ from the versions being"
+            echo "installed, the original files will be renamed to the filename with an equal"
+            echo "sign appended (i.e: .cshrc becomes .cshrc=)."
+        endif
+        
+#    Copy ALIAS V3.1 .cshrc and .login to the demo account's home directory
+#    and fix ownerships. (These files set variables that are key to the
+#    operation of ALIAS V3.1).
+        
+        cp $sftwdir/.cshrc $sftwdir/.login .
+        
+        chown $demoname.$demo_gid .login .cshrc
+        
+#    If there is a .AliasVariables file in the demo account's home directory,
+#    ask the user to ensure that it is not out of date with respect to the
+#    ALIAS V3.1 software (compare it with /usr/alias/.AliasVariables).
+        
+        if (-f .AliasVariables) then
+            echo ""
+            echo "It has been discovered that there is a .AliasVariables file in ${demoname}'s home"
+            echo "directory. This file may be out of date with respect to the $vers software"
+             echo "and should be compared with $symlink_to_alias/.AliasVariables for completeness."
+        endif
+    endif
+endif
+
+#    If a renderer tape is being installed and a demo account exists,
+#    create three directories in ~<demo account>/user_data/demo
+#    (default ALIAS_RENDER_LOCATION):
+#
+#        mask
+#        pix
+#        sdl
+#
+#    then skip to the cleanup process.
+
+if ($?render_tape) then
+    if ($?have_demo) then
+        foreach subdir (user_data user_data/demo user_data/demo/{mask,pix,sdl})
+            if (-d $subdir) continue
+            mkdir $subdir
+            chown $demoname.$demo_gid $subdir
+        end
+    endif
+    goto cleanup
+endif
+
+#    The  following files are necessary for the customization of the IRIX
+#    workspace:
+#
+#       /usr/lib/filetype/local/Alias.ftr
+#       /usr/NeWS/icons/Alias2.icon
+#
+#    and appear in the support system files image of the ALIAS software tape.
+#    The customization of the IRIX workspace also involves the modification
+#    of /usr/lib/workspace/sgidefault.wsrc to recognize the ALIAS V3.1
+#    software.
+#
+#    If loadtape is running in guru mode, ask the installer if they wish to
+#    customize workspace on the machine. If they say no, the workspace will
+#    not be customized.
+
+set cust_wksp
+if ($?guru_mode) then
+    echo ""
+    echo "The next step of loadtape involves the customization of the IRIX workspace."
+    echo "This requires the installation of two files:"
+    echo ""
+    echo "    /usr/lib/filetype/local/Alias.ftr"
+    echo "    /usr/NeWS/icons/Alias2.icon"
+    echo ""
+    echo "and the modification of /usr/lib/workspace/sgidefault.wsrc."
+    echo ""
+    echo -n "Do you wish to customize the workspace? (yes/no): "
+    while (1)
+        set ans = $<
+        if ($ans !~ [yY][eE][sS] && $ans !~ [nN][oO]) then
+            echo -n "Please specify yes or no: "
+        else
+            break
+        endif
+    end
+    if ($ans =~ [nN][oO]) then
+        echo ""
+        echo "The IRIX workspace will not be customized for $vers."
+        unset cust_wksp
+    endif
+endif
+
+#    If loadtape is running in guru mode and the installer approved the
+#    customization of the IRIX workspace, do so.
+#
+#    These steps are also performed if loadtape is running in non-guru mode.
+
+unset wksp_inst
+if ($?cust_wksp) then
+    echo ""
+    echo "Positioning tape to extract workspace files from the $vers software tape."
+    while (1)
+        mt -t $NRTAPE rew
+        if ($status != 0) then
+            echo ""
+            echo "Error rewinding the tape."
+            goto wksp_tape_err
+        endif
+        mt -t $NRTAPE fsf 1
+        if ($status != 0) then
+            echo ""
+            echo "Error advancing the tape to the system support files."
+            goto wksp_tape_err
+        endif
+        echo ""
+        echo "Extracting and installing workspace files."
+        echo ""
+
+#    Extract the workspace files into a directory ($TMPDIR) and move them
+#    to their correct locations.
+
+        cd $TMPDIR
+        tar xvof $NRTAPE Alias.ftr Alias2.icon
+        if ($status == 0) then
+            set wksp_inst
+            mv -f Alias.ftr /usr/lib/filetype/local
+            mv -f Alias2.icon /usr/NeWS/icons
+            break
+        endif
+
+wksp_tape_err:
+        echo ""
+        echo "It appears that there was a problem in reading the tape. You may have to"
+        echo "attempt it 2 or 3 times before you're finally successful."
+        echo ""
+        echo -n "Do you wish to try reading the tape again? (yes/no): "
+  
+        while (1)
+            set ans = $<
+            if ($ans !~ [yY][eE][sS] && $ans !~ [nN][oO]) then
+                echo -n "Please specify yes or no: "
+            else
+                break
+            endif
+        end
+        if ($ans =~ [nN][oO]) break
+   end
+
+#    If the workspace files were successfully installed, customize the
+#    workspace.
+
+    if ($?wksp_inst) then
+        echo ""
+        echo "Customizing workspace ..."
+
+#    Whenever you "stow" one of the alias programs (alias2, alias3, paint,
+#    scan), it is represented by an icon which contains the Alias logo and the
+#    name of the application. Each program looks for a specific icon:
+#
+#        program |   icon
+#        ---------------------
+#        alias2  | Alias2.icon
+#        alias3  | alias.icon
+#        paint   | Paint.icon
+#        scan    | Scan.icon
+#
+#    Since the Alias logo icon is the same for all stowed alias programs, we
+#    form symbolic links between Alias2.icon and the other icons.
+
+        foreach symlink (/usr/NeWS/icons/Paint.icon /usr/NeWS/icons/Scan.icon /usr/NeWS/icons/alias.icon)
+            if (-e $symlink || -l $symlink) rm -fr $symlink
+            ln -s /usr/NeWS/icons/Alias2.icon $symlink
+        end
+
+#    Rename /usr/lib/workspace/sgidefault.wsrc to sgidefault.wsrc.bak, copy an
+#    edited version of /usr/alias/.workspace/database to
+#    /usr/lib/workspace/sgidefault.wsrc and make it executable.
+
+        cd /usr/lib/workspace
+        mv sgidefault.wsrc sgidefault.wsrc.bak
+        cat /usr/alias/.workspace/database | sed "/alias/d" | sed "/user_data/d" > sgidefault.wsrc
+        chmod 755 sgidefault.wsrc
+        chown bin.bin sgidefault.wsrc
+
+#    Remove the Alias2.ftr (File Typing Rules) file. This file has been
+#    superceded by Alias.ftr which defines rules for ALIAS V2 and V3 files.
+
+        rm -f /usr/lib/filetype/local/Alias2.ftr
+
+        cd /usr/lib/filetype
+        make >& /dev/null
+
+        set wksp_inst
+
+#    If a demo account exists and  the directory ~<demo account>/.workspace does
+#    not exist, copy the standard workspace directory from /usr/alias.
+
+        echo ""
+        if ($?have_demo) then
+            if(! -d $demo_home/.workspace) then
+                echo "Creating standard workspace for $demoname ..."
+                su - $demoname -c "cp -r $sftwdir/.workspace $demo_home"
+            else
+                echo "A workspace already exists for $demoname. The standard Alias workspace has not been"
+                echo "installed, but may be viewed in $symlink_to_alias/.workspace. Continuing with the"
+                echo "installation."
+            endif
+        endif
+    endif
+endif
+
+#    If the IRIX workspace was not customized, give some hints to the installer
+#    how to do so.
+
+if (! $?wksp_inst) then
+    echo ""
+    echo "The steps involved with customizing the IRIX workspace are numerous and complex."
+    if ($?guru_mode) then
+        echo "If you have a good knowledge of C-shell and Unix, you may want to look at how"
+        echo "loadtape customizes the IRIX workspace."
+    echo ""
+    endif
+    echo "If you have further questions, contact Alias Assist for help."
+endif
+
+#    If there is a demo account and sufficient disk space, ask the installer if
+#    they want to install the rendering samples. If the user answers yes,
+#    install the samples in the directory ~<demo account>/user_data/Samples.
+
+unset installed_samples
+if ($?have_demo) then
+    set avail_space = `$DF $demo_filesys | awk '$2 == "efs" { printf "%d %.2f", $5, $5 / 1024 }'`
+    if ($avail_space[1] > $samples_reqd_space) then
+        @ samples_reqd_space /= 1024
+        echo ""
+        echo "There is $avail_space[2] Megabytes of free space on $demo_filesys. There is a set of rendering"
+        echo "samples on the distribution tape which will occupy $samples_reqd_space Megabytes."
+        echo ""
+        echo "These samples include two images (in the pix directory) that may be used with"
+        echo "the new ball mapping features of $vers."
+        echo ""
+        echo "Do you wish to install the samples in"
+        echo -n "$demo_home/user_data/Samples? (yes/no): "
+    
+        while (1)
+            set ans = $<
+            if ($ans !~ [yY][eE][sS] && $ans !~ [nN][oO]) then
+                echo -n "Please specify yes or no: "
+            else
+                break
+            endif
+        end
+    
+#    If the user decides that they want the rendering samples, install them in
+#    ~<demo account>/user_data/Samples.
+    
+        if ($ans =~ [yY][eE][sS]) then
+
+#    If the ALIAS software is being installed via a tape drive on a remote
+#    machine, verify that the demo account has permission to access the tape
+#    drive.
+
+            set can_access_tape
+            if ($?ALIAS_REMOTETAPE) then
+                unset no_remote_demo
+                echo ""
+                echo "Verifying that $demoname can access the remote tape drive."
+                if (! $?valid_hostsequiv) then
+            
+#    If the hosts.equiv file on the remote machine was not validated (when
+#    the owner of the ALIAS V3.1 software was checked), verify that the
+#    hostname of this machine appears in the remote machine's hosts.equiv
+#    file. This is necessary for the demo account to access the remote tape
+#    drive. Loadtape checks for the hostname on a line by itself or as part
+#    of a fully qualified domain name (hostname.<DOMAIN>).
+#
+#    If the requirement is not made, explain the problem; else set
+#    valid_hostsequiv to indicate that the remote machine will allow the
+#    owner ($demoname) to run remote commands provided the demo account has
+#    an account on the remote machine.
+            
+                    rsh $REMOTE_TAPE_HOST "sed '/^#/d' /etc/hosts.equiv" | awk '{print $1}' >& $HOSTS_TMP
+                    set rhost = `grep "^${hostname}${DLR}" $HOSTS_TMP`
+                    if ($#rhost != 0) then
+                        set valid_hostsequiv
+                    else
+                        set rhost = `grep "^${hostname}\." $HOSTS_TMP`
+                        if ($#rhost != 0) set valid_hostsequiv
+                    endif
+                    if (! $?valid_hostsequiv) then
+                        echo ""
+                        echo "The hostname of this machine ($hostname) must appear in ${REMOTE_TAPE_HOST}'s hosts.equiv"
+                        echo "file (/etc/hosts.equiv) in order for $demoname to access the remote tape drive."
+                    endif
+                endif
+                
+#    Verify that there is a password entry for the demo account ($demoname)
+#    on the remote machine. If this account does not exist, loadtape will
+#    fail when it attempts to extract from the ALIAS tape while su'ed to the
+#    demo user.
+                
+                set rem_usrname = `rsh $REMOTE_TAPE_HOST grep "^${demoname}:" /etc/passwd | awk -F: '{print $1}'`
+                if ($rem_usrname != $demoname) then
+                    echo ""
+                    echo "In order for the rendering samples to be installed, $demoname"
+                    echo "must have an account on $REMOTE_TAPE_HOST."
+                    set no_remote_demo
+                endif
+                if (! $?valid_hostsequiv || $?no_remote_demo) unset can_access_tape
+            endif
+            if ($?can_access_tape) then
+                cd $demo_home
+                while (1)
+                    echo ""
+                    echo "Positioning the tape ..."
+                    mt -t $NRTAPE rew
+                    if ($status != 0) then
+                        echo ""
+                        echo "Error rewinding the tape."
+                        goto samples_tape_err
+                    endif
+                    mt -t $NRTAPE fsf 3
+                    if ($status != 0) then
+                        echo ""
+                        echo "Error advancing the tape to the rendering samples."
+                        goto samples_tape_err
+                    endif
+                    echo ""
+                    su $demoname -c "tar xvof $NRTAPE"
+        
+#    If samples are installed successfully, set installed_samples variable and
+#    leave the loop.
+        
+                    if ($status == 0) then
+                        set installed_samples
+                        break
+                    endif
+        
+samples_tape_err:
+                    echo ""
+                    echo "It appears that there was a problem in reading the tape. You may have to"
+                    echo "attempt it 2 or 3 times before you're finally successful."
+                    echo ""
+                    echo -n "Do you wish to try reading the tape again? (yes/no): "
+        
+                    while (1)
+                        set ans = $<
+                        if ($ans !~ [yY][eE][sS] && $ans !~ [nN][oO]) then
+                            echo -n "Please specify yes or no: "
+                        else
+                            break
+                        endif
+                    end
+                    if ($ans =~ [nN][oO]) break
+                end
+            endif
+        endif
+    else
+        echo ""
+        echo "Aborting installation of the rendering samples due to insufficient disk space."
+    endif
+else
+    echo ""
+    echo "Aborting installation of the rendering samples due to lack of a demo account."
+endif
+
+#    If the rendering samples were not installed, explain how to do it
+
+if (! $?installed_samples) then
+    echo ""
+    echo "If you later decide to install the rendering samples, the following commands"
+    echo "may be used to do so:"
+    echo ""
+    if ($?ALIAS_REMOTETAPE) then
+        echo "      Insert the $vers distribution tape into ${REMOTE_TAPE_HOST}'s tape drive:"
+    else
+        echo "      Insert the $vers distribution tape into the tape drive:"
+    endif
+    echo ""
+    echo "                  login <username> (i.e.: $demoname)"
+    if ($?ALIAS_REMOTETAPE) then
+        echo "                  mt -t $NRTAPE rew"
+        echo "                  mt -t $NRTAPE fsf 3"
+        echo "                  tar xvof $NRTAPE"
+    else
+        echo "                  mt rew"
+        echo "                  mt fsf 3"
+        echo "                  tar xvo"
+    endif
+    echo ""
+endif
+
+#    If loadtape is running in guru mode, ask the installer if wish to
+#    install the video framer shared library (libvfr_s) in /usr/lib.
+#
+#    If loadtape is not running in guru mode, the shared library is
+#    installed.
+
+set install_vfrlib
+if ($?guru_mode) then
+    echo ""
+    echo "If you are planning to perform any Video I/O with the $vers software, the"
+    echo "video framer shared library must be installed as /usr/lib/libvfr_s."
+    echo ""
+    echo -n "Do you wish to install the video framer shared library? (yes/no): "
+    while (1)
+        set ans = $<
+        if ($ans !~ [yY][eE][sS] && $ans !~ [nN][oO]) then
+            echo -n "Please specify yes or no: "
+        else
+            break
+        endif
+    end
+    if ($ans =~ [nN][oO]) unset install_vfrlib
+endif
+
+#    The shared library /usr/lib/libvfr_s is required by recon and grab at
+#    runtime. Ensure that it exists on the machine. It should be owned by bin,
+#    in the bin group and have permissions of 755.
+
+unset libvfr_installed
+if ($?install_vfrlib) then
+    echo ""
+    echo "Positioning tape to extract video framer shared library from the $vers"
+    echo "software tape."
+    while (1)
+        mt -t $NRTAPE rew
+        if ($status != 0) then
+            echo ""
+            echo "Error rewinding the tape."
+            goto libvfr_tape_err
+        endif
+        mt -t $NRTAPE fsf 1
+        if ($status != 0) then
+            echo ""
+            echo "Error advancing the tape to the system support files."
+            goto libvfr_tape_err
+        endif
+        echo ""
+        echo "Extracting and installing video framer shared library."
+        echo ""
+
+#    Change directories to /usr/lib and extract the shared library from the
+#    distribution tape.
+
+        cd /usr/lib
+        tar xvof $NRTAPE libvfr_s
+        if ($status == 0) then
+            set libvfr_installed
+            break
+        endif
+
+libvfr_tape_err:
+        echo ""
+        echo "It appears that there was a problem in reading the tape. You may have to"
+        echo "attempt it 2 or 3 times before you're finally successful."
+        echo ""
+        echo -n "Do you wish to try reading the tape again? (yes/no): "
+        while (1)
+            set ans = $<
+            if ($ans !~ [yY][eE][sS] && $ans !~ [nN][oO]) then
+                echo -n "Please specify yes or no: "
+            else
+                break
+            endif
+        end
+        if ($ans =~ [nN][oO]) break
+    end
+
+    if ($?libvfr_installed) then
+        chown bin.bin /usr/lib/libvfr_s
+        if ($status != 0) then
+            echo ""
+            echo "Error, cannot set ownership and group of /usr/lib/libvfr_s to bin"
+        endif
+        chmod 755 /usr/lib/libvfr_s
+        if ($status != 0) then
+            echo ""
+            echo "Error, cannot make /usr/lib/libvfr_s executable"
+        endif
+    endif
+endif
+
+#    If the video framer shared library was not installed, inform the installer
+#    how to do so.
+
+if (! $?libvfr_installed) then
+    echo ""
+    echo "If you later decide to install the video framer shared library, the following"
+    echo "commands may be used to do so:"
+    echo ""
+    if ($?ALIAS_REMOTETAPE) then
+        echo "      Insert the $vers distribution tape into ${REMOTE_TAPE_HOST}'s tape drive:"
+    else
+        echo "      Insert the $vers distribution tape into the tape drive:"
+    endif
+    echo ""
+    echo "                  login root"
+    echo "                  cd /usr/lib"
+    if ($?ALIAS_REMOTETAPE) then
+        echo "                  mt -t $NRTAPE rew"
+        echo "                  mt -t $NRTAPE fsf 1"
+        echo "                  tar xvof $NRTAPE libvfr_s"
+    else
+        echo "                  mt rew"
+        echo "                  mt fsf 1"
+        echo "                  tar xvo libvfr_s"
+    endif
+    echo "                  chown bin.bin libvfr_s"
+    echo "                  chmod 755 libvfr_s"
+    echo ""
+endif
+
+#    In order for grab and recon to access remote video devices, they must
+#    be setuid root. If loadtape is running in guru mode, ask the installer
+#    if they wish to make grab and recon setuid root.
+
+set customize_periphs
+if ($?guru_mode) then
+    echo ""
+    echo "In order to perform Video I/O using video devices attached to remote hosts, the"
+    echo "grab and recon utilities must be setuid root."
+    echo ""
+    echo -n "Do you wish to make grab and recon setuid root? (yes/no): "
+    while (1)
+        set ans = $<
+        if ($ans !~ [yY][eE][sS] && $ans !~ [nN][oO]) then
+            echo -n "Please specify yes or no: "
+        else
+            break
+        endif
+   end
+   if ($ans =~ [nN][oO]) unset customize_periphs
+endif
+
+#    If the guru said yes or loadtape is not running in guru mode, customize
+#    the permissions on recon and grab.
+
+if ($?customize_periphs) then
+    echo ""
+    echo "Customizing peripherals software ..."
+    
+#    Peripherals stuff
+#
+#    Customize permissions on recon and grab standalones (owned by root and
+#    setuid)
+    
+    foreach file (grab recon)
+        chown root $sftwdir/bin/$file
+        if ($status != 0) then
+            echo ""
+            echo "Error, cannot set ownership of $file to root"
+        endif
+        chmod 4755 $sftwdir/bin/$file
+        if ($status != 0) then
+            echo ""
+            echo "Error, cannot make $file setuid root"
+        endif
+    end
+endif
+
+#    Setup Alias gpib daemon:
+#
+#    Search the inetd configuration file for an entry for the gpib daemon. If
+#    no entry is found and loadtape is running in guru_mode, ask the installer
+#    if they wish to setup the gpib daemon. If they say yes or loadtape is not
+#    running in guru mode, loadtape checks for an entry for alias_gpibd in the
+#    services file as the first step in setting up the gpib daemon.
+
+echo ""
+set install_gpibd
+set gpibd_inetd = `grep "^alias-gpibd[ 	]" /usr/etc/inetd.conf`
+if (! $#gpibd_inetd && $?guru_mode) then
+    echo ""
+    echo "If you will be doing remote scanning with the $vers software, you will want to"
+    echo "configure the gpib daemon on this machine. This may require modifications to"
+    echo "the services file and the inetd configuration file."
+    echo ""
+    echo -n "Do you wish to configure the gpib daemon? (yes/no): "
+    while (1)
+        set ans = $<
+        if ($ans !~ [yY][eE][sS] && $ans !~ [nN][oO]) then
+            echo -n "Please specify yes or no: "
+        else
+            break
+        endif
+    end
+    if ($ans =~ [nN][oO]) unset install_gpibd
+endif
+
+if ($?install_gpibd) then
+
+#    Search the services file for an entry for the ALIAS gpib daemon. If such
+#    an entry is not found, determine an unused port number:
+#
+#        If loadtape is running in guru mode and the installer wishes to
+#        pick the port number, ask the installer for their choice and
+#        verify that it is not already in use.
+#
+#        If loadtape is not running in guru mode or a guru did not pick a
+#        port number, loadtape finds the first unused port <= 5999.
+#
+#    When a port number has been determined, a complete entry is added to
+#    the services file.
+
+    echo ""
+    echo "Configuring the $vers gpib daemon to allow the ALIAS software to"
+    echo "perform remote scanning."
+    
+    set gpibd_service = `grep "^alias-gpibd[ 	]" /etc/services`
+    if (! $#gpibd_service) then
+        unset gpibd_portnum
+        if ($?guru_mode) then
+            echo ""
+            echo "There is no entry for the gpib daemon in the services file."
+            echo -n "Do you wish to pick the port number? (yes/no): "
+            while (1)
+                set ans = $<
+                if ($ans !~ [yY][eE][sS] && $ans !~ [nN][oO]) then
+                    echo -n "Please specify yes or no: "
+                else
+                    break
+                endif
+            end
+            if ($ans =~ [yY][eE][sS]) then
+                while (1)
+                    echo ""
+                    echo -n "Please specify an unused numeric port number: "
+                    set port = $<
+                    if ($port == "") continue
+                    set service = `grep "^[^ 	]*[ 	]*${port}/tcp" /etc/services | awk '{print $1}'`
+                    if ($#service != 0) then
+                        echo ""
+                        echo "The port number of $port is in use by the $service service."
+                    else
+                        break
+                    endif
+                end
+                set gpibd_portnum = $port
+            endif
+        endif
+
+#    If loadtape is not running in guru mode or is running in guru mode and
+#    the installer did not pick a port number, loadtape picks an unused port
+#    number.
+
+        if (! $?gpibd_portnum) then
+            echo ""
+            echo "Determining a port number for the gpib daemon ..."
+        
+#    Set gpibd_portnum to a starting value (port number) and service to a
+#    starting value, then loop until we find an unused port number. At the end
+#    of the loop, increment the port number to arrive at the correct value.
+        
+            @ gpibd_portnum = 5999
+            set service = "starting value"
+            while ($#service != 0)
+                set service = `grep "[ 	]$gpibd_portnum/" /etc/services`
+                @ gpibd_portnum--
+            end
+            @ gpibd_portnum++
+        endif
+        
+        echo ""
+        echo "Editing /etc/services and adding a line for the gpib daemon:"
+        echo ""
+        echo "    alias-gpibd   $gpibd_portnum/tcp   gpibd    #  Alias GPIB server"
+        echo ""
+        ex - /etc/services << EOF
+        ${DLR}a
+
+alias-gpibd	$gpibd_portnum/tcp	gpibd	# Alias GPIB server
+.
+        w! /etc/services
+        q
+EOF
+    endif
+    
+#    If there is no entry for the gpib daemon in /usr/etc/inetd.conf, determine
+#    the pathname of the daemon /usr/alias/etc/gpibd), add a complete entry to
+#    the inetd configuration file and send the inetd process a hangup signal
+#    which causes it to reread its configuration file and start servicing
+#    requests for the Alias gpib daemon.
+    
+    if (! $#gpibd_inetd) then
+        echo ""
+        echo "Editing /usr/etc/inetd.conf and adding a line for the gpib daemon:"
+        echo ""
+        echo "    alias-gpibd  stream  tcp   nowait  root    $symlink_to_alias/etc/gpibd  gpibd"
+        echo ""
+        ex - /usr/etc/inetd.conf << EOF
+        ${DLR}a
+#
+# Alias gpib daemon
+#
+alias-gpibd	stream  tcp     nowait  root    $symlink_to_alias/etc/gpibd	gpibd
+.
+        w! /usr/etc/inetd.conf
+        q
+EOF
+        killall 1 inetd
+    else
+    
+#    If there is an entry for the gpib daemon in the inetd configuration file,
+#    but the pathname of the daemon specified by the entry is not correct,
+#    replace the entry with a new entry which specifies the correct pathname
+#    (/usr/alias/etc/gpibd) and send the inetd process a hangup signal which
+#    causes it to reread its configuration file.
+    
+        set gpibd_path = `echo $gpibd_inetd | awk '{print $6}'`
+        if ($gpibd_path != $symlink_to_alias/etc/gpibd) then
+            echo ""
+            echo "Changing pathname of the gpib daemon specified in the inetd configuration file"
+            echo "(/usr/etc/inetd.conf) from $gpibd_path to $symlink_to_alias/etc/gpibd."
+            ex - /usr/etc/inetd.conf << EOF
+    /^alias-gpibd[ 	]/c
+alias-gpibd	stream  tcp     nowait  root    $symlink_to_alias/etc/gpibd	gpibd
+.
+            w! /usr/etc/inetd.conf
+            q
+EOF
+            killall 1 inetd
+        endif
+    endif
+endif
+
+#    Check the inittab file for a line which executes the Alias tablet daemon
+#    (atabletd). Specifically, loadtape is looking for a line with an action
+#    field of "once" and the path of the tablet daemon is
+#    /usr/alias*/etc/atabletd. If such a line is found, it must be disabled
+#    (action field changed to "off") in order for ALIAS V3.1 tablet support
+#    to be added.
+#
+#    If loadtape is running in guru mode, ask the installer if they wish to
+#    disable the inittab entry for the Alias tablet daemon. If they say yes
+#    or loadtape is not running in guru mode, the inittab entry is disabled.
+#
+#    If the entry is to be disabled, loadtape edits /etc/inittab, finds the
+#    line for the atabletd and changes the action field to "off". When the
+#    action field has been changed to "off", loadtape runs the command
+#    `telinit q' to force the init process to reread the inittab and terminate
+#    a running atabletd.
+
+set offer_tablet
+set atab_entry = `grep "^ad:[^:]*:once:[^:]*/alias[^:/ 	]*/etc/atabletd[ 	><]" /etc/inittab`
+if ($#atab_entry) then
+    set kill_atabletd
+    if ($?guru_mode) then
+        echo ""
+        echo "There is an active entry for the Alias tablet daemon in the inittab file."
+        echo "If you are to install $vers tablet support, this entry must be disabled."
+        echo ""
+        echo -n "Do you wish to disable the inittab entry for the tablet daemon? (yes/no): "
+        while (1)
+            set ans = $<
+            if ($ans !~ [yY][eE][sS] && $ans !~ [nN][oO]) then
+                echo -n "Please specify yes or no: "
+            else
+                break
+            endif
+        end
+        if ($ans =~ [nN][oO]) then
+            unset kill_atabletd offer_tablet
+        endif
+    endif
+    if ($?kill_atabletd) then
+        echo ""
+        echo "Editing /etc/inittab and terminating the Alias tablet daemon specified by:"
+        echo ""
+        echo "    $atab_entry"
+        echo ""
+        echo 'by changing the action field from "once" to "off".'
+        echo ""
+        ex - /etc/inittab << EOF
+?^ad:[^:]*:once:[^:]*/alias[^:/ 	]*/etc/atabletd[ 	><]?s/^ad:\([^:]*\):once:/ad:\1:off:/
+        w! /etc/inittab
+        q
+EOF
+        telinit q
+    endif
+endif
+
+#    If there was no previous inittab entry for the Alias tablet daemon
+#    (atabletd) or an existing entry was disabled, ALIAS V3.1 tablet
+#    support may be added to the machine.
+#
+#    Ask the user if they wish to install tablet support. If they answer
+#    yes, loadtape will either add an atabletd entry to the inittab file or
+#    modify an existing entry.
+
+unset tablet_installed
+if ($?offer_tablet) then
+    echo ""
+    echo -n "Do you wish to install $vers tablet support? (yes/no): "
+    while (1)
+        set ans = $<
+        if ($ans !~ [yY][eE][sS] && $ans !~ [nN][oO]) then
+            echo -n "Please specify yes or no: "
+        else
+            break
+        endif
+    end
+    if ($ans =~ [Yy][Ee][Ss]) then
+        chmod 755 $sftwdir/etc/atabletd
+
+#    Loadtape searches for an inittab entry with an action field of "off"
+#    and a tablet daemon pathname of /usr/alias/etc/atabletd. If one
+#    (or more) of these entries are found, loadtape edits the inittab file
+#    and changes  the action field of the last atabletd entry from "off" to
+#    "once". The ALIAS V3.1 tablet daemon will be started when the machine
+#    is rebooted.
+#
+#    If the above criteria are not met, add an entry for the tablet daemon
+#    to the inittab file.
+
+        set old_ents = `grep -c "^ad:[^:]*:off:$symlink_to_alias/etc/atabletd[ 	><]" /etc/inittab`
+        if ($old_ents != 0) then
+            echo ""
+            echo "Editing /etc/inittab and enabling a line for the Alias tablet daemon"
+            echo 'by changing the action field from "off" to "once".'
+            echo ""
+            ex - /etc/inittab << EOF
+?^ad:[^:]*:off:$symlink_to_alias/etc/atabletd[ 	><]?s/^ad:\([^:]*\):off:/ad:\1:once:/
+            w! /etc/inittab
+            q
+EOF
+        else
+            echo ""
+            echo "Editing /etc/inittab and adding a line for the Alias tablet daemon:"
+            echo ""
+            echo "    ad:234:once:$symlink_to_alias/etc/atabletd > /dev/null 2>&1 < /dev/null"
+            ex - /etc/inittab << EOF
+            ${DLR}a
+#
+# Alias tablet support
+#
+ad:234:once:$symlink_to_alias/etc/atabletd > /dev/null 2>&1 < /dev/null
+.
+            w! /etc/inittab
+            q
+EOF
+        endif
+
+#    If loadtape added (or enabled) an entry for the tablet daemon, inform the
+#    installer that they will have to reboot the machine to start the daemon.
+
+        echo ""
+        echo "In order to start up the $vers tablet daemon, you will have to reboot"
+        echo "the machine."
+        set tablet_installed
+    endif
+endif
+
+#    If ALIAS V3.1 tablet support was not installed, instruct the installer
+#    how to do so later.
+
+if (! $?tablet_installed) then
+    echo ""
+    echo "If you wish to add $vers tablet support to your machine at a later date"
+    echo "you must first kill any active Alias tablet daemons (started from /etc/inittab)"
+    echo "and disable any associated inittab entries."
+    echo ""
+    echo "Once this is done, an entry for the $vers tablet daemon can be added to"
+    echo "the inittab file:"
+    echo ""
+    echo "    ad:234:once:$symlink_to_alias/etc/atabletd > /dev/null 2>&1 < /dev/null"
+    echo ""
+    echo "Instead of adding this line, you may want to modify an existing entry to match"
+    echo "it."
+    echo ""
+    echo "Once the entry has been added, you must reboot the machine in order to start"
+    echo "the tablet daemon."
+endif
+
+#    At this point in the installation, loadtape attempts to install the
+#    IEEE object file from the ALIAS software tape. The object file will
+#    be installed only if the following points are met:
+#
+#    - The operating system running on the machine must be IRIX 3.3.2.
+#
+#    - If loadtape is running in guru mode, the installer must approve the
+#      installation of the file.
+#
+#    - If loadtape is not running in guru mode, the IEEE object file will be
+#      installed.
+#
+#    If the object file is successfully installed, a new unix kernel will be
+#    built and loadtape will instruct the installer to reboot the machine to
+#    start using the new kernel.
+#
+#    The only exception to the above occurs when the IEEE object file from
+#    the distribution tape is the same as an existing IEEE object file
+#    (/usr/sysgen/boot/gpib.o). In this case, the existing IEEE object file
+#    is left undisturbed.
+#
+#    If the machine is not running IRIX 3.3.2, the IEEE object file (gpib.o)
+#    cannot be installed because it will not work with other operating systems.
+#
+#    The `inst_gpib_obj' flag is used to indicate if the IEEE object file
+#    will be installed.
+
+echo ""
+echo "Verifying that this machine has the correct version of the IEEE object file."
+
+set inst_gpib_obj
+unset gpibo_installed
+if ($os != $OS1) then
+    unset inst_gpib_obj
+    echo ""
+    echo "Aborting installation of IEEE kernel object file because the operating system"
+    echo "on your machine is not compatible with the object file. Your machine must be"
+    echo "running IRIX $OS1 to install the object file."
+endif
+
+#    If the machine is running IRIX 3.3.2 (the `inst_gpib_obj' flag is
+#    still set) and loadtape is running in guru mode, ask the installer if
+#    they wish to install the IEEE object file.
+#
+#    If they say no, unset the `inst_gpib_obj' flag.
+
+if ($?inst_gpib_obj && $?guru_mode) then
+    echo ""
+    echo "The next step of loadtape involves the installation of the IEEE object file"
+    echo "(gpib.o) in $GPIB_OBJ:h."
+    echo ""
+    echo -n "Do you wish to install the IEEE object file? (yes/no): "
+    while (1)
+        set ans = $<
+        if ($ans !~ [yY][eE][sS] && $ans !~ [nN][oO]) then
+            echo -n "Please specify yes or no: "
+        else
+            break
+        endif
+    end
+    if ($ans =~ [nN][oO]) unset inst_gpib_obj
+endif
+
+#    If the IEEE object file is to be installed (`inst_gpib_obj' is still
+#    set), do so.
+
+if ($?inst_gpib_obj) then
+
+#    Check to see if an older version of the object file is installed. If this
+#    is true, loadtape will not immediately overwrite the existing file.
+
+    unset old_gpib_obj
+    if (-f $GPIB_OBJ) then
+
+#    If an older version of the IEEE object file exists, inform the installer
+#    that the new object file will be extracted into a temporary area
+#    ($TMPDIR) and later compared with the older file (/usr/sysgen/boot/gpib.o).
+
+        set old_gpib_obj
+        echo ""
+        echo "An older version of the IEEE object file exists. The new version of the object"
+        echo "file will be extracted into $TMPDIR and compared with the older file. If they"
+        echo "differ, the new version of the object file will replace the old and a new"
+        echo "Unix kernel will be built."
+        set new_gpib_prefix = $TMPDIR
+    else
+
+#    If an older version of the IEEE object file does not exist, the object
+#    file on tape will be extracted into /usr/sysgen/boot.
+
+        set new_gpib_prefix = $GPIB_OBJ:h
+    endif
+
+#    Extract the IEEE object file (gpib.o) from the ALIAS V3.1 software tape
+#    into the location denoted by $new_gpib_prefix.
+
+    echo ""
+    echo "Positioning tape to extract the IEEE object file from the $vers"
+    echo "software tape."
+
+    while (1)
+        mt -t $NRTAPE rew
+        if ($status != 0) then
+            echo ""
+            echo "Error rewinding the tape."
+            goto gpib_tape_err
+        endif
+        mt -t $NRTAPE fsf 1
+        if ($status != 0) then
+            echo ""
+            echo "Error advancing the tape to the system support files."
+            goto gpib_tape_err
+        endif
+        echo ""
+        echo "Extracting IEEE object file into $new_gpib_prefix."
+        echo ""
+
+#    Change directories to the location specified by $new_gpib_prefix (either
+#    $TMPDIR or /usr/sysgen/boot) and extract the IEEE object file from
+#    the distribution tape.
+ 
+        cd $new_gpib_prefix
+        tar xvof $NRTAPE gpib.o
+        if ($status == 0) then
+            set gpibo_installed
+            break
+        endif
+
+gpib_tape_err:
+        echo ""
+        echo "It appears that there was a problem in reading the tape. You may have to"
+        echo "attempt it 2 or 3 times before you're finally successful."
+        echo ""
+        echo -n "Do you wish to try reading the tape again? (yes/no): "
+        while (1)
+            set ans = $<
+            if ($ans !~ [yY][eE][sS] && $ans !~ [nN][oO]) then
+                echo -n "Please specify yes or no: "
+            else
+                break
+            endif
+        end
+        if ($ans =~ [nN][oO]) break
+    end
+
+#    If the IEEE object file was extracted from the tape successfully, continue.
+
+    if ($?gpibo_installed) then
+        unset dont_install_gpib
+
+#    If an IEEE kernel object file (gpib.o) already exists, compare it with the
+#    IEEE object file from the distribution tape. If they are the same, there
+#    is no reason to replace the original file.
+
+        if ($?old_gpib_obj) then
+            cmp -s $GPIB_OBJ $new_gpib_prefix/gpib.o
+            if ($status == 0) then
+                echo ""
+                echo "The new IEEE object file is the same as the old and is being removed."
+                set dont_install_gpib
+                set gpibo_installed
+
+#    If the object files are the same, remove the newer version
+
+                rm -f $new_gpib_prefix/gpib.o
+            endif
+        endif
+
+#    If there was no old IEEE kernel object file (gpib.o) or the original object
+#    file and the new one differ, we continue with the installation of the new
+#    IEEE object file (gpib.o).
+
+        if (! $?dont_install_gpib) then
+
+#    If there is a IEEE object file (gpib.o), rename it to gpib.o.pre_aliasv31
+#    and add it to the list of modifiable system files. When loadtape completes,
+#    it will be renamed to gpib.o= and saved for posterity.
+
+            if ($?old_gpib_obj && ! -f $GPIB_OBJ.pre_aliasv31) then
+                mv $GPIB_OBJ $GPIB_OBJ.pre_aliasv31
+                set mod_files = ($mod_files $GPIB_OBJ)
+            endif
+
+            echo ""
+            echo "Installing IEEE kernel object file and reconfiguring the operating system ..."
+    
+#    If the new IEEE object file was not extracted into /usr/sysgen/boot,
+#    move it into place, fix up the permissions and "reconfigure the operating
+#    system" (build a new unix kernel called /unix.install). When the new
+#    kernel has been built, instruct the user to "Reboot the machine to start
+#    using the reconfigured kernel".
+#
+#    If the kernel build fails, explain that the machine may have to rebooted
+#    a few times before the "reconfiguration of the operating system" is
+#    successful. Instruct them to answer "y" when the machine asks
+#    "Automatically reconfigure the operating system" and reboot the machine
+#    when it responds with "Reboot to start using the reconfigured kernel".
+    
+            if ($new_gpib_prefix != $GPIB_OBJ:h) then
+                mv -f $new_gpib_prefix/gpib.o $GPIB_OBJ
+            endif
+            chmod 444 $GPIB_OBJ
+            chown bin.bin $GPIB_OBJ
+            set gpibo_installed
+            lboot -u /unix.install >& /dev/null
+            if ($status == 0) then
+                echo ""
+                echo "In order to start using the reconfigured operating system, you will have to"
+                echo "reboot the machine."
+            else
+                echo ""
+                echo "An error occurred while reconfiguring the operating system. You may have to"
+                echo "reboot the machine a few times before the reconfiguration is successful. If the"
+                echo 'machine asks you "Automatically reconfigure the operating system (y or n) ?",'
+                echo 'make sure you answer "y". When the reconfiguration is successful, the machine'
+                echo 'will respond with "Reboot to start using the reconfigured kernel". When the'
+                echo "reboot is complete, your machine will be executing the reconfigured kernel."
+            endif
+        endif
+    endif
+endif
+
+#    If the operating system on the machine is IRIX 3.3.2 and the new object
+#    file was not installed, inform the installer how to do so.
+
+if ($os == $OS1 && ! $?gpibo_installed) then
+    echo ""
+    echo "If you later decide to install the IEEE object file, the following"
+    echo "commands may be used to do so:"
+    echo ""
+    if ($?ALIAS_REMOTETAPE) then
+        echo "      Insert the $vers distribution tape into ${REMOTE_TAPE_HOST}'s tape drive:"
+    else
+        echo "      Insert the $vers distribution tape into the tape drive:"
+    endif
+    echo ""
+    echo "                  login root"
+    echo "                  cd /usr/sysgen/boot"
+    if ($?ALIAS_REMOTETAPE) then
+        echo "                  mt -t $NRTAPE rew"
+        echo "                  mt -t $NRTAPE fsf 1"
+        echo "                  tar xvof $NRTAPE gpib.o"
+    else
+        echo "                  mt rew"
+        echo "                  mt fsf 1"
+        echo "                  tar xvo gpib.o"
+    endif
+    echo "                  chown bin.bin gpib.o"
+    echo "                  chmod 444 gpib.o"
+    echo "                  lboot -u /unix.install"
+    echo ""
+    echo "and then reboot the machine to start using the new unix kernel."
+    echo ""
+endif
+
+cleanup:
+
+#    Check if any of the saved system files have been changed. If a file has not
+#    been changed, remove the ".pre_aliasv31" file; else rename the
+#    ".pre_aliasv31" file to a file ending with '=' and report the renaming
+#    [ i.e.: mv /etc/passwd.pre_aliasv31 /etc/passwd= ].    
+
+echo ""
+foreach fname ($mod_files)
+    if (-e $fname.pre_aliasv31) then
+        cmp -s $fname $fname.pre_aliasv31
+        if ($status == 0) then
+            rm -f $fname.pre_aliasv31
+        else
+            mv $fname.pre_aliasv31 ${fname}=
+            echo "The original version of $fname has been renamed to ${fname:t}=."
+        endif
+    endif
+end
+
+#    If the en file is empty, run getid and advise the user to record the
+#    output and phone Alias Assist for the encryption string.
+
+if (-z $sftwdir/sys/install/en) then
+    echo ""
+    $sftwdir/bin/getid | sed "s/^/    /"
+    echo ""
+    echo "Record this numeric string and phone Alias Assist for assistance. This"
+    echo "procedure is required in order to enable the execution of $vers."
+    echo ""
+endif
+
+foreach tmpfile ($TOC $DD_OUT $TAR_OUT $HOSTS_TMP $SAVED_EN)
+    if (-f $tmpfile) rm -f $tmpfile
+end
+echo ""
+echo "Rewinding tape ..."
+mt -t $NRTAPE rew
+cat << EOF
+
+
+           ******************************************************
+           *                                           		*
+           *        Installation of $vers is complete	*
+           *                                           		*
+           ******************************************************
+
+
+EOF
+
+#    If loadtape is installing ALIAS V3.1 renderer software, its job is
+#    complete and loadtape exits.
+
+if ($?render_tape) then
+    exit 0
+endif
+
+#    Now that the ALIAS V3.1 software has been installed, and loadtape is
+#    running in guru mode, ask the installer if they wish to install
+#    quickmodel, quickpaint and kermit. If they say yes, ask them if they
+#    wish to install each specific program, then install those programs to
+#    which they answer yes.
+#
+#    These programs are automatically installed if loadtape is not running
+#    in guru mode.
+
+unset extra_files_inst
+if ($?guru_mode) then
+    set tar_args = ""
+    unset install_kermit
+    echo ""
+    echo "In addition to the $vers software, the distribution tape contains three"
+    echo "executables:"
+    echo ""
+    echo "    quickmodel"
+    echo "    quickpaint"
+    echo "    kermit (and its manual page)"
+    echo ""
+    echo -n "Do you wish to install any of these programs? (yes/no): "
+    while (1)
+        set ans = $<
+        if ($ans !~ [yY][eE][sS] && $ans !~ [nN][oO]) then
+            echo -n "Please specify yes or no: "
+        else
+            break
+        endif
+    end
+    if ($ans =~ [yY][eE][sS]) then
+        echo ""
+        echo -n "Do you wish to install quickmodel? (yes/no): "
+        while (1)
+            set ans = $<
+            if ($ans !~ [yY][eE][sS] && $ans !~ [nN][oO]) then
+                echo -n "Please specify yes or no: "
+            else
+                break
+            endif
+        end
+
+#    As loadtape asks the installer if they wish to install quickmodel,
+#    quickpaint or kermit and they say yes, the variable tar_args is
+#    constructed to specify the arguments which must be given to tar(1)
+#    to install the files in the correct locations.
+
+        if ($ans =~ [yY][eE][sS]) then
+            set tar_args = "quickmodel"
+        endif
+        echo ""
+        echo -n "Do you wish to install quickpaint? (yes/no): "
+        while (1)
+            set ans = $<
+            if ($ans !~ [yY][eE][sS] && $ans !~ [nN][oO]) then
+                echo -n "Please specify yes or no: "
+            else
+                break
+            endif
+        end
+        if ($ans =~ [yY][eE][sS]) then
+            set tar_args = "$tar_args quickpaint"
+        endif
+        echo ""
+        echo -n "Do you wish to install kermit (and its manual page)? (yes/no): "
+        while (1)
+            set ans = $<
+            if ($ans !~ [yY][eE][sS] && $ans !~ [nN][oO]) then
+                echo -n "Please specify yes or no: "
+            else
+                break
+            endif
+        end
+        if ($ans =~ [yY][eE][sS]) then
+            set install_kermit
+            set tar_args = "$tar_args kermit kermit.z"
+        endif
+        if ("$tar_args" != "") then
+            echo ""
+            echo "Positioning tape to extract the specified files from the $vers software"
+            echo "tape."
+            while (1)
+                mt -t $NRTAPE rew
+                if ($status != 0) then
+                    echo ""
+                    echo "Error rewinding the tape."
+                    goto extra_tape_err
+                endif
+                mt -t $NRTAPE fsf 1
+                if ($status != 0) then
+                    echo ""
+                    echo "Error advancing the tape to the system support files."
+                    goto extra_tape_err
+                endif
+                echo ""
+                echo -n "Extracting specified files into /usr/sbin"
+                if ($?install_kermit) then
+                    echo " and /usr/catman/u_man/cat1."
+                else
+                    echo "."
+                endif
+
+#    Extract all specified files into /usr/sbin. If the kermit man page exists
+#    after extraction, move it to /usr/catman/u_man/cat1.
+
+                echo ""
+                cd /usr/sbin
+                tar xvof $NRTAPE $tar_args
+                if ($status == 0) then
+                    set extra_files_inst
+                    if (-f kermit.z) mv -f kermit.z /usr/catman/u_man/cat1
+                    break
+                endif
+        
+extra_tape_err:
+                echo ""
+                echo "It appears that there was a problem in reading the tape. You may have to"
+                echo "attempt it 2 or 3 times before you're finally successful."
+                echo ""
+                echo -n "Do you wish to try reading the tape again? (yes/no): "
+                while (1)
+                    set ans = $<
+                    if ($ans !~ [yY][eE][sS] && $ans !~ [nN][oO]) then
+                        echo -n "Please specify yes or no: "
+                    else
+                        break
+                    endif
+                end
+                if ($ans =~ [nN][oO]) break
+            end
+        endif
+    endif
+else
+
+#    If loadtape is not running in guru mode, quickmodel, quickpaint and
+#    kermit are automatically installed.
+
+    echo ""
+    echo "In addition to the $vers software, the distribution tape contains three"
+    echo "executables:"
+    echo ""
+    echo "    quickmodel"
+    echo "    quickpaint"
+    echo "    kermit (and its manual page)"
+    echo ""
+    echo "Loadtape will now install these files."
+    echo ""
+    echo "Positioning tape to extract the specified files from the $vers software"
+    echo "tape."
+    while (1)
+        mt -t $NRTAPE rew
+        if ($status != 0) then
+            echo ""
+            echo "Error rewinding the tape."
+            goto extra_tape_err2
+        endif
+        mt -t $NRTAPE fsf 1
+        if ($status != 0) then
+            echo ""
+            echo "Error advancing the tape to the system support files."
+            goto extra_tape_err2
+        endif
+
+#    Extract all specified files into /usr/sbin. If the kermit man page exists
+#    after extraction, move it to /usr/catman/u_man/cat1.
+
+        echo ""
+        echo "Extracting and installing files."
+        echo ""
+        cd /usr/sbin
+        tar xvof $NRTAPE  quickmodel quickpaint kermit kermit.z
+        if ($status == 0) then
+            set extra_files_inst
+            if (-f kermit.z) mv -f kermit.z /usr/catman/u_man/cat1
+            break
+        endif
+
+extra_tape_err2:
+        echo ""
+        echo "It appears that there was a problem in reading the tape. You may have to"
+        echo "attempt it 2 or 3 times before you're finally successful."
+        echo ""
+        echo -n "Do you wish to try reading the tape again? (yes/no): "
+        while (1)
+            set ans = $<
+            if ($ans !~ [yY][eE][sS] && $ans !~ [nN][oO]) then
+                echo -n "Please specify yes or no: "
+            else
+                break
+            endif
+        end
+        if ($ans =~ [nN][oO]) break
+    end
+endif
+
+#    If none of the files were installed, explain how to do so.
+
+if (! $?extra_files_inst) then
+    echo ""
+    echo "If you later decide to install any of the additional files, the following"
+    echo "commands may be used to do so:"
+    echo ""
+    if ($?ALIAS_REMOTETAPE) then
+        echo "      Insert the $vers distribution tape into ${REMOTE_TAPE_HOST}'s tape drive:"
+    else
+        echo "      Insert the $vers distribution tape into the tape drive:"
+    endif
+    echo ""
+    echo "                  login root"
+    echo "                  cd /usr/sbin"
+    if ($?ALIAS_REMOTETAPE) then
+        echo "                  mt -t $NRTAPE rew"
+        echo "                  mt -t $NRTAPE fsf 1"
+        echo "                  tar xvof $NRTAPE <filenames>"
+    else
+        echo "                  mt rew"
+        echo "                  mt fsf 1"
+        echo "                  tar xvo <filenames>"
+    endif
+    echo ""
+    echo "where <filenames> is one or more of quickmodel, quickpaint and kermit."
+    echo ""
+    echo "If you want to install the manual page for kermit, it will have to be extracted"
+    echo "into /usr/catman/u_man/cat1."
+    echo ""
+endif
+
+# Variables required for the installation of Full Color Publisher.
+
+set fcp_reqd_Mbspace = 3 # Megabytes
+set fcpdir = fcc
+set symlink_to_fcc = /usr/fcc
+
+unset installed_fcp
+
+#    Find all filesystems that have enough disk space for the FCP software.
+#    If none of the available filesystems have sufficient free disk space,
+#    inform the user of the situation and exit.
+
+@ fcp_reqd_kbspace = $fcp_reqd_Mbspace * 1024
+
+#    Find all local filesystems except the root filesystem
+
+set local_fsys = `$DF | awk '$2 == "efs" && $7 != "/" {print $7}'`
+
+unset fsystems
+
+#    If there are no local filesystems besides the root filesystem, the
+#    local file systems names array (local_fsys) will be null.
+#
+#    This situation would happen if the installer is running loadtape
+#    with no user filesystems mounted (i.e.: single user).
+
+if ($#local_fsys != 0) then
+
+#    Find the amount of free disk space available on each local filesystem:
+#
+#    All disk space information is specified in units of kilobytes.
+
+    set local_fsys_ds = ($local_fsys)
+    @ index = 1
+    foreach fsys ($local_fsys)
+        set local_fsys_ds[$index] = `$DF $fsys | awk '$2 == "efs"  {print $5}'`
+        @ index++
+    end
+
+#    Search through the list of local filesystems for a list of filesystems
+#    which have sufficient disk space to install the FCP software.
+
+    @ index = 1
+    foreach fsys_ds ($local_fsys_ds)
+        if ($fsys_ds > $fcp_reqd_kbspace) then
+            if ($?fsystems) then
+                set fsystems = ($fsystems $local_fsys[$index])
+            else
+                set fsystems = $local_fsys[$index]
+            endif
+        endif
+        @ index++
+    end
+endif
+
+if ($?fsystems) then
+    echo ""
+    echo ""
+    echo "There is sufficient disk space to install a demonstration cut of Full Color"
+    echo "Publisher. It will occupy approximately $fcp_reqd_Mbspace megabytes of disk space and will be"
+    echo "owned by $distname (owner of the $vers software)."
+    echo ""
+    echo -n "Do you wish to install Full Color Publisher? (yes/no): "
+    while (1)
+        set ans = $<
+        if ($ans !~ [nN][oO] && $ans !~ [yY][eE][sS]) then
+            echo -n "Please specify yes or no: "
+        else
+            break
+        endif
+    end
+    if ($ans =~ [yY][eE][sS]) then
+
+#    Determine the filesystem on which to install the FCP software:
+#
+#    If only one filesystem has sufficient free disk space, it is chosen by
+#    default; else inform the installer of the "the filesystems with sufficient
+#    disk space" and let them choose.
+
+        if ($#fsystems != 1) then
+            echo "The filesystems with sufficient disk space are:"
+
+getfcpfs:
+            echo ""
+            @ index = 1
+            while ($index <= $#fsystems)
+                echo $fsystems[$index] | sed "s/^/    /"
+                @ index++
+            end
+            echo ""
+            echo -n "Please enter your choice: "
+            set sftwfs = $<
+            @ index = 1
+            @ found = 0
+            while ($index <= $#fsystems && $found == 0)
+                if ($fsystems[$index] == $sftwfs) then
+                    @ found++
+                else
+                    @ index++
+                endif
+            end
+            if ($found == 0) then
+                echo "$sftwfs is not a valid choice. Please choose one of:"
+                goto getfcpfs
+            endif
+        else
+            set sftwfs = $fsystems
+            echo ""
+            echo "The only filesystem with sufficient disk space for Full Color Publisher is $sftwfs."
+        endif
+
+#    Once it has been determined on what filesystem the FCP software is to be
+#    installed ($sftwfs), ask the installer where the software should be
+#    installed on the filesystem.
+
+        echo ""
+        echo "Full Color Publisher will be installed in the $sftwfs filesystem in a directory"
+        echo "whose pathname ends with $fcpdir; for example $sftwfs/$fcpdir or $sftwfs/u/$fcpdir."
+
+#    Ask the installer if they wish to install the FCP software in
+#    /<filesys>/fcc, where /<filesys> is the filesystem specified by the
+#    installer ($sftwfs).
+#
+#    If they don't want to install the software in /<filesys>/fcc, ask them
+#    where they do want it.
+
+        set sftwdir = $sftwfs/$fcpdir
+        echo ""
+        echo -n "Do you wish to install Full Color Publisher in $sftwdir? (yes/no): "
+        
+        while (1)
+            set ans = $<
+            if ($ans !~ [yY][eE][sS] && $ans !~ [nN][oO]) then
+                echo -n "Please specify yes or no: "
+            else
+                break
+            endif
+        end
+        
+        if ($ans =~ [nN][oO]) then
+        
+getfcplocn:
+            unset bad_root bad_suffix
+            echo ""
+            echo -n "Where do you wish to install Full Color Publisher? "
+            set sftwdir = $<
+
+#    If the installer hits <RETURN> or the space bar a few times without
+#    entering any alphanumeric characters, sftwdir will be null. In this case,
+#    ask them to specify a valid location.
+#
+#    Without this check, the expr statement (next) complains about a syntax
+#    error.
+
+            if ($sftwdir == "") goto getfcplocn
+
+#    When the installer specifies a location for the FCP software, verify
+#    that:
+#
+#    - the directory is located in the filesystem that the installer approved
+#    - the name of the directory is fcc (i.e: /usr/fcc)
+#
+#    If any of these points are not met, loadtape warns the installer and
+#    asks them to specify a location which matches the criteria.
+#
+#    Assuming everything goes okay, the shell variable sftwdir will contain
+#    the pathname of the directory where the FCP software will be installed,
+#    pending installer approval.
+
+            set root_fs = `expr $sftwdir : '\(/[^/]*\).*'  \| $sftwdir`
+            if ($root_fs != $sftwfs) set bad_root
+            set suffix = $sftwdir:t
+            if ($suffix != $fcpdir) set bad_suffix
+            if ($?bad_root || $?bad_suffix) then
+                echo ""
+                echo ""
+                echo "$sftwdir is an invalid choice for the location of Full Color Publisher."
+                if ($?bad_root) then
+                    echo ""
+                    if ($#fsystems != 1) then
+                        echo "Since you have chosen to install the software on $sftwfs, you must specify a"
+                        echo "location on that filesystem."
+                    else
+                        echo "Since $sftwfs is the only filesystem with sufficient disk space, you must"
+                        echo "specify a location on that filesystem."
+                    endif
+                    goto getfcplocn
+                endif
+                if ($?bad_suffix) then
+                    echo ""
+                    echo "For the purpose of identification, please specify a location whose pathname"
+                    echo "ends with $fcpdir."
+                    goto getfcplocn
+                endif
+            endif
+        endif
+
+#    Once the pathname of the eventual location of the FCP software has been
+#    agreed upon($sftwdir), ask the installer if it is okay to continue with
+#    the installation. If they say yes, continue; else abort the installation.
+
+        echo ""
+        echo "Proceeding to install Full Color Publisher in $sftwdir."
+        echo -n "Continue with the installation? (yes/no): "
+        
+        while (1)
+            set ans = $<
+            if ($ans !~ [yY][eE][sS] && $ans !~ [nN][oO]) then
+                echo -n "Please specify yes or no: "
+            else
+                break
+            endif
+        end
+        if ($ans =~ [yY][eE][sS]) then
+ 
+#    Verify that the home directory for the FCP software does not exist. If
+#    it exists, inform the user of it's existence and how much disk space it
+#    occupies, then give them the option to remove it. If they say no, explain
+#    the situation and exit; else remove the file/directory. Note that running
+#    `du' on a file does not provide any disk space
+#    information and `ls -l' must be used instead.
+
+            if (-e $sftwdir) then
+                if (-d $sftwdir) then
+                    set fcc_sp = `$DU $sftwdir | awk '{print $1}'`
+                    set ftype = directory
+                else
+                    set fcc_sp = `ls -l $sftwdir | awk '{printf "%.2f", $5 / 1024}'`
+                    set ftype = file
+                endif
+                echo ""
+                echo "The $ftype $sftwdir exists and contains $fcc_sp kilobytes. It is"
+                echo "strongly recommended that this be removed and then replaced with the Full Color"
+                echo "Publisher software on this distribution tape."
+                echo ""
+                echo "If this $ftype is not removed (or renamed), Full Color Publisher cannot be"
+                echo "installed in the location that you specified."
+                echo ""
+                echo -n "Do you wish to remove $sftwdir ? (yes/no): "
+                while (1)
+                    set ans = $<
+                    if ($ans !~ [yY][eE][sS] && $ans !~ [nN][oO]) then
+                        echo -n "Please specify yes or no: "
+                    else
+                        break
+                    endif
+                end
+                if ($ans =~ [nN][oO]) then
+                    set errmsg1 = "$sftwdir must be removed (or renamed) for the installation to succeed."
+                    goto fcperr
+                endif
+                echo ""
+                echo "Removing $sftwdir."
+                rm -fr $sftwdir
+            endif
+
+#    If the eventual home of the FCP software is not /usr/fcc, attempt to form
+#    a symbolic link between the home of the FCP software and /usr/fcc
+#    (i.e: /usr/fcc -> /usr/u/fcc):
+#
+#    If /usr/fcc is a symbolic link and it's target is the home of the
+#    FCP software, the link is correct. 
+
+            set link_usr_fcc
+            if ($sftwdir == $symlink_to_fcc) then
+                unset link_usr_fcc
+            else if (-l $symlink_to_fcc) then
+                set target = `ls -l $symlink_to_fcc | awk '{print $11}'`
+                if ($target == $sftwdir) unset link_usr_fcc
+            endif
+     
+#    This code is executed if a symbolic link from /usr/fcc to the home of the
+#    FCP software does not exist:
+#
+#    If /usr/fcc exists, inform the user of it's existence and the disk space
+#    that it occupies, then give them the option to remove it. If they respond
+#    negatively, print an error message which explains the problem and exit;
+#    else remove /usr/fcc and form a symbolic link from /usr/fcc to the home
+#    of the FCP software.
+#
+#    The (-e <fname> || -l <fname>) is needed here due to a csh bug:
+#
+#        Let <fname> be a symbolic link to a non-existent file. If you test
+#        <fname> with "-e", it seems to do a stat() which fails because the
+#        target of the symlink (non-existent) does not exist. If you test
+#        <fname> with "-l", it does an lstat() which succeeds because lstat()
+#        examines the symlink and not the target of the symlink.
+    
+            if ($?link_usr_fcc) then
+                if (-e $symlink_to_fcc || -l $symlink_to_fcc) then
+                    echo ""
+                    if (-l $symlink_to_fcc) then
+    
+#    At this point, we know that /usr/fcc is a symbolic link whose target is
+#    not the home directory of the FCP software (as it should be). The
+#    code reveals the target of the symbolic link and instructs the user to
+#    dispose of it somehow or the installation will not continue.
+    
+                        echo "It has been determined that $symlink_to_fcc is a symbolic link to $target."
+    
+#    Have to enclose string in double quotes so that `$symlink_to_fcc' expands
+    
+                        echo -n "The purpose of $symlink_to_fcc"
+                        echo ' is to "point" to the latest version of Full Color'
+                        echo "Publisher that has been installed on this machine, thus it must be removed (or"
+                        echo "renamed) for the installation to continue."
+                    else
+    
+#    In this case, /usr/fcc is anything except a symbolic link (directory,
+#    file, <etc>), but this procedure requires that it be a symbolic link to the
+#    home directory of the Full Color Publisher software. Unlike the previous
+#    section of code, the amount of disk space occupied by /usr/fcc is computed
+#    and reported to the user. Note that running `du' on a file does not provide
+#    any disk space information and `ls -l' must be used instead.
+    
+                        if (-d $symlink_to_fcc) then
+                            set fcc_sp = `$DU $symlink_to_fcc | awk '{print $1}'`
+                            set ftype = directory
+                        else
+                            set fcc_sp = `ls -l $symlink_to_fcc | awk '{printf "%.2f",$5 / 1024}'`
+                            set ftype = file
+                        endif
+                        echo "The $ftype $symlink_to_fcc exists and contains $fcc_sp kilobytes. The purpose"
+            
+#    Have to enclose string in double quotes so that `$symlink_to_fcc' expands
+            
+                        echo -n "of $symlink_to_fcc"
+                        echo ' is to "point" to the latest version of Full Color Publisher that'
+                        echo "has been installed on this machine, thus it must be removed (or renamed)"
+                        echo "for the installation to continue."
+                    endif
+            
+                    echo ""
+                    echo -n "Do you wish to remove $symlink_to_fcc ? (yes/no): "
+                    while (1)
+                        set ans = $<
+                        if ($ans !~ [yY][eE][sS] && $ans !~ [nN][oO]) then
+                            echo -n "Please specify yes or no: "
+                        else
+                            break
+                        endif
+                    end
+                    if ($ans =~ [nN][oO]) then
+                        set errmssg1 = "$symlink_to_fcc must be removed (or renamed) for the installation to succeed."
+                        goto fcperr
+                    endif
+                    rm -fr $symlink_to_fcc
+                endif
+                ln -s $sftwdir $symlink_to_fcc
+                if ($status != 0) then
+                    set errmsg1 = "Cannot form symbolic link from $symlink_to_fcc to $sftwdir."
+                    goto fcperr
+                endif
+            endif
+    
+#    Since the FCP software will be owned (and is being installed) by the same
+#    person who owns the ALIAS V3.1 software, there is no need to validate
+#    the access to a remote tape drive (if it is being used) since this needed
+#    to be done before the ALIAS V3.1 software was installed.
+    
+#    If the home directory for the FCP software does not exist, create it
+#    and fix the permissions.
+    
+            if (! -d $sftwdir) then
+                echo ""
+                echo "Creating directory for Full Color Publisher."
+                mkdir -m 755 -p $sftwdir
+                if ($status != 0) then
+                    set errmsg1 = "Error creating Full Color Publisher directory ($sftwdir)."
+                    goto fcperr
+                endif
+                chown $distname.$owner_gid $sftwdir
+            endif
+            cd $sftwdir
+            echo ""
+            echo "Installing Full Color Publisher."
+            while (1)
+                echo ""
+                echo "Positioning the tape ..."
+                mt -t $NRTAPE rew
+                if ($status != 0) then
+                    echo ""
+                    echo "Error rewinding the tape."
+                    goto fcp_tape_err
+                endif
+                mt -t $NRTAPE fsf 4
+                if ($status != 0) then
+                    echo ""
+                    echo "Error advancing the tape to the Full Color Publisher software."
+                    goto fcp_tape_err
+                endif
+                echo ""
+                su $distname -c "tar xvof $NRTAPE"
+            
+#    If the Full Color Publisher software was installed successfully, set the
+#    installed_fcp variable (indicates success) and leave the loop.
+            
+                if ($status == 0) then
+                    set installed_fcp
+
+#    Full Color Publisher uses 3 path variables:
+#
+#        image_path
+#        page_path (also known as job_path)
+#        text_path
+#
+#    The values of these variables may be set from within fcp or
+#    from a `system.prm' file in the current directory. In a system.prm
+#    file, the value of page_path is specified by job_path. See pages 5-8
+#    of `Getting started with Full Color Publisher' for a description of
+#    these variables.
+#
+#    The default values and characteristics of the path variables are:
+#
+#	   Name	   |     Default          | Permissions
+#       -----------+----------------------+-----------------------
+#	image_path | /usr/fcc/demo/       | Read-Write for all
+#	 page_path | /usr/fcc/demo/pages/ | Read-Write for all
+#	 text_path | /usr/fcc/demo/text/  | Read-Write for all
+#
+#    Full Color Publisher will (attempt to) create the pathnames specified
+#    by the path variables even if they exist.
+#
+#    To simplify any problems caused by permissions, all files and directories
+#    in the FCP software are made read-write-executable for everyone. In order
+#    to avoid any permission problems, a users umask value should be zero when
+#    fcp is executed. This way, any files or directories created by fcp will
+#    be equally accessible by everyone.
+
+
+#    Make all directories read-write-examinable by all.
+#    Make all files read-write by all.
+#    Make fcp read-executable for all, writable for the owner.
+
+                    find $sftwdir -type d -exec chmod a+rwx {} \;
+                    find $sftwdir -type f -exec chmod a+rw {} \;
+                    chmod a+rx,u+w $sftwdir/fcp/fcp
+                    break
+                endif
+            
+fcp_tape_err:
+                echo ""
+                echo "It appears that there was a problem in reading the tape. You may have to"
+                echo "attempt it 2 or 3 times before you're finally successful."
+                echo ""
+                echo -n "Do you wish to try reading the tape again? (yes/no): "
+            
+                while (1)
+                    set ans = $<
+                    if ($ans !~ [yY][eE][sS] && $ans !~ [nN][oO]) then
+                        echo -n "Please specify yes or no: "
+                    else
+                        break
+                    endif
+                end
+                if ($ans =~ [nN][oO]) break
+            end
+        endif
+    endif
+else
+    echo ""
+    echo "There are no filesystems with sufficient disk space for Full Color Publisher."
+endif
+
+#    If the FCP software was not installed or an error occurred, instruct
+#    the installer how to install Full Color Publisher.
+
+if (! $?installed_fcp) then
+
+fcperr:
+    if ("$errmsg1" != "") then
+        echo ""
+        echo "There has been an error in the installation procedure ..."
+        echo "Please record the error message and contact Alias Assist."
+        echo "This situation must be corrected before Full Color Publisher can be installed."
+        echo ""
+        echo "The error encountered was:"
+        echo ""
+        echo $errmsg1
+        echo ""
+        echo "If you wish to install Full Color Publisher without the aid of loadtape, the"
+        echo "following commands may be used to do so:"
+    else
+        echo ""
+        echo "If you later decide to install Full Color Publisher, the following commands"
+        echo "may be used to do so:"
+    endif
+    echo ""
+    if ($?ALIAS_REMOTETAPE) then
+        echo "      Insert the $vers distribution tape into ${REMOTE_TAPE_HOST}'s tape drive:"
+    else
+        echo "      Insert the $vers distribution tape into the tape drive:"
+    endif
+    echo ""
+    echo "                  login root"
+    echo "                  mkdir -p <planned location of software>"
+    echo "                  chown $distname.$owner_gid <planned location of software>"
+    echo ""
+    echo "      If the <planned location of software> is not /usr/fcc, form a symbolic"
+    echo "      link to the home of the full color publisher software:"
+    echo ""
+    echo "                  ln -s <planned location of software> /usr/fcc"
+    echo ""
+    echo "      and then install the software:"
+    echo ""
+    echo "                  login $distname"
+    echo "                  cd /usr/fcc"
+    if ($?ALIAS_REMOTETAPE) then
+        echo "                  mt -t $NRTAPE rew"
+        echo "                  mt -t $NRTAPE fsf 4"
+        echo "                  tar xvof $NRTAPE"
+    else
+        echo "                  mt rew"
+        echo "                  mt fsf 4"
+        echo "                  tar xvo"
+    endif
+    echo "                  find /usr/fcc -follow -exec chmod 777 {} \;"
+    echo ""
+    echo "If you have any difficulty, contact Alias Assist."
+else
+    echo ""
+    echo "The Full Color Publisher software has been successfully installed."
+endif
+exit 0
+
+baderr:
+echo ""
+echo "There has been an error in the installation procedure ..."
+echo "Please record the error message and contact Alias Assist."
+echo "This situation must be corrected before the installation can continue."
+echo ""
+echo "The error encountered was:"
+echo ""
+echo $errmsg1
+echo $errmsg2
+echo ""
+foreach tmpfile ($TOC $DD_OUT $TAR_OUT $HOSTS_TMP $SAVED_EN)
+    if (-f $tmpfile) rm -f $tmpfile
+end
+echo "Rewinding tape ..."
+mt -t $NRTAPE rew
+exit 1
+
+userexit:
+echo ""
+echo "Ok. Installation has been aborted. You can restart the installation"
+echo "by running loadtape again."
+echo ""
+foreach tmpfile ($TOC $DD_OUT $TAR_OUT $HOSTS_TMP $SAVED_EN)
+    if (! $?tmpfile) continue
+    if (-f $tmpfile) rm -f $tmpfile
+end
+echo "Rewinding tape ..."
+
+#    This code is structured like this in case NRTAPE is not set before
+#    loadtape is interrupted.
+
+if ($?ALIAS_REMOTETAPE) then
+    mt -t $ALIAS_REMOTETAPE rew
+else
+    mt rew
+endif
+exit 1

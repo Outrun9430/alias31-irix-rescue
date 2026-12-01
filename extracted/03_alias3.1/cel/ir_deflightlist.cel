@@ -1,0 +1,271 @@
+Startcellfile
+
+window {
+	name = "ir_deflightlist";
+	loc = 1050, 325;
+	size = 235, 385;
+	displaymode = DOUBLE;
+	functionset = "cell_eventhandler",
+			CELLREDRAW;
+	functionset = "cell_draw_border",
+			CELLREDRAW;
+	functionset = "Ir_ed_do_modeling_refresh","M:refresh",
+			CELLMESSAGE;
+
+	cell {
+		name = "right";
+		loc	= 229, 6;
+		size	= 6, 358;
+		functionset	= "window_frame_redraw", 
+			CELLREDRAW;
+		functionset	= "window_move", CELLMOUSEDN, CELLMOUSEUP, CELLMOUSEMV;
+	}
+
+	cell {
+		name = "bottom";
+		loc	= 0, 0;
+		size	= 235, 6;
+		functionset	= "window_frame_redraw", 
+			CELLREDRAW;
+		functionset	= "window_move", CELLMOUSEDN, CELLMOUSEUP, CELLMOUSEMV;
+	}
+
+	cell {
+		name = "left";
+		loc	= 0, 6;
+		size	= 6, 358;
+		functionset	= "window_frame_redraw", 
+			CELLREDRAW;
+		functionset	= "window_move", CELLMOUSEDN, CELLMOUSEUP, CELLMOUSEMV;
+	}
+
+	cell {
+		name = "top";
+		loc	= 0, 364;
+		size	= 235, 21;
+		functionset	= "window_frame_redraw", 
+			CELLREDRAW;
+		functionset	= "window_move", CELLMOUSEDN, CELLMOUSEUP, CELLMOUSEMV;
+
+		cell {
+			name = "close";
+			loc	= 5, 2;
+			size	= 17, 17;
+			functionset	= "close_box","M:closed", 
+				CELLMESSAGE, CELLREDRAW, CELLENTER, CELLEXIT, 
+				CELLMOUSEUP, CELLCLOSE, CELLFREE;
+		}
+
+		cell {
+			name = "title";
+			loc	= 26, 3;
+			size	= 195, 16;
+			label	= 4, 3, "Default Light List";
+			functionset	= "cell_TITLEredraw", 
+				CELLREDRAW;
+			functionset	= "window_move", CELLMOUSEDN, CELLMOUSEUP, CELLMOUSEMV;
+		}
+	}
+
+	cell {
+		name = "defaultlights";
+		type = ED_SLIDER;
+		loc	= 8, 8;
+		size	= 219, 352;
+		label	= 35, 332, "Picklist";
+		functionset	= "cell_redraw", 
+			CELLREDRAW;
+
+		cell {
+			name = "list_parent";
+			loc	= 0, 42;
+			size	= 219, 284;
+			functionset	= "cell_redraw", 
+				CELLREDRAW;
+
+			cell {
+				name = "Component Scroll bar";
+				loc	= 0, 0;
+				size	= 24, 284;
+				functionset	= "cell_eventhandler","M:changevalue", 
+					CELLREDRAW;
+				functionset	= "cellslider_eh","%d p0 >0 < 100","M:changevalue", CELLMESSAGE, CELLOPEN, CELLCREATE, 
+					CELLFREE;
+
+				cell {
+					name = "bar";
+					loc	= 3, 29;
+					size	= 18, 252;
+					functionset	= "cell_HIGHredraw", 
+						CELLREDRAW;
+					functionset	= "cellsliderbar", CELLENTER, CELLEXIT, CELLMOUSEDN, 
+						CELLMOUSEUP, CELLMOUSEMV;
+
+					cell {
+						name = "marker";
+						loc	= 0, 64;
+						size	= 18, 21;
+						functionset	= "cellslidermarker", 
+							CELLREDRAW;
+						functionset	= "cellsliderbar", CELLENTER, CELLEXIT, CELLMOUSEDN, 
+							CELLMOUSEUP, CELLMOUSEMV;
+					}
+				}
+
+				cell {
+					name = "step down";
+					loc	= 3, 3;
+					size	= 18, 11;
+					functionset	= "slider_nudge_down", 
+						CELLREDRAW, CELLENTER, CELLEXIT, CELLMOUSEDN, 
+						CELLMOUSEUP, CELLMOUSEMV, CELLFOCUSON, CELLFOCUSOFF;
+				}
+
+				cell {
+					name = "step up";
+					loc	= 3, 15;
+					size	= 18, 12;
+					functionset	= "slider_nudge_up", 
+						CELLREDRAW, CELLENTER, CELLEXIT, CELLMOUSEDN, 
+						CELLMOUSEUP, CELLMOUSEMV, CELLFOCUSON, CELLFOCUSOFF;
+				}
+			}
+
+			cell {
+				name = "defaultlightlister";
+				type = ED_LISTER;
+				loc	= 26, 29;
+				size	= 190, 252;
+				functionset	= "IR_ed_adda_PickListManipulator", 
+					CELLOPEN;
+				functionset	= "IR_ed_dela_PickListManipulator", CELLCLOSE;
+				functionset	= "lister_attach_vertsbar","Component Scroll bar", CELLOPEN;
+				functionset	= "cell_lister_eh","0 1","M:changevalue", CELLMESSAGE, 
+					CELLCREATE, CELLFREE;
+				functionset	= "Ir_ed_LeafNameRedraw", CELLREDRAW;
+				functionset	= "Ir_ed_load_deflightlist", CELLOPEN;
+				functionset	= "Ir_ed_lister_autoupdate_pick","M:select", CELLMESSAGE;
+				functionset	= "Ir_ed_picklist_update_lister","M:update", 
+					CELLMESSAGE;
+				functionset	= "Ir_ed_update_selection","M:select", CELLMESSAGE;
+				functionset	= "Ir_ed_lister_compact","M:compact","M:sort", CELLMESSAGE;
+
+				cell {
+					name = "item";
+					loc	= 0, 231;
+					size	= 190, 21;
+					functionset	= "cell_continuous_button", 
+						CELLENTER, CELLEXIT, CELLMOUSEUP;
+					functionset	= "Ir_ed_LeafNameRedraw", CELLREDRAW;
+				}
+			}
+
+			cell {
+				name = "lister";
+				loc	= 26, 3;
+				size	= 190, 24;
+				label	= 5, 7, "Select";
+				functionset	= "IR_ed_adda_PickListManipulator", 
+					CELLOPEN;
+				functionset	= "IR_ed_dela_PickListManipulator", CELLCLOSE;
+				functionset	= "cell_redraw", CELLREDRAW;
+
+				cell {
+					name = "selects";
+					state = PICKED;
+					loc	= 144, 3;
+					size	= 43, 18;
+					label	= 18, 4, "0";
+					functionset	= "Ir_ed_update_selection", 
+						CELLREDRAW;
+					functionset	= "cell_BWredraw", CELLREDRAW;
+				}
+
+				cell {
+					name = "none";
+					loc	= 60, 3;
+					size	= 41, 18;
+					label	= 2, 4, "none";
+					functionset	= "cell_momentary_button", 
+						CELLREDRAW, CELLENTER, CELLEXIT, CELLMOUSEUP;
+					functionset	= "Ir_ed_lister_select", 
+						CELLMOUSEUP;
+				}
+
+				cell {
+					name = "all";
+					loc	= 102, 3;
+					size	= 41, 18;
+					label	= 8, 4, "all";
+					functionset	= "cell_momentary_button", 
+						CELLREDRAW, CELLENTER, CELLEXIT, CELLMOUSEUP;
+					functionset	= "Ir_ed_lister_select", 
+						CELLMOUSEUP;
+				}
+			}
+		}
+
+		cell {
+			name = "list_parent";
+			loc	= 6, 5;
+			size	= 207, 33;
+			functionset	= "IR_ed_adda_PickListManipulator", 
+				CELLOPEN;
+			functionset	= "IR_ed_dela_PickListManipulator", CELLCLOSE;
+			functionset	= "Ir_ed_LeafNameRedraw", CELLREDRAW;
+
+			cell {
+				name = "add";
+				loc	= 3, 3;
+				size	= 100, 27;
+				label	= 37, 9, "Add";
+				functionset	= "cell_momentary_button", 
+					CELLREDRAW, CELLENTER, CELLEXIT, CELLMOUSEUP;
+				functionset	= "Ir_ed_add_pick_to_deflister", 
+					CELLMOUSEUP;
+			}
+
+			cell {
+				name = "remove";
+				loc	= 104, 3;
+				size	= 100, 27;
+				label	= 25, 9, "Remove";
+				functionset	= "cell_momentary_button", 
+					CELLREDRAW, CELLENTER, CELLEXIT, CELLMOUSEUP;
+				functionset	= "Ir_ed_remove_defaultlight_selects","M:select", 
+					CELLMOUSEUP;
+			}
+		}
+
+		cell {
+			name = "update";
+			loc	= 154, 327;
+			size	= 63, 23;
+			label	= 6, 8, "update";
+			functionset	= "IR_ed_adda_PickListManipulator", 
+				CELLOPEN;
+			functionset	= "IR_ed_dela_PickListManipulator", CELLCLOSE;
+			functionset	= "cell_momentary_button", CELLENTER, CELLEXIT, 
+				CELLMOUSEUP;
+			functionset	= "cell_bevalredraw", CELLREDRAW;
+			functionset	= "Ir_ed_lister_update_pick","M:select", CELLMOUSEUP;
+		}
+
+		cell {
+			name = "auto";
+			state = PICKED;
+			loc	= 109, 327;
+			size	= 46, 23;
+			label	= 7, 7, "auto";
+			functionset	= "IR_ed_adda_PickListManipulator", 
+				CELLOPEN;
+			functionset	= "IR_ed_dela_PickListManipulator", CELLCLOSE;
+			functionset	= "cell_continuous_button", CELLREDRAW, CELLENTER, 
+				CELLEXIT, CELLMOUSEUP;
+			functionset	= "Ir_ed_tgl_update", CELLREDRAW;
+		}
+	}
+}
+
+
+Endcellfile

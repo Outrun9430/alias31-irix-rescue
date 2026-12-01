@@ -1,0 +1,434 @@
+#!/bin/sh
+#*****************************************************************************
+#                                                                            *
+#            Copyright (C) 1989, 1990, Alias Research, Inc.                  *
+#                                                                            *
+#    These coded instructions,  statements and  computer programs contain    *
+#    unpublished information proprietary to Alias Research, Inc.  and are    *
+#    protected by the Canadian and US Federal copyright law. They may not    *
+#    be disclosed to third parties  or copied  or duplicated, in whole or    *
+#    in part,  without the prior written consent of Alias Research,  Inc.    *
+#                                                                            *
+# Unpublished-rights reserved under the Copyright Laws of the United States. *
+#                                                                            *
+#****************************************************************************/
+#
+#	$Source: /nfs/repo/v/alias_src3.1/Utility/grab/RCS/acquire.sh,v $ $Revision: 1.8 $
+#	$Author: mark $ $Date: 91/05/01 15:31:47 $
+#
+
+#
+# This shell script gives a simple standalone interface to the
+# grab language for grabbing images from a video source or
+# grabbing sequences of images using an animation controller.
+#
+
+SCRIPT=/tmp/acquire.$$
+CONFIG=/tmp/acquire1.$$
+TEMP=/tmp/acquire2.$$
+VIDEO_IN_SYSTEMS=sys/install/video_in_systems
+
+#
+# should we have full pathname
+#
+GRAB=grab
+
+#
+# setup some traps
+#
+trap "rm -f $CONFIG $TEMP" 0
+trap "rm -f $SCRIPT; exit 1" 1 2 3 15
+
+PROGRAMNAME=`basename $0`
+
+#
+# Usage statement
+#
+USAGE="\
+                             a c q u i r e
+PURPOSE: Acquire images from some video input source and store them in
+         Alias format pix file(s). There are three forms of the acquire
+         command.
+USAGE:   $PROGRAMNAME [-V] [system options] -l [<image>] 
+         Place video input system in \"live\" mode and allow user to \"freeze\"
+         image and possibly store it in a pix file.
+USAGE:   $PROGRAMNAME [-V] [system options] -b# [-s# -e# -k# -n#] <image> 
+         Frame accurate grabbing from a VTR. This requires a suitable VTR
+         controller (ie. Lyon Lamb MiniVAS).
+USAGE:   $PROGRAMNAME [-V] [system options] <image>
+         Take the current image contained in the video input system and store
+         it in <image>.
+FLAGS:
+    -l      put device into \"live\" mode and allow user to \"freeze\" image
+    -b#     do frame accurate grabbing starting at frame number #
+    -s#     save first grabbed image into pixfile <image>.#
+    -e#     save last grabbed image into pixfile <image>.#
+    -k#     increment image number by # after every grab
+    -n#     grab every #'th frame
+    -V      give lots of status messages when acquiring
+    <image> place to store grabbed frame(s)
+SYSTEM OPTIONS:
+    -i      interactively select a video input system
+    -f<key> use the video input facility that contains the keyword <key>
+    -g<str> set desired grab device to <str>
+    -c<str> set desired control device to <str>
+    -m<str> set desired host machine used for acquiring to <str>
+NOTE: The desired video input system has to be contained in the
+      configuration file \"$VIDEO_IN_SYSTEMS\". If more than
+      one system matches the criterion specified by any -f, -g, -c
+      or -m options, they will be presented to the user, who can then
+      decide which system they would like to use. If the -i option
+      is specified, all systems are listed and the user can select
+      the one they want to use. If none of these options (-f,-g,-c,-m 
+      or -i) are specified, the default video input system will be used.
+      The default video input system is the first system specified
+      in the \"$VIDEO_IN_SYSTEMS\" configuration file."
+
+#
+# do they want help?
+#
+if [ -z "$1" -o "$1" = "-" ]
+then
+	IFS='' ; echo $USAGE
+	exit 0
+fi
+
+#
+# setup the rest of the defaults
+#
+interactive=
+grabdevice=
+controldevice=
+hostmachine=
+facility=					# search VIDEO_IN_SYSTEMS for a match
+begin=""					# where to start grabbing
+startimage=1				# starting image number 
+endimage=""					# ending image number
+skipimage=1					# increment image number by this after every grab 
+framestoskip=1				# frames to skip after every grab
+imagefile=""				# image file, nothing by default
+verbose="quiet"				# do we spit out status messages
+livemode="no"
+
+#
+# parse any options that were passed in
+#
+while getopts Db:s:e:k:n:Vlif:g:c:m: arg
+do
+	case $arg in
+	D)	GRAB=cat ;;			# just dump generated script
+	i)	facility=.*			# allow user to select from all video systems
+		interactive=true ;;
+	f)	facility="$OPTARG" ;;
+	g)	grabdevice="$OPTARG" ;;
+	c)	controldevice="$OPTARG" ;;
+	m)	hostmachine="$OPTARG" ;;
+	b)	begin=$OPTARG ;;
+	s)	startimage=$OPTARG ;;
+	e)	endimage=$OPTARG ;;
+	k)	skipimage=$OPTARG ;;
+	n)  framestoskip=$OPTARG ;;
+	l)  livemode="yes" ;;
+	V)	verbose="verbose" ;;
+	\?)	IFS='' ; echo $USAGE
+		exit 1 ;;
+	esac
+done
+
+#
+# shift past all the options
+#
+shift `expr $OPTIND - 1`
+
+if [ $# -gt 1 ]
+then
+	IFS='' ; echo $USAGE
+	exit 1
+elif [ $# -eq 1 ]
+then
+	imagefile=$1
+fi
+
+#
+# check for improper combination of options
+#
+if [ "$livemode" = "yes" -a -n "$begin" ]
+then
+	echo "$PROGRAMNAME: can't combine -l option with frame accurate grabbing"
+	exit 1
+fi
+if [ -n "$begin" -a -z "$imagefile" ]
+then
+	echo "$PROGRAMNAME: image file needed with frame accurate grabbing"
+	exit 1
+fi
+
+#
+# valid entries for grabdevice, controldevice and host are contained in
+# VIDEO_IN_SYSTEMS configuration file
+#
+# Check for the existence of:
+#
+#	a) `get_alias_variable ALIAS_VIDEO_IN_SYSTEMS`
+#	b) $ALIAS_LOCATION/sys/install/video_in_systems
+#	c) /usr/alias/sys/install/video_in_systems
+#
+# We use the first one found.
+
+configfile=
+if [ -x /usr/alias/bin/get_alias_variable ] && \
+   temp=`get_alias_variable ALIAS_VIDEO_IN_SYSTEMS`
+then
+	configfile=$temp
+elif [ -n "$ALIAS_LOCATION" -a -r $ALIAS_LOCATION/$VIDEO_IN_SYSTEMS ]
+then
+	configfile=$ALIAS_LOCATION/$VIDEO_IN_SYSTEMS
+elif [ -r /usr/alias -a -r /usr/alias/$VIDEO_IN_SYSTEMS ]
+then
+	configfile=/usr/alias/$VIDEO_IN_SYSTEMS
+fi
+
+if [ -z "$configfile" ]
+then
+	cat <<- EOF
+	$PROGRAMNAME: couldn't find "$VIDEO_IN_SYSTEMS" file!
+	$PROGRAMNAME: make sure ALIAS_LOCATION environment variable is set.
+	EOF
+	exit 1
+fi
+
+#
+# strip all comments and blank lines out of config file
+#
+sed -e '/^#/d' -e '/^[ 	]*$/d'  $configfile > $CONFIG
+
+#
+# if user specified nothing about devices, just give them default
+#
+if [ -z "$grabdevice" -a -z "$controldevice" -a -z "$hostmachine" -a \
+	 -z "$facility" ]
+then
+	#
+	# the null arg is there in case the sed command doesn't
+	# generate anything
+	#
+	set "" `sed -n 1p $CONFIG` ; shift 1
+	if [ $# -lt 3 ]
+	then
+		echo $PROGRAMNAME: No default video input system in \
+			\"$VIDEO_IN_SYSTEMS\"!
+		exit 1
+	fi
+else
+	#
+	# search through config file for matches to what the user requested
+	#
+	selected=`egrep -i "$facility" $CONFIG | \
+	egrep -i '^[ 	]*'$grabdevice'[ 	]*'$controldevice'[ 	]*'$hostmachine | \
+	tee $TEMP | wc -l`
+	
+	if [ $selected -eq 0 ]
+	then
+		if [ "$interactive" ]
+		then
+			echo $PROGRAMNAME: There are no video input systems in \
+				\"$VIDEO_IN_SYSTEMS\"!
+		else
+			cat <<- EOF
+$PROGRAMNAME: There are no video input systems that match your specifications.
+$PROGRAMNAME: Try the -i option to see the available video input systems.
+			EOF
+		fi
+		exit 1
+	fi
+
+	#
+	# if there was more than one match or if the user wants to interactively
+	# select the video system, ask the user which one they want
+	#
+	if [ $selected -gt 1 -o "$interactive" ]
+	then
+		#
+		# Ask user which video system they want to use
+		# - sorry about the " and ' contortions in the awk script, they are
+		#   needed to get the shell variables into the awk script
+		#
+		awk '
+BEGIN	{
+			n=1 
+			if ( length("'"$interactive"'") > 0 )
+				ps="available"
+			else
+				ps="matching your specification(s)"
+			s='"$selected"'
+			if ( s > 1 )
+				printf "There are %d video input systems %s:\n\n", s, ps
+			else
+				printf "There is %d video input system %s:\n\n", s, ps
+		}
+		{
+			printf "%d) ", n++
+			if ( NF > 3 ) {
+				for ( i = 4; i <= NF; i++ )
+					printf "%s ", $i
+				printf "\n"
+			} else {
+				printf "grab device \"%s\" and control device \"%s\" ",$1,$2
+				printf "on host \"%s\"\n",$3
+			}
+		}
+END		{
+			printf "\n%s\n%s\n\n", \
+"To select a video input system, type the associated number and press return.", \
+"Pressing return without typing a number will cancel the acquire."
+		} ' $TEMP
+
+		echo "What video input system would you like to use? \c"
+		read selected
+	fi
+
+	#
+	# extract the selected system from the configuration file
+	#
+	if [ -n "$selected" ]
+	then
+		#
+		# did they enter a number?
+		#
+		if expr $selected : '[0-9][0-9]*' > /dev/null 2>&1
+		then
+			#
+			# the null arg is there in case the sed command doesn't
+			# generate anything
+			#
+			set "" `sed -n ${selected}p $TEMP` ; shift 1
+		else
+			echo $PROGRAMNAME: Numbers are the only valid response!
+			exit 1
+		fi
+	else
+		exit 0
+	fi
+fi
+
+#
+# if there is a valid system, set up variables.
+#
+if [ $# -ge 3 ]
+then
+	grabdevice=$1
+	controldevice=$2
+	hostmachine=$3
+	shift 3
+	description="$*"
+else
+	echo $PROGRAMNAME: An invalid video input system was specified.
+	exit 1
+fi
+
+if [ $verbose = "verbose" ]
+then
+	if [ -n "$description" ]
+	then
+		echo Using: $description
+	else
+		echo Using: grab device \"$grabdevice\" and control device \"$controldevice\" on host \"$hostmachine\"
+	fi
+fi
+
+#
+# generate grab instructions to do the work
+# there are 3 cases:
+# 1) the livemode flag was supplied in which case the frame grabber is placed
+#    in live mode and we wait for a carriage return from the user to tell us
+#    when to freeze the image. If an image file was specified save the image
+#    there.
+# 2) a place to start frame grabbing was specifed in which case we will
+#    start frame accurate grabbing from the control device
+# 3) just a image filename is passed, in this case whatever is in the frame
+#    grabber is saved into the image file
+#
+if [ "$livemode" = "yes" ]
+then
+	#
+	# create a subshell which feeds commands to GRAB through a pipe
+	#
+	(
+	/bin/cat <<- EOF
+	$verbose
+	grab_device $grabdevice
+	control_device $controldevice
+	host $hostmachine
+
+	grab
+	EOF
+
+	#
+	# we should be in live mode now, setup for freeze
+	#
+	if [ -n "$imagefile" ]
+	then
+		echo "grab $imagefile now\c"
+	else
+		echo "grab\c"
+	fi
+
+	#
+	# send message to stderr and wait for user to hit return
+	#
+	echo "Hit return key when you want to freeze the image \c" 1>&2
+	read something
+
+	echo ""		# active the freeze command built earlier
+	) | $GRAB
+
+	exit $?
+elif [ -n "$begin" -o -n "$imagefile" ]
+then
+	/bin/cat > $SCRIPT <<- EOF
+	$verbose
+	grab_device $grabdevice
+	control_device $controldevice
+	host $hostmachine
+	EOF
+
+	#
+	# check if we want frame accurate grabbing
+	#
+	if [ -n "$begin" ]
+	then
+		#
+		# make default endimage if it wasn't specified
+		#
+		if [ -z "$endimage" ]
+		then
+			endimage=$startimage
+		fi
+
+		#
+		# grab the sequence of frames
+		#
+		echo grab $imagefile $startimage,$endimage,$skipimage \
+		$framestoskip $begin >> $SCRIPT
+	else
+		#
+		# just grab whatever is in frame buffer
+		#
+		echo grab $imagefile current >> $SCRIPT
+	fi
+
+	#
+	# now feed our script into the GRAB program
+	#
+	if $GRAB < $SCRIPT
+	then
+		/bin/rm $SCRIPT
+		exit 0
+	else
+		echo "$GRAB failed. The generated script is in \"$SCRIPT\"."
+		exit 1
+	fi
+else
+	IFS='' ; echo $USAGE
+	exit 1
+fi

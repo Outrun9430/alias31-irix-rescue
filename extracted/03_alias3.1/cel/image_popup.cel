@@ -1,0 +1,33 @@
+Startcellfile
+
+window {
+	name = "image_popup";
+	loc = 439, 311;
+	size = 82, 45;
+	displaymode = POP;
+
+	cell {
+		name = "show";
+		type = ED_POPUPENTRY;
+		loc	= 0, 22;
+		size	= 82, 23;
+		label	= 23, 7, "Show";
+		functionset	= "popup_eventhandler", 
+			CELLREDRAW, CELLENTER, CELLEXIT, CELLMOUSEUP, 
+			CELLFOCUSON, CELLFOCUSOFF;
+	}
+
+	cell {
+		name = "browse";
+		type = ED_POPUPENTRY;
+		loc	= 0, 0;
+		size	= 82, 23;
+		label	= 14, 7, "Browse";
+		functionset	= "popup_eventhandler", 
+			CELLREDRAW, CELLENTER, CELLEXIT, CELLMOUSEUP, 
+			CELLFOCUSON, CELLFOCUSOFF;
+	}
+}
+
+
+Endcellfile

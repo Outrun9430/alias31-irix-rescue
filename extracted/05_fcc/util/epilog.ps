@@ -1,0 +1,74 @@
+%% Begin Epilog
+
+grestore
+
+0 setgray
+0.25 setlinewidth
+
+-20 page_len_y 2 div RegiMark % Left
+page_len_x 20 add page_len_y 2 div RegiMark % Right
+page_len_x 2 div -20 RegiMark % Bottom
+page_len_x 2 div page_len_y 20 add RegiMark % Top
+
+CropMarkLL
+page_len_x 0          CropMarkLR 
+0 page_len_y          CropMarkUL 
+page_len_x page_len_y CropMarkUR 
+
+/Colors_location { 0.0 inch -0.6 inch } def
+/Filename_location { 0.0 inch -0.75 inch } def
+/Title_location { 0.0 inch -0.9 inch } def
+/Colors_size 10 def
+
+cyn_sep
+{
+/Helvetica-Bold findfont Colors_size scalefont setfont
+Colors_location moveto
+(CYAN) show
+}
+if
+
+mag_sep
+{
+/Helvetica-Bold findfont Colors_size scalefont setfont
+Colors_location moveto
+(CYAN ) stringwidth rmoveto
+% 5.975 inch -0.5 inch moveto
+(MAGENTA) show
+}
+if
+
+yel_sep
+{
+/Helvetica-Bold findfont Colors_size scalefont setfont
+Colors_location moveto
+(CYAN MAGENTA ) stringwidth rmoveto
+% 5.1 inch -0.5 inch moveto
+(YELLOW) show
+}
+if
+
+blk_sep
+{
+/Helvetica-Bold findfont Colors_size scalefont setfont
+Colors_location moveto
+(CYAN MAGENTA YELLOW ) stringwidth rmoveto
+(BLACK) show
+}
+if
+
+title_sep
+{
+/Helvetica findfont 10 scalefont setfont
+Title_location moveto
+title_str show
+Filename_location moveto
+filename_str show
+}
+if
+
+grestore
+
+showpage
+
+%% End Epilog

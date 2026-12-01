@@ -1,0 +1,55 @@
+Startcellfile
+
+window {
+	name = "alias_popup";
+	loc = 676, 581;
+	size = 97, 128;
+	displaymode = POP;
+
+	cell {
+		name = "redraw";
+		type = ED_POPUPENTRY;
+		loc	= 0, 0;
+		size	= 97, 32;
+		label	= 26, 9, "Redraw";
+		id = 4;
+		functionset	= "popup_eventhandler", 
+			CELLREDRAW, CELLENTER, CELLEXIT, CELLMOUSEUP;
+	}
+
+	cell {
+		name = "push";
+		type = ED_POPUPENTRY;
+		loc	= 0, 64;
+		size	= 97, 32;
+		label	= 30, 9, "Push";
+		id = 2;
+		functionset	= "popup_eventhandler", 
+			CELLREDRAW, CELLENTER, CELLEXIT, CELLMOUSEUP;
+	}
+
+	cell {
+		name = "pop";
+		type = ED_POPUPENTRY;
+		loc	= 0, 96;
+		size	= 97, 32;
+		label	= 35, 9, "Pop";
+		id = 1;
+		functionset	= "popup_eventhandler", 
+			CELLREDRAW, CELLENTER, CELLEXIT, CELLMOUSEUP;
+	}
+
+	cell {
+		name = "stow";
+		type = ED_POPUPENTRY;
+		loc	= 0, 32;
+		size	= 97, 32;
+		label	= 30, 9, "Stow";
+		id = 3;
+		functionset	= "popup_eventhandler", 
+			CELLREDRAW, CELLENTER, CELLEXIT, CELLMOUSEUP;
+	}
+}
+
+
+Endcellfile

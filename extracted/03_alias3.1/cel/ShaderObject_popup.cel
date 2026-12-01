@@ -1,0 +1,46 @@
+Startcellfile
+
+window {
+	name = "ShaderObject_popup.cel";
+	loc = 849, 331;
+	size = 77, 67;
+	displaymode = POP;
+    functionset = "white_popups",
+            CELLOPEN;
+	cell {
+		name = "new";
+		type = ED_POPUPENTRY;
+		state = PICKED;
+		loc	= 0, 0;
+		size	= 77, 23;
+		label	= 10, 6, "Replace";
+		functionset	= "popup_eventhandler", 
+			CELLREDRAW, CELLENTER, CELLEXIT, CELLMOUSEUP, 
+			CELLFOCUSON, CELLFOCUSOFF;
+	}
+
+	cell {
+		name = "edit";
+		type = ED_POPUPENTRY;
+		loc	= 0, 22;
+		size	= 77, 23;
+		label	= 14, 6, "Append";
+		functionset	= "popup_eventhandler", 
+			CELLREDRAW, CELLENTER, CELLEXIT, CELLMOUSEUP, 
+			CELLFOCUSON, CELLFOCUSOFF;
+	}
+
+	cell {
+		name = "browse";
+		type = ED_POPUPENTRY;
+		loc	= 0, 44;
+		size	= 77, 23;
+		label	= 14, 6, "Remove";
+		functionset	= "popup_eventhandler", 
+			CELLREDRAW, CELLENTER, CELLEXIT, CELLMOUSEUP, 
+			CELLFOCUSON, CELLFOCUSOFF;
+	}
+}
+
+
+Endcellfile

@@ -1,0 +1,181 @@
+Startcellfile
+
+window {
+	name = "ShaderBrowser";
+	loc = 723, 631;
+	size = 393, 365;
+	displaymode = RGBSINGLE;
+	functionset = "cell_redraw",
+			CELLREDRAW;
+
+	cell {
+		name = "right";
+		loc	= 388, 6;
+		size	= 5, 337;
+		functionset	= "window_frame_redraw", 
+			CELLREDRAW;
+		functionset	= "window_move", CELLMOUSEDN, CELLMOUSEUP, CELLMOUSEMV;
+	}
+
+	cell {
+		name = "bottom";
+		loc	= 0, 0;
+		size	= 393, 6;
+		functionset	= "window_frame_redraw", 
+			CELLREDRAW;
+		functionset	= "window_move", CELLMOUSEDN, CELLMOUSEUP, CELLMOUSEMV;
+	}
+
+	cell {
+		name = "left";
+		loc	= 0, 6;
+		size	= 5, 337;
+		functionset	= "window_frame_redraw", 
+			CELLREDRAW;
+		functionset	= "window_move", CELLMOUSEDN, CELLMOUSEUP, CELLMOUSEMV;
+	}
+
+	cell {
+		name = "top";
+		loc	= 0, 343;
+		size	= 393, 22;
+		functionset	= "window_frame_redraw", 
+			CELLREDRAW;
+		functionset	= "window_move", CELLMOUSEDN, CELLMOUSEUP, CELLMOUSEMV;
+
+		cell {
+			name = "(null)";
+			loc	= 32, 2;
+			size	= 184, 18;
+			label	= 6, 3, "Predef Shader Files";
+			functionset	= "cell_TITLEredraw", 
+				CELLREDRAW;
+			functionset	= "window_move", CELLMOUSEDN, CELLMOUSEUP, CELLMOUSEMV;
+		}
+
+		cell {
+			name = "(null)";
+			loc	= 4, 3;
+			size	= 17, 16;
+			functionset	= "close_box","M:closed", 
+				CELLMESSAGE, CELLREDRAW, CELLENTER, CELLEXIT, 
+				CELLMOUSEUP, CELLCLOSE, CELLFREE;
+		}
+	}
+
+	cell {
+		name = "alllist";
+		loc	= 9, 9;
+		size	= 376, 331;
+		functionset	= "cell_eventhandler", 
+			CELLREDRAW;
+
+		cell {
+			name = "List area";
+			type = ED_LISTER;
+			loc	= 36, 36;
+			size	= 338, 295;
+			functionset	= "cell_lister_eh","0 3","M:changevalue", 
+				CELLMESSAGE, CELLCREATE, CELLFREE;
+			functionset	= "init_shader_browser", CELLOPEN;
+			functionset	= "lister_attach_vertsbar","vslid", 
+				CELLOPEN;
+			functionset	= "cell_HIGHredraw", CELLREDRAW;
+
+			cell {
+				name = "list item";
+				loc	= 0, 197;
+				size	= 109, 98;
+				functionset	= "predef_shader_ball_draw", 
+					CELLREDRAW, CELLENTER, CELLEXIT, CELLMOUSEUP;
+			}
+		}
+
+		cell {
+			name = "vslid";
+			type = ED_SLIDER;
+			loc	= 1, 36;
+			size	= 37, 295;
+			functionset	= "cellslider_eh","%d > 0 < 1","M:changevalue", 
+				CELLMESSAGE, CELLOPEN, CELLCREATE, CELLFREE;
+			functionset	= "cell_redraw", 
+				CELLREDRAW;
+
+			cell {
+				name = "bar";
+				type = ED_SLIDERBAR;
+				loc	= 4, 41;
+				size	= 26, 251;
+				functionset	= "cell_HIGHredraw", 
+					CELLREDRAW;
+				functionset	= "cellsliderbar", CELLENTER, CELLEXIT, CELLMOUSEDN, 
+					CELLMOUSEUP, CELLMOUSEMV;
+
+				cell {
+					name = "marker";
+					type = ED_SLIDERMARKER;
+					loc	= 1, 3;
+					size	= 24, 38;
+					functionset	= "cellslidermarker", 
+						CELLREDRAW;
+					functionset	= "cellsliderbar", CELLENTER, CELLEXIT, CELLMOUSEDN, 
+						CELLMOUSEUP, CELLMOUSEMV;
+				}
+			}
+
+			cell {
+				name = "step down";
+				loc	= 5, 4;
+				size	= 24, 14;
+				functionset	= "slider_nudge_down", 
+					CELLREDRAW, CELLENTER, CELLEXIT, CELLMOUSEDN, 
+					CELLMOUSEUP, CELLMOUSEMV, CELLFOCUSON, CELLFOCUSOFF;
+			}
+
+			cell {
+				name = "step up";
+				loc	= 5, 21;
+				size	= 24, 15;
+				functionset	= "slider_nudge_up", 
+					CELLREDRAW, CELLENTER, CELLEXIT, CELLMOUSEDN, 
+					CELLMOUSEUP, CELLMOUSEMV, CELLFOCUSON, CELLFOCUSOFF;
+			}
+		}
+
+		cell {
+			name = "vslid";
+			loc	= 4, 3;
+			size	= 109, 30;
+			label	= 22, 10, "Delete";
+			functionset	= "cell_momentary_button", 
+				CELLREDRAW, CELLENTER, CELLEXIT, CELLMOUSEUP;
+			functionset	= "predef_delete_shader", 
+				CELLMOUSEUP;
+		}
+
+		cell {
+			name = "vslid";
+			loc	= 245, 3;
+			size	= 126, 30;
+			label	= 45, 9, "Edit";
+			functionset	= "cell_momentary_button", 
+				CELLREDRAW, CELLENTER, CELLEXIT, CELLMOUSEUP;
+			functionset	= "predef_edit_shader", 
+				CELLMOUSEUP;
+		}
+
+		cell {
+			name = "vslid";
+			loc	= 117, 3;
+			size	= 124, 30;
+			label	= 33, 10, "Assign";
+			functionset	= "cell_momentary_button", 
+				CELLREDRAW, CELLENTER, CELLEXIT, CELLMOUSEUP;
+			functionset	= "predef_assign_shader", 
+				CELLMOUSEUP;
+		}
+	}
+}
+
+
+Endcellfile

@@ -1,0 +1,9 @@
+{
+  "gxemul": 1,
+  "name": "Personal IRIS 4D/20 - Alias 3.1 test",
+  "machine": { "type": "sgi", "model": "ip6", "memory_mb": 16 },
+  "boot": { "prom_emulation": false, "rom": "ip6prom.bin", "nvram": "nvram.bin" },
+  "drives": [ { "file": "irix.img", "kind": "disk", "id": 1 },
+              { "file": "eoe1.tap", "kind": "tape", "id": 7 } ],
+  "display": { "enabled": true }
+}

@@ -1,0 +1,249 @@
+Startcellfile
+
+window {
+	name = "shaders_objects";
+	loc = 535, 749;
+	size = 199, 245;
+	displaymode = DOUBLE;
+	functionset = "window_clear",
+			CELLREDRAW;
+	functionset = "cell_redraw",
+			CELLREDRAW;
+
+	cell {
+		name = "right";
+		loc	= 194, 6;
+		size	= 5, 218;
+		functionset	= "window_frame_redraw", 
+			CELLREDRAW;
+		functionset	= "window_move", CELLMOUSEDN, CELLMOUSEUP, CELLMOUSEMV;
+	}
+
+	cell {
+		name = "bottom";
+		loc	= 0, 0;
+		size	= 199, 6;
+		functionset	= "window_frame_redraw", 
+			CELLREDRAW;
+		functionset	= "window_move", CELLMOUSEDN, CELLMOUSEUP, CELLMOUSEMV;
+	}
+
+	cell {
+		name = "left";
+		loc	= 0, 6;
+		size	= 5, 218;
+		functionset	= "window_frame_redraw", 
+			CELLREDRAW;
+		functionset	= "window_move", CELLMOUSEDN, CELLMOUSEUP, CELLMOUSEMV;
+	}
+
+	cell {
+		name = "top";
+		loc	= 0, 224;
+		size	= 199, 21;
+		functionset	= "window_frame_redraw", 
+			CELLREDRAW;
+		functionset	= "window_move", CELLMOUSEDN, CELLMOUSEUP, CELLMOUSEMV;
+
+		cell {
+			name = "(null)";
+			loc	= 124, 2;
+			size	= 73, 18;
+			label	= 0, 4, ":objects";
+			functionset	= "cell_TITLEredraw", 
+				CELLREDRAW;
+			functionset	= "window_move", CELLMOUSEDN, CELLMOUSEUP, CELLMOUSEMV;
+		}
+
+		cell {
+			name = "(null)";
+			loc	= 5, 2;
+			size	= 17, 17;
+			functionset	= "close_box","M:closed", 
+				CELLMESSAGE, CELLREDRAW, CELLENTER, CELLEXIT, 
+				CELLMOUSEUP, CELLCLOSE, CELLFREE;
+		}
+
+		cell {
+			name = "(null)";
+			loc	= 21, 2;
+			size	= 103, 17;
+			functionset	= "invoker_label_draw", 
+				CELLREDRAW;
+			functionset	= "window_move", CELLMOUSEDN, CELLMOUSEUP, CELLMOUSEMV;
+		}
+	}
+
+	cell {
+		name = "outval";
+		loc	= 8, 8;
+		size	= 183, 214;
+		functionset	= "shaders_objects_eh","M:select", 
+			CELLMESSAGE;
+		functionset	= "cell_redraw", CELLREDRAW;
+
+		cell {
+			name = "equal list";
+			loc	= 62, 0;
+			size	= 34, 21;
+			label	= 13, 6, "=";
+			functionset	= "IR_ed_adda_PickListManipulator", 
+				CELLOPEN;
+			functionset	= "IR_ed_dela_PickListManipulator", CELLCLOSE;
+			functionset	= "cell_momentary_button", CELLREDRAW, CELLENTER, 
+				CELLMOUSEUP;
+		}
+
+		cell {
+			name = "List area";
+			loc	= 28, 88;
+			size	= 152, 124;
+			functionset	= "text_lister_eh","M:changevalue", 
+				CELLMESSAGE, CELLREDRAW, CELLEXIT, CELLMOUSEDN, 
+				CELLMOUSEUP, CELLMOUSEMV, CELLCREATE, CELLFREE;
+			functionset	= "attach_shaders_objects", CELLOPEN, 
+				CELLCLOSE;
+			functionset	= "text_lister_attach_sbar","Scroll bar", CELLOPEN;
+		}
+
+		cell {
+			name = "Scroll bar";
+			loc	= 1, 62;
+			size	= 24, 151;
+			functionset	= "cell_eventhandler","M:changevalue", 
+				CELLREDRAW;
+			functionset	= "cellslider_eh","%d p0 >0 < 100","M:changevalue", CELLMESSAGE, CELLOPEN, CELLCREATE, 
+				CELLFREE;
+
+			cell {
+				name = "bar";
+				loc	= 3, 28;
+				size	= 18, 120;
+				functionset	= "cell_HIGHredraw", 
+					CELLREDRAW;
+				functionset	= "cellsliderbar", CELLENTER, CELLEXIT, CELLMOUSEDN, 
+					CELLMOUSEUP, CELLMOUSEMV;
+
+				cell {
+					name = "marker";
+					loc	= 0, 64;
+					size	= 18, 21;
+					functionset	= "cellslidermarker", 
+						CELLREDRAW;
+					functionset	= "cellsliderbar", CELLENTER, CELLEXIT, CELLMOUSEDN, 
+						CELLMOUSEUP, CELLMOUSEMV;
+				}
+			}
+
+			cell {
+				name = "step down";
+				loc	= 2, 2;
+				size	= 20, 11;
+				functionset	= "slider_nudge_down", 
+					CELLREDRAW, CELLENTER, CELLEXIT, CELLMOUSEDN, 
+					CELLMOUSEUP, CELLMOUSEMV, CELLFOCUSON, CELLFOCUSOFF;
+			}
+
+			cell {
+				name = "step up";
+				loc	= 2, 14;
+				size	= 20, 12;
+				functionset	= "slider_nudge_up", 
+					CELLREDRAW, CELLENTER, CELLEXIT, CELLMOUSEDN, 
+					CELLMOUSEUP, CELLMOUSEMV, CELLFOCUSON, CELLFOCUSOFF;
+			}
+		}
+
+		cell {
+			name = "selection";
+			state = PICKED;
+			loc	= 28, 62;
+			size	= 151, 23;
+			functionset	= "cell_redraw", 
+				CELLREDRAW;
+		}
+
+		cell {
+			name = "plus list";
+			loc	= 0, 0;
+			size	= 32, 21;
+			label	= 11, 6, "+";
+			functionset	= "IR_ed_adda_PickListManipulator", 
+				CELLOPEN;
+			functionset	= "IR_ed_dela_PickListManipulator", CELLCLOSE;
+			functionset	= "cell_momentary_button", CELLREDRAW, CELLENTER, 
+				CELLEXIT, CELLMOUSEUP;
+		}
+
+		cell {
+			name = "minus list";
+			loc	= 31, 0;
+			size	= 32, 21;
+			label	= 12, 6, "-";
+			functionset	= "IR_ed_adda_PickListManipulator", 
+				CELLOPEN;
+			functionset	= "IR_ed_dela_PickListManipulator", CELLCLOSE;
+			functionset	= "cell_momentary_button", CELLREDRAW, CELLENTER, 
+				CELLEXIT, CELLMOUSEUP;
+		}
+
+		cell {
+			name = "equal obj";
+			loc	= 62, 20;
+			size	= 34, 21;
+			label	= 13, 6, "=";
+			functionset	= "IR_ed_adda_PickListManipulator", 
+				CELLOPEN;
+			functionset	= "IR_ed_dela_PickListManipulator", CELLCLOSE;
+			functionset	= "cell_momentary_button", CELLREDRAW, CELLENTER, 
+				CELLEXIT, CELLMOUSEUP;
+		}
+
+		cell {
+			name = "minus obj";
+			loc	= 31, 20;
+			size	= 32, 21;
+			label	= 12, 6, "-";
+			functionset	= "IR_ed_adda_PickListManipulator", 
+				CELLOPEN;
+			functionset	= "IR_ed_dela_PickListManipulator", CELLCLOSE;
+			functionset	= "cell_momentary_button", CELLREDRAW, CELLENTER, 
+				CELLEXIT, CELLMOUSEUP;
+		}
+
+		cell {
+			name = "plus obj";
+			loc	= 0, 20;
+			size	= 32, 21;
+			label	= 11, 6, "+";
+			functionset	= "IR_ed_adda_PickListManipulator", 
+				CELLOPEN;
+			functionset	= "IR_ed_dela_PickListManipulator", CELLCLOSE;
+			functionset	= "cell_momentary_button", CELLREDRAW, CELLENTER, 
+				CELLEXIT, CELLMOUSEUP;
+		}
+
+		cell {
+			name = "plus obj";
+			loc	= 96, 1;
+			size	= 86, 40;
+			label	= 6, 24, "Object";
+			label	= 7, 6, "Obj.";
+			label	= 44, 6, "List";
+			functionset	= "cell_TITLEredraw", 
+				CELLREDRAW;
+		}
+
+		cell {
+			name = "plus obj";
+			loc	= 1, 41;
+			size	= 181, 19;
+			label	= 4, 4, "Pick List";
+			functionset	= "cell_TITLEredraw", 
+				CELLREDRAW;
+		}
+	}
+}
+
+
+Endcellfile

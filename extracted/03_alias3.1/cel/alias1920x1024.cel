@@ -1,0 +1,36 @@
+Startcellfile
+
+window {
+	name = "alias";
+	id = 1;
+	loc = 0, 0;
+	size = 1920, 1023;
+	displaymode = DOUBLE;
+	functionset = "v2_reset_cursor_color",
+					CELLFOCUSON;
+	functionset = "lock_cellinput",
+			CELLMOUSEDN;
+	functionset = "v2_eh",
+			CELLCLOSE,
+			CELLREDRAW,
+			CELLKEYBD,
+			CELLMOUSEDN,
+			CELLMOUSEUP;
+	functionset = "unlock_cellinput",
+			CELLMOUSEUP;
+	functionset = "v2_popup_event","M:select",
+			CELLMESSAGE;
+	functionset = "LightColor_eh","M:new RGB","M:close",
+			CELLMESSAGE;
+
+	cell {
+		name = "Dummy Cell";
+		loc	= 0, 1019;
+		size	= 1920, 5;
+		functionset	= "cell_eventhandler",
+			CELLFOCUSON, CELLFOCUSOFF;
+	}
+}
+
+
+Endcellfile

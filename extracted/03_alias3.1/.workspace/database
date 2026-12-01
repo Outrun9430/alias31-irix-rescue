@@ -1,0 +1,26 @@
+t 647706789
+b 21 21 962 769
+o 133 33
+y 0
+x 0
+w 0
+s 0
+q 0
+h 0
+v 0
+/usr/alias/bin/alias3 0 750 659 0 647534160 AliasExecutable
+/usr/alias/bin/paint 0 750 579 0 647533569 AliasExecutable
+/ 1 210 499 0 647656801 Directory
+/usr/alias/bin/scan 0 750 499 0 647533594 AliasExecutable
+/usr 1 330 459 0 641394181 Directory
+/usr/alias/bin/alias_print 0 750 419 0 647533532 AliasExecutable
+~ 1 390 379 0 647700487 Directory
+/usr/sbin/quickmodel 0 750 339 0 624922249 QuickModel
+~/user_data 1 390 299 0 647532680 Directory
+/usr/sbin/quickpaint 0 750 259 0 624922253 QuickPaint
+~/user_data/demo 1 390 219 0 647532682 Directory
+/usr/sbin/jot 0 750 179 0 623461741 jotExecutable
+~/user_data/demo/wire 1 330 139 0 647532682 Directory
+~/user_data/demo/anim 1 390 139 0 647532681 Directory
+~/user_data/demo/sdl 1 450 139 0 647532682 Directory
+~/dumpster 0 750 99 0 639058987 Dumpster

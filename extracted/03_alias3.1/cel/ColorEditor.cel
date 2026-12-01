@@ -1,0 +1,499 @@
+Startcellfile
+
+window {
+	name = "ColorEditor.cel";
+	loc = 557, 496;
+	size = 370, 459;
+	displaymode = RGBSINGLE;
+	functionset = "cell_draw_border",
+			CELLREDRAW;
+
+	cell {
+		name = "Color Editor";
+		loc	= 6, 6;
+		size	= 358, 433;
+		functionset	= "cell_redraw_rgb","128 128 128", 
+			CELLREDRAW;
+		functionset	= "color_editor","M:new RGB","M:new HSV","M:change_end","M:set client","M:set title","M:select", CELLMESSAGE, CELLOPEN, CELLCLOSE, 
+			CELLFREE;
+
+		cell {
+			name = "HSV sliders";
+			loc	= 4, 223;
+			size	= 350, 90;
+			functionset	= "HSVsliders","M:changevalue","M:new RGB","M:change_end", 
+				CELLMESSAGE, CELLOPEN, CELLFREE;
+			functionset	= "cell_redraw_rgb","80 80 80", CELLREDRAW;
+			functionset	= "cell_draw_border", CELLREDRAW;
+
+			cell {
+				name = "Value slider";
+				loc	= 0, 0;
+				size	= 350, 30;
+				label	= 265, 11, "V";
+				functionset	= "cell_label_redraw", 
+					CELLREDRAW;
+				functionset	= "cellslider_eh","%f >0 <1","M:changevalue","M:change_end", CELLMESSAGE, CELLOPEN, CELLCREATE, 
+					CELLFREE;
+
+				cell {
+					name = "bar";
+					loc	= 5, 3;
+					size	= 252, 24;
+					functionset	= "RGBramp","0 0 0","255 255 255", 
+						CELLREDRAW;
+					functionset	= "cellsliderbar", CELLENTER, CELLMOUSEDN, CELLMOUSEUP, 
+						CELLMOUSEMV;
+
+					cell {
+						name = "marker";
+						loc	= 97, 2;
+						size	= 8, 20;
+						functionset	= "cell_BWredraw", 
+							CELLREDRAW;
+						functionset	= "cellsliderbar", CELLMOUSEDN, CELLMOUSEUP, CELLMOUSEMV;
+					}
+				}
+
+				cell {
+					name = "total";
+					loc	= 281, 0;
+					size	= 69, 30;
+					label	= 13, 8, "0.000";
+					functionset	= "input_eventhandler","%f p3 >0 <1","M:changevalue", 
+						CELLMESSAGE, CELLREDRAW, CELLKEYBD, CELLMOUSEDN, 
+						CELLMOUSEUP, CELLMOUSEMV, CELLOPEN, CELLCREATE, CELLFREE, 
+						CELLFOCUSON, CELLFOCUSOFF;
+				}
+			}
+
+			cell {
+				name = "Saturation slider";
+				loc	= 0, 30;
+				size	= 350, 30;
+				label	= 265, 9, "S";
+				functionset	= "cellslider_eh","%f >0 <1","M:changevalue","M:change_end", 
+					CELLMESSAGE, CELLOPEN, CELLCREATE, CELLFREE;
+				functionset	= "cell_label_redraw", 
+					CELLREDRAW;
+
+				cell {
+					name = "bar";
+					loc	= 5, 3;
+					size	= 252, 24;
+					functionset	= "HSVramp","0 0 1","0 1 1", 
+						CELLREDRAW;
+					functionset	= "cellsliderbar", CELLENTER, CELLMOUSEDN, CELLMOUSEUP, 
+						CELLMOUSEMV;
+
+					cell {
+						name = "marker";
+						loc	= 97, 2;
+						size	= 8, 20;
+						functionset	= "cell_BWredraw", 
+							CELLREDRAW;
+						functionset	= "cellsliderbar", CELLMOUSEDN, CELLMOUSEUP, CELLMOUSEMV;
+					}
+				}
+
+				cell {
+					name = "total";
+					loc	= 281, 0;
+					size	= 69, 30;
+					label	= 14, 8, "0.000";
+					functionset	= "input_eventhandler","%f p3 >0 <1","M:changevalue", 
+						CELLMESSAGE, CELLREDRAW, CELLKEYBD, CELLMOUSEDN, 
+						CELLMOUSEUP, CELLMOUSEMV, CELLOPEN, CELLCREATE, CELLFREE, 
+						CELLFOCUSON, CELLFOCUSOFF;
+				}
+			}
+
+			cell {
+				name = "Hue slider";
+				loc	= 0, 60;
+				size	= 350, 29;
+				label	= 265, 7, "H";
+				functionset	= "cellslider_eh","%f >0 <360","M:changevalue","M:change_end", 
+					CELLMESSAGE, CELLOPEN, CELLCREATE, CELLFREE;
+				functionset	= "cell_label_redraw", 
+					CELLREDRAW;
+
+				cell {
+					name = "bar";
+					loc	= 5, 3;
+					size	= 252, 23;
+					functionset	= "HSVramp","0 1 1","360 1 1", 
+						CELLREDRAW;
+					functionset	= "cellsliderbar", CELLENTER, CELLMOUSEDN, CELLMOUSEUP, 
+						CELLMOUSEMV;
+
+					cell {
+						name = "marker";
+						loc	= 97, 2;
+						size	= 8, 19;
+						functionset	= "cell_BWredraw", 
+							CELLREDRAW;
+						functionset	= "cellsliderbar", CELLMOUSEDN, CELLMOUSEUP, CELLMOUSEMV;
+					}
+				}
+
+				cell {
+					name = "total";
+					loc	= 281, 0;
+					size	= 69, 29;
+					label	= 22, 7, "0.0";
+					functionset	= "input_eventhandler","%f p1 >0 <360","M:changevalue", 
+						CELLMESSAGE, CELLREDRAW, CELLKEYBD, CELLMOUSEDN, 
+						CELLMOUSEUP, CELLMOUSEMV, CELLOPEN, CELLCREATE, CELLFREE, 
+						CELLFOCUSON, CELLFOCUSOFF;
+				}
+			}
+		}
+
+		cell {
+			name = "RGB sliders";
+			loc	= 4, 317;
+			size	= 350, 111;
+			functionset	= "RGBsliders","M:changevalue","M:new RGB","M:change_end","M:select", 
+				CELLMESSAGE, CELLOPEN, CELLFREE;
+			functionset	= "cell_redraw_rgb","80 80 80", CELLREDRAW;
+			functionset	= "cell_draw_border", CELLREDRAW;
+
+			cell {
+				name = "Blue slider";
+				loc	= 0, 1;
+				size	= 350, 30;
+				label	= 265, 10, "B";
+				functionset	= "cellslider_eh","%f >0 <255","M:changevalue","M:change_end", 
+					CELLMESSAGE, CELLOPEN, CELLCREATE, CELLFREE;
+				functionset	= "cell_label_redraw", 
+					CELLREDRAW;
+
+				cell {
+					name = "bar";
+					loc	= 5, 3;
+					size	= 253, 24;
+					functionset	= "RGBramp","0 0 0","0 0 255", 
+						CELLREDRAW;
+					functionset	= "cellsliderbar", CELLENTER, CELLMOUSEDN, CELLMOUSEUP, 
+						CELLMOUSEMV;
+
+					cell {
+						name = "marker";
+						loc	= 97, 2;
+						size	= 8, 20;
+						functionset	= "cell_BWredraw", 
+							CELLREDRAW;
+						functionset	= "cellsliderbar", CELLMOUSEDN, CELLMOUSEUP, CELLMOUSEMV;
+					}
+				}
+
+				cell {
+					name = "total";
+					loc	= 281, 0;
+					size	= 69, 30;
+					label	= 31, 8, "0";
+					functionset	= "input_eventhandler","%f p0 >0 <255","M:changevalue", 
+						CELLMESSAGE, CELLREDRAW, CELLKEYBD, CELLMOUSEDN, 
+						CELLMOUSEUP, CELLMOUSEMV, CELLOPEN, CELLCREATE, CELLFREE, 
+						CELLFOCUSON, CELLFOCUSOFF;
+				}
+			}
+
+			cell {
+				name = "Green slider";
+				loc	= 0, 31;
+				size	= 350, 30;
+				label	= 265, 9, "G";
+				functionset	= "cellslider_eh","%f >0 <255","M:changevalue","M:change_end", 
+					CELLMESSAGE, CELLOPEN, CELLCREATE, CELLFREE;
+				functionset	= "cell_label_redraw", 
+					CELLREDRAW;
+
+				cell {
+					name = "bar";
+					loc	= 5, 3;
+					size	= 253, 24;
+					functionset	= "RGBramp","0 0 0","0 255 0", 
+						CELLREDRAW;
+					functionset	= "cellsliderbar", CELLENTER, CELLMOUSEDN, CELLMOUSEUP, 
+						CELLMOUSEMV;
+
+					cell {
+						name = "marker";
+						loc	= 97, 2;
+						size	= 8, 20;
+						functionset	= "cell_BWredraw", 
+							CELLREDRAW;
+						functionset	= "cellsliderbar", CELLMOUSEDN, CELLMOUSEUP, CELLMOUSEMV;
+					}
+				}
+
+				cell {
+					name = "total";
+					loc	= 281, 0;
+					size	= 69, 30;
+					label	= 31, 9, "0";
+					functionset	= "input_eventhandler","%f p0 >0 <255","M:changevalue", 
+						CELLMESSAGE, CELLREDRAW, CELLKEYBD, CELLMOUSEDN, 
+						CELLMOUSEUP, CELLMOUSEMV, CELLOPEN, CELLCREATE, CELLFREE, 
+						CELLFOCUSON, CELLFOCUSOFF;
+				}
+			}
+
+			cell {
+				name = "Red slider";
+				loc	= 0, 61;
+				size	= 350, 29;
+				label	= 266, 7, "R";
+				functionset	= "cellslider_eh","%f >0 <255","M:changevalue","M:change_end", 
+					CELLMESSAGE, CELLOPEN, CELLCREATE, CELLFREE;
+				functionset	= "cell_label_redraw", 
+					CELLREDRAW;
+
+				cell {
+					name = "bar";
+					loc	= 5, 3;
+					size	= 253, 23;
+					functionset	= "RGBramp","0 0 0","255 0 0", 
+						CELLREDRAW;
+					functionset	= "cellsliderbar", CELLENTER, CELLMOUSEDN, CELLMOUSEUP, 
+						CELLMOUSEMV;
+
+					cell {
+						name = "marker";
+						loc	= 97, 2;
+						size	= 8, 19;
+						functionset	= "cell_BWredraw", 
+							CELLREDRAW;
+						functionset	= "cellsliderbar", CELLMOUSEDN, CELLMOUSEUP, CELLMOUSEMV;
+					}
+				}
+
+				cell {
+					name = "total";
+					loc	= 281, 0;
+					size	= 69, 29;
+					label	= 31, 7, "0";
+					functionset	= "input_eventhandler","%f p0 >0 <255","M:changevalue", 
+						CELLMESSAGE, CELLREDRAW, CELLKEYBD, CELLMOUSEDN, 
+						CELLMOUSEUP, CELLMOUSEMV, CELLOPEN, CELLCREATE, CELLFREE, 
+						CELLFOCUSON, CELLFOCUSOFF;
+				}
+			}
+
+			cell {
+				name = "range";
+				type = ED_CONTINUOUS_BUTTON;
+				loc	= 281, 91;
+				size	= 69, 20;
+				label	= 7, 4, "0->255";
+				functionset	= "cell_NORMredraw", 
+					CELLREDRAW;
+				functionset	= "cell_continuous_button", CELLENTER, CELLEXIT, CELLMOUSEUP;
+			}
+
+			cell {
+				name = "range_label";
+				loc	= 219, 91;
+				size	= 64, 20;
+				label	= 6, 5, "Range:";
+				functionset	= "cell_label_redraw", 
+					CELLREDRAW;
+			}
+		}
+
+		cell {
+			name = "Blend box";
+			loc	= 4, 75;
+			size	= 192, 145;
+			functionset	= "blend_box","M:top left","M:top right","M:bottom left","M:bottom right","M:blender","M:change_end","M:new RGB", 
+				CELLMESSAGE, CELLCREATE, CELLFREE;
+
+			cell {
+				name = "bottom left";
+				loc	= 0, 0;
+				size	= 20, 20;
+				functionset	= "blend_button","M:new RGB", 
+					CELLREDRAW, CELLMOUSEDN;
+			}
+
+			cell {
+				name = "bottom right";
+				loc	= 172, 0;
+				size	= 20, 20;
+				functionset	= "blend_button","M:new RGB", 
+					CELLREDRAW, CELLMOUSEDN;
+			}
+
+			cell {
+				name = "top left";
+				loc	= 0, 125;
+				size	= 20, 20;
+				functionset	= "blend_button","M:new RGB", 
+					CELLREDRAW, CELLMOUSEDN;
+			}
+
+			cell {
+				name = "top right";
+				loc	= 172, 125;
+				size	= 20, 20;
+				functionset	= "blend_button","M:new RGB", 
+					CELLREDRAW, CELLMOUSEDN;
+			}
+
+			cell {
+				name = "blender";
+				loc	= 19, 19;
+				size	= 154, 107;
+				functionset	= "blend_rectangle", 
+					CELLREDRAW, CELLMOUSEDN, CELLMOUSEUP, CELLMOUSEMV;
+			}
+		}
+
+		cell {
+			name = "Done";
+			loc	= 280, 75;
+			size	= 74, 31;
+			label	= 19, 11, "Done";
+			functionset	= "cell_momentary_button", 
+				CELLREDRAW, CELLENTER, CELLEXIT, CELLMOUSEDN, 
+				CELLMOUSEUP;
+		}
+
+		cell {
+			name = "Undo";
+			loc	= 198, 75;
+			size	= 78, 31;
+			label	= 19, 11, "Undo";
+			functionset	= "cell_momentary_button", 
+				CELLREDRAW, CELLENTER, CELLEXIT, CELLMOUSEDN, 
+				CELLMOUSEUP;
+		}
+
+		cell {
+			name = "Current color";
+			state = PICKED;
+			loc	= 199, 111;
+			size	= 154, 108;
+			functionset	= "RGBrectf","M:new RGB", 
+				CELLMESSAGE, CELLREDRAW;
+			functionset	= "cell_draw_border", CELLREDRAW;
+		}
+
+		cell {
+			name = "palette box";
+			loc	= 4, 4;
+			size	= 350, 67;
+			functionset	= "palette_box","M:new RGB","M:change_end", 
+				CELLMESSAGE, CELLCREATE, CELLFREE;
+			functionset	= "cell_redraw_rgb","80 80 80", CELLREDRAW;
+
+			cell {
+				name = "pick";
+				loc	= 4, 3;
+				size	= 48, 60;
+
+				cell {
+					name = "drop";
+					type = ED_RADIOBUTTON;
+					loc	= 0, 30;
+					size	= 48, 30;
+					label	= 7, 10, "Drop";
+					functionset	= "cell_radio_button", 
+						CELLREDRAW, CELLENTER, CELLEXIT, CELLMOUSEUP;
+				}
+
+				cell {
+					name = "pick";
+					type = ED_RADIOBUTTON;
+					state = PICKED;
+					loc	= 0, 0;
+					size	= 48, 30;
+					label	= 7, 10, "Pick";
+					functionset	= "cell_radio_button", 
+						CELLREDRAW, CELLENTER, CELLEXIT, CELLMOUSEUP;
+				}
+			}
+
+			cell {
+				name = "palette";
+				loc	= 55, 3;
+				size	= 292, 61;
+				functionset	= "palette_colors","M:palette_change", 
+					CELLMESSAGE, CELLREDRAW, CELLMOUSEDN, CELLMOUSEUP, 
+					CELLMOUSEMV, CELLOPEN, CELLCLOSE;
+			}
+		}
+	}
+
+	cell {
+		name = "right";
+		loc	= 364, 6;
+		size	= 6, 433;
+		functionset	= "window_frame_redraw", 
+			CELLREDRAW;
+		functionset	= "window_move", CELLMOUSEDN, CELLMOUSEUP, CELLMOUSEMV;
+	}
+
+	cell {
+		name = "bottom";
+		loc	= 0, 0;
+		size	= 370, 6;
+		functionset	= "window_frame_redraw", 
+			CELLREDRAW;
+		functionset	= "window_move", CELLMOUSEDN, CELLMOUSEUP, CELLMOUSEMV;
+	}
+
+	cell {
+		name = "left";
+		loc	= 0, 6;
+		size	= 6, 433;
+		functionset	= "window_frame_redraw", 
+			CELLREDRAW;
+		functionset	= "window_move", CELLMOUSEDN, CELLMOUSEUP, CELLMOUSEMV;
+	}
+
+	cell {
+		name = "top";
+		loc	= 0, 438;
+		size	= 370, 21;
+		functionset	= "window_frame_redraw", 
+			CELLREDRAW;
+		functionset	= "window_move", CELLMOUSEDN, CELLMOUSEUP, CELLMOUSEMV;
+
+		cell {
+			name = "Title";
+			loc	= 186, 0;
+			size	= 180, 21;
+			label	= 87, 6, "";
+			functionset	= "cell_label_redraw", 
+				CELLREDRAW;
+			functionset	= "window_move", CELLMOUSEDN, CELLMOUSEUP, CELLMOUSEMV;
+		}
+
+		cell {
+			name = "Name";
+			loc	= 27, 0;
+			size	= 160, 21;
+			label	= 6, 5, "Color Editor";
+			functionset	= "cell_label_redraw", 
+				CELLREDRAW;
+			functionset	= "window_move", CELLMOUSEDN, CELLMOUSEUP, CELLMOUSEMV;
+		}
+
+		cell {
+			name = "Close";
+			loc	= 5, 2;
+			size	= 17, 17;
+			functionset	= "cell_momentary_button", 
+				CELLREDRAW, CELLENTER, CELLEXIT, CELLMOUSEUP;
+			functionset	= "cell_draw_diagonal", 
+				CELLREDRAW;
+			functionset	= "window_close", CELLMOUSEUP;
+		}
+	}
+}
+
+
+Endcellfile

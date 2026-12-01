@@ -1,0 +1,340 @@
+DEFINITION
+    xleft = 0; xright = 639;
+    ylow  = 0; yhigh  = 487;
+    startframe = 1.0;
+    endframe   = 300.0;
+    byframe    = 1.0;
+
+    scalar junk(0);
+    scalar atn(0);
+    scalar ax(0);
+    scalar ay(0);
+    scalar az(0);
+    scalar bond( 0.02 );
+    scalar damping( 0.4 );
+    scalar dt( 1.0 / 20.0 );
+    scalar dt2(0);
+    scalar duration( 200.0 );
+    scalar dvx(0);
+    scalar dvy(0);
+    scalar dvz(0);
+    scalar dx(0);
+    scalar dy(0);
+    scalar dz(0);
+    scalar f(0);
+    scalar floor_damping( 0.6 );
+    scalar gravity( 0.4 / 30.0 );
+    scalar i(0);
+    scalar j(0);
+    scalar mass( 1.0 );
+    scalar numpart( 200 );
+    scalar numpt(0);
+    scalar numpt2(0);
+    scalar other(0);
+    scalar part(0);
+    scalar r(0);
+    scalar r2(0);
+    scalar r3(0);
+    scalar r5(0);
+    scalar radius( 0.4 );
+    scalar diameter( radius+radius );
+    scalar rad2( radius*radius );
+    scalar scd(0);
+    scalar scf(0);
+    scalar time(0);
+    scalar xidx(0);
+    scalar xnum(0);
+    scalar yidx(0);
+    scalar ynum(0);
+    scalar xmax( 5.4 * 1.3 );
+    scalar ymax( 5.4 );
+    scalar zmax( 5.4 );
+    scalar xmin( -5.4 * 1.3 );
+    scalar ymin( -5.4 );
+    scalar zmin( -5.4 );
+    scalar xvelocity( 0.2 / 30.0 );
+    scalar zvelocity( 0.02 / 30.0 );
+
+    array birth[301];
+    array x[301];
+    array y[301];
+    array z[301];
+    array vx[301];
+    array vy[301];
+    array vz[301];
+    array x_vox[301];
+    array y_vox[301];
+    array voxel[750000];
+    array forcex[301];
+    array forcey[301];
+    array forcez[301];
+
+    shader Shader1( model = phong,
+                    diffuse = 0.700000,
+                    shinyness = 50.000000,
+                    color = (128.000000, 128.000000, 128.000000),
+                    specular = (0.500000, 0.500000, 0.500000)
+                  );
+
+
+MODEL
+
+camera ( eye   = (0.000000, 0.000000, 20.000000)
+        ,view  = (0.000000, 0.000000, 0.000000)
+        ,twist = 0.000000
+        ,fov   = (35.000000)
+        ,viewport = (0.000000, 639.000000, 0.000000, 487.000000)
+        ,aspect   = 1.312000
+        ,near = 0.100000
+        ,far = 10000.000000
+        ,pix = "pix/fount"
+       );
+
+
+xnum = floor(((xmax - xmin) / diameter) + 1.0);
+if ((xnum > 100.000000))
+{
+    print( "Error: Too many x divisions, must be less than 100 -->", xnum );
+}
+ynum = floor( ((ymax - ymin) / diameter) + 1.0 );
+if ((ynum > 100.000000))
+{
+    print( "Error: Too many y divisions, must be less than 100 -->", ynum );
+}
+dt2 = 0.5 * dt * dt;
+if( frame == startframe )
+{
+    time = 1.0;
+    junk = srand( 0.000000 );
+    for (part = 0.000000; (part < numpart); part = (part + 1.000000); )
+    {
+        birth[part] = ((part * duration) / numpart);
+        x[part] = 0.000000;
+        y[part] = ymin + ((1.0 - birth[part])*radius*numpart/duration);
+        z[part] = 0.000000;
+        vx[part] = (xvelocity * (0.500000 + rand(  )));
+        vy[part] = ((radius * numpart) / duration);
+        vz[part] = (zvelocity * (0.500000 + rand(  )));
+    }
+}
+else
+{
+    time = frame;
+}
+for( ; (time < (frame+1.0)); time = time + dt; )
+{
+    for( numpt = 1.0;
+         ((birth[numpt] < time) && (numpt < numpart));
+         numpt = (numpt + 1.0); ) ;
+    numpt2 = (numpt + 3.000000);
+    if( numpt2 > numpart )  numpt2 = numpart;
+    for( part = (numpt - 1.0); (part < numpt2); part = (part + 1.0); )
+    {
+        x    [part] = 0.000000;
+        y    [part] = ymin + ((time - birth[part])*radius*numpart/duration);
+        vx   [part] = (xvelocity * rand(  ));
+        vy   [part] = ((radius * numpart) / duration);
+        vz   [part] = (zvelocity * (0.500000 + rand(  )));
+        x_vox[part] = -1.000000;
+        y_vox[part] = -1.000000;
+    }
+    for (i = 0; (i < xnum); i = (i + 1); )
+    {
+        for (j = 0; (j < ynum); j = (j + 1); )
+        {
+            voxel[((15000 * i) + (300 * j))] = -1;
+        }
+    }
+    for( part = 0.000000; (part < numpt); part = (part + 1.000000); )
+    {
+        forcex[part] = 0.000000;
+        forcey[part] = 0.000000;
+        forcez[part] = 0.000000;
+        xidx = floor( ((x[part] - xmin) / diameter) );
+        yidx = floor( ((y[part] - ymin) / diameter) );
+        if( (xidx < xnum) && (xidx > -1.0)
+         && (yidx < ynum) && (yidx > -1.0))
+        {
+            for (i = 0.0;
+                 (voxel[((15000 * xidx) + (300 * yidx) + (i))] > -1.0);
+                 i = (i + 1.0); ) ;
+            voxel[((15000 * xidx) + (300 * yidx) + (i))] = part;
+            voxel[((15000 * xidx) + (300 * yidx) + (i+1))] = -1.000000;
+            x_vox[part] = xidx;
+            y_vox[part] = yidx;
+        }
+    }
+    for( part = 0.000000;
+         ((part < numpt) && (y[part] > (ymin - (2.0 * radius))));
+         part = (part + 1.0); )
+    {
+        for( xidx = (x_vox[part] - 1.000000);
+             (xidx < (x_vox[part] + 2.000000));
+             xidx = (xidx + 1.000000); )
+        {
+            for( yidx = (y_vox[part] - 1.000000);
+                 (yidx < (y_vox[part] + 2.000000));
+                 yidx = (yidx + 1.000000); )
+            {
+                if( (xidx < xnum) && (xidx > -1.0)
+                 && (yidx < ynum) && (yidx > -1.0))
+                {
+                    for( i = 0.000000;
+                         (voxel[((15000*xidx)+(300*yidx)+(i))] > -1.0);
+                         i = (i + 1.000000); )
+                    {
+                        other = voxel[((15000*xidx)+(300*yidx)+(i))];
+                        if( other > part )
+                        {
+                            dx = (x[part] - x[other]);
+                            dy = (y[part] - y[other]);
+                            dz = (z[part] - z[other]);
+                            r2 = (((dx * dx) + (dy * dy)) + (dz * dz));
+                            if ((r2 < (rad2 * 4.000000)))
+                            {
+                                r = sqrt( r2 );
+                                if ((r < 0.000100)) r = 0.000100;
+                                r2 = (r  * r);
+                                r3 = (r2 * r);
+                                r5 = (r3 * r2);
+                                dvx = (vx[part] - vx[other]) * dx;
+                                dvy = (vy[part] - vy[other]) * dy;
+                                dvz = (vz[part] - vz[other]) * dz;
+                                scf = (1.000000 - (r2 / rad2));
+                                if ((scf < 0.000000)) scf = 0.000000;
+                                scf = scf * ((bond/r5) - (bond/r3/rad2));
+                                scd = (1.0 - (r2 / (4.0 * rad2))) * damping;
+                                f = scf - (scd * (dvx + dvy + dvz) / r);
+                                if ((y[part] < (ymin + diameter)))
+                                {
+                                    atn = ((floor_damping * ((ymin + diameter) - y[part])) / diameter);
+                                    forcex[part] = (forcex[part] - (atn * vx[part]));
+                                    forcey[part] = (forcey[part] - (atn * vy[part]));
+                                    forcez[part] = (forcez[part] - (atn * vz[part]));
+                                }
+                                forcex[part]  = (forcex[part]  + (f * dx));
+                                forcey[part]  = (forcey[part]  + (f * dy));
+                                forcez[part]  = (forcez[part]  + (f * dz));
+                                forcex[other] = (forcex[other] - (f * dx));
+                                forcey[other] = (forcey[other] - (f * dy));
+                                forcez[other] = (forcez[other] - (f * dz));
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+    for (part = 0.000000; (part < numpt); part = (part + 1.000000); )
+    {
+        ax = (forcex[part] / mass );
+        ay = (forcey[part] / mass ) - gravity;
+        az = (forcez[part] / mass );
+        x [part] = x[part] + (vx[part] * dt) + (ax * dt2);
+        y [part] = y[part] + (vy[part] * dt) + (ay * dt2);
+        z [part] = z[part] + (vz[part] * dt) + (az * dt2);
+        vx[part] = vx[part] + (ax * dt);
+        vy[part] = vy[part] + (ay * dt);
+        vz[part] = vz[part] + (az * dt);
+        if (((y[part] > ymax) && (birth[part] < time)))
+        {
+            y[part] = ymax;
+            vy[part] = 0.000000;
+        }
+        if (((y[part] < ymin) && (birth[part] < time)))
+        {
+            y[part] = ymin;
+            vy[part] = 0.000000;
+        }
+        if ((x[part] > xmax))
+        {
+            x[part] = xmax;
+            vx[part] = 0.000000;
+        }
+        if ((x[part] < xmin))
+        {
+            x[part] = xmin;
+            vx[part] = 0.000000;
+        }
+        if ((z[part] > zmax))
+        {
+            z[part] = zmax;
+            vz[part] = 0.000000;
+        }
+        if ((z[part] < zmin))
+        {
+            z[part] = zmin;
+            vz[part] = 0.000000;
+        }
+    }
+}
+for (part = 0.000000; (part < numpt2); part = (part + 1.000000); )
+{
+    translate (x[part], y[part], z[part]);
+    scale     ((2.5 * radius), (2.5 * radius), (2.5 * radius));
+    patch (shader = ( Shader1 ),
+        doublesided = FALSE, vclosed = TRUE, 
+        subdivide = uniform, divisions = (1.000000, 1.000000),
+        udegree = 3, vdegree = 3,
+        uknots = (-0.666667, -0.333333, 0.000000, 0.333333, 0.666667,
+                   1.000000,  1.333333, 1.666667),
+        vknots = (-0.333333, -0.166667, 0.000000, 0.166667, 0.333333,
+                   0.500000,  0.666667, 0.833333, 1.000000, 1.166667,
+                   1.333333),
+        cvs = ((cv( (-0.311775, -0.300000, -0.540010), 1.000000),
+                cv( (-0.623550, -0.300000,  0.000000), 1.000000),
+                cv( (-0.311775, -0.300000,  0.540010), 1.000000),
+                cv( ( 0.311775, -0.300000,  0.540010), 1.000000),
+                cv( ( 0.623549, -0.300000,  0.000000), 1.000000),
+                cv( ( 0.311774, -0.300000, -0.540010), 1.000000),
+                cv( (-0.311775, -0.300000, -0.540010), 1.000000),
+                cv( (-0.623550, -0.300000,  0.000000), 1.000000),
+                cv( (-0.311775, -0.300000,  0.540010), 1.000000)),
+               (cv( ( 0.000000, -0.600000,  0.000000), 1.000000),
+                cv( ( 0.000000, -0.600000,  0.000000), 1.000000),
+                cv( ( 0.000000, -0.600000,  0.000000), 1.000000),
+                cv( ( 0.000000, -0.600000,  0.000000), 1.000000),
+                cv( ( 0.000000, -0.600000,  0.000000), 1.000000),
+                cv( ( 0.000000, -0.600000,  0.000000), 1.000000),
+                cv( ( 0.000000, -0.600000,  0.000000), 1.000000),
+                cv( ( 0.000000, -0.600000,  0.000000), 1.000000),
+                cv( ( 0.000000, -0.600000,  0.000000), 1.000000)),
+               (cv( ( 0.311769, -0.300000,  0.539999), 1.000000),
+                cv( ( 0.623538, -0.300000,  0.000000), 1.000000),
+                cv( ( 0.311769, -0.300000, -0.539999), 1.000000),
+                cv( (-0.311769, -0.300000, -0.539999), 1.000000),
+                cv( (-0.623538, -0.300000,  0.000000), 1.000000),
+                cv( (-0.311769, -0.300000,  0.539999), 1.000000),
+                cv( ( 0.311769, -0.300000,  0.539999), 1.000000),
+                cv( ( 0.623538, -0.300000,  0.000000), 1.000000),
+                cv( ( 0.311769, -0.300000, -0.539999), 1.000000)),
+               (cv( ( 0.311769,  0.300000,  0.539999), 1.000000),
+                cv( ( 0.623537,  0.300000,  0.000000), 1.000000),
+                cv( ( 0.311769,  0.300000, -0.539999), 1.000000),
+                cv( (-0.311769,  0.300000, -0.539999), 1.000000),
+                cv( (-0.623537,  0.300000,  0.000000), 1.000000),
+                cv( (-0.311768,  0.300000,  0.539999), 1.000000),
+                cv( ( 0.311769,  0.300000,  0.539999), 1.000000),
+                cv( ( 0.623537,  0.300000,  0.000000), 1.000000),
+                cv( ( 0.311769,  0.300000, -0.539999), 1.000000)),
+               (cv( ( 0.000000,  0.599999,  0.000000), 1.000000),
+                cv( ( 0.000000,  0.599999,  0.000000), 1.000000),
+                cv( ( 0.000000,  0.599999,  0.000000), 1.000000),
+                cv( ( 0.000000,  0.599999,  0.000000), 1.000000),
+                cv( ( 0.000000,  0.599999,  0.000000), 1.000000),
+                cv( ( 0.000000,  0.599999,  0.000000), 1.000000),
+                cv( ( 0.000000,  0.599999,  0.000000), 1.000000),
+                cv( ( 0.000000,  0.599999,  0.000000), 1.000000),
+                cv( ( 0.000000,  0.599999,  0.000000), 1.000000)),
+               (cv( (-0.311775,  0.299999, -0.540010), 1.000000),
+                cv( (-0.623549,  0.299999,  0.000000), 1.000000),
+                cv( (-0.311775,  0.299999,  0.540010), 1.000000),
+                cv( ( 0.311775,  0.299999,  0.540010), 1.000000),
+                cv( ( 0.623549,  0.299999,  0.000000), 1.000000),
+                cv( ( 0.311774,  0.299999, -0.540009), 1.000000),
+                cv( (-0.311775,  0.299999, -0.540010), 1.000000),
+                cv( (-0.623549,  0.299999,  0.000000), 1.000000),
+                cv( (-0.311775,  0.299999,  0.540010), 1.000000))
+        )
+    ); /* end patch */
+}

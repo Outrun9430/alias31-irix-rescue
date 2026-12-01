@@ -1,0 +1,11 @@
+#
+# This contains all the valid video input systems that are reachable
+# from this host. The first line is the default video input system.
+# The format of each line is as follows:
+#
+# <grab device> <control device> <host name> <descriptive text>
+#
+# Each field is whitespace separated and the first three fields can't
+# have any white space in them.
+
+none none localhost No video input systems are available

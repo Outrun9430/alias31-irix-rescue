@@ -1,0 +1,67 @@
+Startcellfile
+
+window {
+	name = "TextureProcedures";
+	loc = 371, 252;
+    state = PICKED;
+	size = 236, 327;
+	displaymode = DOUBLE;
+	functionset = "wincell_handler",
+			CELLCLOSE,
+			CELLFREE;
+	functionset = "cell_BWredraw",
+			CELLREDRAW;
+	functionset = "cell_draw_doubleborder",
+			CELLREDRAW;
+
+	cell {
+		name = "alllist";
+		loc	= 11, 299;
+		size	= 214, 20;
+		label	= 6, 5, "Select type";
+		label	= 114, 5, "of texture:";
+		functionset	= "cell_TITLEredraw", 
+			CELLREDRAW;
+	}
+
+	cell {
+		name = "alllist";
+		loc	= 11, 30;
+		size	= 214, 269;
+		functionset	= "cell_lister_eh","0 2","M:changevalue", 
+			CELLMESSAGE, CELLCREATE, CELLFREE;
+		functionset	= "texture_proc_handler", CELLOPEN, 
+			CELLCLOSE, CELLCREATE, CELLFREE;
+		functionset	= "cell_redraw", CELLREDRAW;
+
+		cell {
+			name = "list item";
+			loc	= 3, 60;
+			size	= 106, 24;
+
+			cell {
+				name = "list item";
+				loc	= 2, 2;
+				size	= 102, 20;
+				functionset	= "cell_momentary_button", 
+					CELLREDRAW, CELLENTER, CELLEXIT, CELLMOUSEUP;
+				functionset	= "open_texture_editor", 
+					CELLMOUSEUP, CELLOPEN;
+			}
+		}
+	}
+
+	cell {
+		name = "(null)";
+		loc	= 10, 7;
+		size	= 216, 21;
+		label	= 85, 4, "Cancel";
+		functionset	= "cell_togglepick_redraw", 
+			CELLENTER, CELLEXIT;
+		functionset	= "cell_eventhandler", CELLREDRAW;
+		functionset	= "window_close","M:close", CELLMOUSEUP;
+	}
+}
+
+
+Endcellfile

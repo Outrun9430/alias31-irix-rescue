@@ -1,0 +1,153 @@
+Startcellfile
+
+window {
+	name = "ColTabLoad.cel";
+	loc = 497, 507;
+	state = PICKED;
+	size = 213, 291;
+	displaymode = RGBSINGLE;
+	functionset = "window_clear",
+			CELLREDRAW;
+	functionset = "cell_BWredraw",
+            CELLREDRAW;
+    functionset = "cell_draw_doubleborder",
+            CELLREDRAW;
+
+	cell {
+		name = "outval";
+		loc	= 10, 10;
+		size	= 193, 275;
+		functionset	= "cell_eventhandler", 
+			CELLREDRAW;
+
+		cell {
+			name = "List area";
+			type = ED_MENUBUTTONCONT;
+			loc	= 27, 52;
+			size	= 162, 199;
+			functionset	= "lister_attach_vertsbar","scrollbar", 
+				CELLOPEN;
+			functionset	= "am_ev_attach_file_CT", "M:update",
+							CELLMESSAGE, CELLOPEN;
+			functionset	= "cell_lister_eh","0 1","M:changevalue",
+							CELLMESSAGE, CELLCREATE, 
+				CELLFREE;
+			functionset	= "cell_HIGHredraw", CELLREDRAW;
+			functionset	= "am_ev_focushog", CELLOPEN, CELLCLOSE;
+
+			cell {
+				name = "(noname)";
+				loc	= 0, 0;
+				size	= 162, 49;
+				functionset	= "am_ev_display_CT_name", 
+					CELLREDRAW, CELLENTER, CELLEXIT, CELLMOUSEUP;
+			}
+		}
+
+		cell {
+			name = "scrollbar";
+			type = ED_SLIDER;
+			loc	= 0, 26;
+			size	= 24, 225;
+			functionset	= "cell_eventhandler", 
+				CELLREDRAW;
+			functionset	= "cellslider_eh","%d p1 >0 < 2000","M:changevalue", CELLMESSAGE, CELLOPEN, CELLCREATE, 
+				CELLFREE;
+
+			cell {
+				name = "bar";
+				type = ED_SLIDERBAR;
+				loc	= 3, 32;
+				size	= 18, 190;
+				functionset	= "cell_HIGHredraw", 
+					CELLREDRAW;
+				functionset	= "cellsliderbar", CELLREDRAW, CELLENTER, CELLEXIT, 
+					CELLMOUSEDN, CELLMOUSEUP, CELLMOUSEMV;
+
+				cell {
+					name = "marker";
+					type = ED_SLIDERMARKER;
+					loc	= 0, 0;
+					size	= 18, 49;
+					functionset	= "cellslidermarker", 
+						CELLREDRAW;
+					functionset	= "cellsliderbar", CELLENTER, CELLEXIT, CELLMOUSEDN, 
+						CELLMOUSEUP, CELLMOUSEMV;
+				}
+			}
+
+			cell {
+				name = "step up";
+				loc	= 2, 16;
+				size	= 20, 12;
+				functionset	= "slider_nudge_up", 
+					CELLREDRAW, CELLENTER, CELLEXIT, CELLMOUSEDN, 
+					CELLMOUSEUP, CELLMOUSEMV, CELLFOCUSON, CELLFOCUSOFF;
+			}
+
+			cell {
+				name = "step down";
+				loc	= 2, 2;
+				size	= 20, 12;
+				functionset	= "slider_nudge_down", 
+					CELLREDRAW, CELLENTER, CELLEXIT, CELLMOUSEDN, 
+					CELLMOUSEUP, CELLMOUSEMV, CELLFOCUSON, CELLFOCUSOFF;
+			}
+		}
+
+		cell {
+			name = "select";
+			state = PICKED;
+			loc	= 27, 26;
+			size	= 164, 23;
+			functionset	= "cell_redraw", 
+				CELLREDRAW;
+		}
+
+		cell {
+			name = "use";
+			loc	= 0, 0;
+			size	= 65, 25;
+			label	= 19, 8, "Use";
+			functionset	= "cell_momentary_button", 
+				CELLREDRAW, CELLENTER, CELLEXIT, CELLMOUSEUP;
+			functionset	= "am_ev_use_file_CT", 
+				CELLMOUSEUP;
+			functionset	= "am_ev_end_file_selection", CELLMOUSEUP;
+		}
+
+		cell {
+			name = "delete";
+			loc	= 64, 0;
+			size	= 67, 25;
+			label	= 7, 7, "Delete";
+			functionset	= "cell_momentary_button", 
+				CELLREDRAW, CELLENTER, CELLEXIT, CELLMOUSEUP;
+			functionset	= "am_ev_delete_file_CT", 
+				CELLMOUSEUP;
+		}
+
+		cell {
+			name = "cancel";
+			loc	= 130, 0;
+			size	= 63, 25;
+			label	= 6, 7, "Cancel";
+			functionset	= "cell_momentary_button", 
+				CELLREDRAW, CELLENTER, CELLEXIT, CELLMOUSEUP;
+			functionset	= "am_ev_end_file_selection", 
+				CELLMOUSEUP;
+		}
+
+		cell {
+			name = "cancel";
+			loc	= 0, 252;
+			size	= 193, 24;
+			label	= 15, 7, "Colour Table Files";
+			functionset	= "cell_redraw", 
+				CELLREDRAW;
+		}
+	}
+}
+
+
+Endcellfile

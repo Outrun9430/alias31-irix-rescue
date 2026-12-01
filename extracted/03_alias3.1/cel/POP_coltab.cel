@@ -1,0 +1,54 @@
+Startcellfile
+
+window {
+	name = "POP_coltab.cel";
+	loc = 450, 259;
+	size = 151, 92;
+	displaymode = POP;
+	functionset = "white_popups",
+			CELLOPEN;
+
+	cell {
+		name = "edit";
+		state = PICKED;
+		loc	= 0, 23;
+		size	= 151, 24;
+		label	= 21, 7, "Edit Current";
+		functionset	= "popup_eventhandler", 
+			CELLREDRAW, CELLENTER, CELLEXIT, CELLMOUSEUP, 
+			CELLFOCUSON, CELLFOCUSOFF;
+	}
+
+	cell {
+		name = "select";
+		loc	= 0, 46;
+		size	= 151, 24;
+		label	= 48, 7, "Select";
+		functionset	= "popup_eventhandler", 
+			CELLREDRAW, CELLENTER, CELLEXIT, CELLMOUSEUP, 
+			CELLFOCUSON, CELLFOCUSOFF;
+	}
+
+	cell {
+		name = "create";
+		loc	= 0, 0;
+		size	= 151, 24;
+		label	= 30, 7, "Create New";
+		functionset	= "popup_eventhandler", 
+			CELLREDRAW, CELLENTER, CELLEXIT, CELLMOUSEUP, 
+			CELLFOCUSON, CELLFOCUSOFF;
+	}
+
+	cell {
+		name = "load";
+		loc	= 0, 68;
+		size	= 151, 24;
+		label	= 21, 7, "Browse Files";
+		functionset	= "popup_eventhandler", 
+			CELLREDRAW, CELLENTER, CELLEXIT, CELLMOUSEUP, 
+			CELLFOCUSON, CELLFOCUSOFF;
+	}
+}
+
+
+Endcellfile

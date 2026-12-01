@@ -1,0 +1,91 @@
+Startcellfile
+
+window {
+	name = "texture_sample";
+	loc = 528, 489;
+	size = 140, 174;
+	displaymode = RGBSINGLE;
+	functionset = "cell_eventhandler",
+			CELLREDRAW;
+	functionset = "cell_draw_border",
+			CELLREDRAW;
+	functionset = "invoker_subwindow_close",
+			CELLCLOSE;
+
+	cell {
+		name = "right";
+		loc	= 134, 6;
+		size	= 6, 147;
+		functionset	= "window_frame_redraw", 
+			CELLREDRAW;
+		functionset	= "window_move", CELLMOUSEDN, CELLMOUSEUP, CELLMOUSEMV;
+	}
+
+	cell {
+		name = "top";
+		loc	= 0, 153;
+		size	= 140, 21;
+		functionset	= "window_frame_redraw", 
+			CELLREDRAW;
+		functionset	= "window_move", CELLMOUSEDN, CELLMOUSEUP, CELLMOUSEMV;
+
+		cell {
+			name = "(null)";
+			loc	= 5, 2;
+			size	= 17, 17;
+			functionset	= "close_box","M:closed", 
+				CELLMESSAGE, CELLREDRAW, CELLENTER, CELLEXIT, 
+				CELLMOUSEUP, CELLCLOSE, CELLFREE;
+		}
+
+		cell {
+			name = "(null)";
+			loc	= 32, 1;
+			size	= 78, 19;
+			label	= 4, 4, "Sample";
+			functionset	= "cell_TITLEredraw", 
+				CELLREDRAW;
+			functionset	= "window_move", CELLMOUSEDN, CELLMOUSEUP, CELLMOUSEMV;
+		}
+	}
+
+	cell {
+		name = "bottom";
+		loc	= 0, 0;
+		size	= 140, 6;
+		functionset	= "window_frame_redraw", 
+			CELLREDRAW;
+		functionset	= "window_move", CELLMOUSEDN, CELLMOUSEUP, CELLMOUSEMV;
+	}
+
+	cell {
+		name = "left";
+		loc	= 0, 6;
+		size	= 6, 147;
+		functionset	= "window_frame_redraw", 
+			CELLREDRAW;
+		functionset	= "window_move", CELLMOUSEDN, CELLMOUSEUP, CELLMOUSEMV;
+	}
+
+	cell {
+		name = "sample";
+		loc	= 6, 25;
+		size	= 128, 128;
+		functionset	= "draw_texture_sample","M:new tex val", 
+			CELLMESSAGE, CELLREDRAW, CELLMOUSEDN, CELLOPEN, 
+			CELLCLOSE;
+	}
+
+	cell {
+		name = "autodraw";
+		state = PICKED;
+		loc	= 6, 6;
+		size	= 128, 19;
+		label	= 24, 4, "Auto Draw";
+		functionset	= "cell_continuous_button", 
+			CELLREDRAW, CELLENTER, CELLMOUSEUP;
+	}
+}
+
+
+Endcellfile

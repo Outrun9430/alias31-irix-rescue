@@ -1,0 +1,150 @@
+Startcellfile
+
+window {
+	name = "CurveLegend.cel";
+	loc = 7, 467;
+	size = 373, 230;
+	displaymode = DOUBLE;
+	functionset = "cell_redraw",
+			CELLREDRAW;
+	functionset = "cell_draw_border",
+			CELLREDRAW;
+
+	cell {
+		name = "top";
+		loc	= 0, 209;
+		size	= 373, 21;
+		functionset	= "window_frame_redraw", 
+			CELLREDRAW;
+		functionset	= "window_move", CELLMOUSEDN, CELLMOUSEUP, CELLMOUSEMV;
+		functionset	= "window_free","M:select", 
+			CELLMESSAGE;
+
+		cell {
+			name = "CurveLegendClose";
+			type = ED_MOMENTARY_BUTTON;
+			loc	= 5, 2;
+			size	= 17, 17;
+			functionset	= "cell_momentary_button", 
+				CELLREDRAW, CELLENTER, CELLEXIT, CELLMOUSEUP;
+			functionset	= "cell_draw_diagonal", 
+				CELLREDRAW;
+		}
+
+		cell {
+			name = "CurveName";
+			loc	= 25, 0;
+			size	= 346, 20;
+			functionset	= "cell_label_redraw", 
+				CELLREDRAW;
+			functionset	= "window_move", CELLMOUSEDN, CELLMOUSEUP, CELLMOUSEMV;
+		}
+	}
+
+	cell {
+		name = "CurveLegendSbar";
+		type = ED_SLIDER;
+		loc	= 10, 9;
+		size	= 26, 180;
+		functionset	= "cellslider_eh","%f p0.000000 >0.000000 < 1.000000","M:changevalue", 
+			CELLMESSAGE, CELLOPEN, CELLCREATE, CELLFREE;
+
+		cell {
+			name = "bar";
+			type = ED_SLIDERBAR;
+			loc	= 0, 36;
+			size	= 25, 144;
+			functionset	= "cellsliderbar", 
+				CELLREDRAW, CELLENTER, CELLEXIT, CELLMOUSEDN, 
+				CELLMOUSEUP, CELLMOUSEMV;
+
+			cell {
+				name = "marker";
+				type = ED_SLIDERMARKER;
+				loc	= 0, 0;
+				size	= 25, 44;
+				functionset	= "cellslidermarker", 
+					CELLREDRAW;
+				functionset	= "cellsliderbar", CELLENTER, CELLEXIT, CELLMOUSEDN, 
+					CELLMOUSEUP, CELLMOUSEMV;
+			}
+		}
+
+		cell {
+			name = "step_up";
+			loc	= 0, 18;
+			size	= 25, 18;
+			functionset	= "slider_nudge_up", 
+				CELLREDRAW, CELLENTER, CELLMOUSEUP, CELLMOUSEMV;
+		}
+
+		cell {
+			name = "step_down";
+			loc	= 0, 0;
+			size	= 25, 18;
+			functionset	= "slider_nudge_down", 
+				CELLREDRAW, CELLENTER, CELLMOUSEUP, CELLMOUSEMV;
+		}
+	}
+
+	cell {
+		name = "CurveLegendLister";
+		type = ED_LISTER;
+		loc	= 35, 9;
+		size	= 330, 180;
+		functionset	= "curve_legend_list", 
+			CELLOPEN, CELLCLOSE, CELLFREE;
+		functionset	= "lister_attach_vertsbar","CurveLegendSbar", CELLOPEN;
+		functionset	= "cell_lister_eh","0 1","M:changevalue", 
+			CELLMESSAGE, CELLCREATE, CELLFREE;
+		functionset	= "curve_legend_select","M:select", CELLMESSAGE;
+
+		cell {
+			name = "CurveLegendEntry";
+			loc	= 0, 161;
+			size	= 330, 19;
+			functionset	= "curve_legend_redraw", 
+				CELLREDRAW;
+			functionset	= "cell_momentary_button", CELLENTER, CELLEXIT, CELLMOUSEUP;
+		}
+	}
+
+	cell {
+		name = "CurveLegendHeader";
+		loc	= 10, 189;
+		size	= 355, 21;
+		label	= 39, 4, "Line     Curve Name";
+		functionset	= "v2_grey_redraw", 
+			CELLREDRAW;
+	}
+
+	cell {
+		name = "right";
+		loc	= 367, 5;
+		size	= 6, 204;
+		functionset	= "window_frame_redraw", 
+			CELLREDRAW;
+		functionset	= "window_move", CELLMOUSEDN, CELLMOUSEUP, CELLMOUSEMV;
+	}
+
+	cell {
+		name = "bottom";
+		loc	= 0, 0;
+		size	= 373, 6;
+		functionset	= "window_frame_redraw", 
+			CELLREDRAW;
+		functionset	= "window_move", CELLMOUSEDN, CELLMOUSEUP, CELLMOUSEMV;
+	}
+
+	cell {
+		name = "left";
+		loc	= 0, 5;
+		size	= 6, 204;
+		functionset	= "window_frame_redraw", 
+			CELLREDRAW;
+		functionset	= "window_move", CELLMOUSEDN, CELLMOUSEUP, CELLMOUSEMV;
+	}
+}
+
+
+Endcellfile

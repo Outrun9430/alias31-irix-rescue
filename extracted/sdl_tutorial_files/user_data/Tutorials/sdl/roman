@@ -1,0 +1,348 @@
+DEFINITION
+    xleft = 0; xright = 159;
+    ylow  = 0; yhigh  = 119;
+    up         = yaxis;
+    startframe =   1.0;
+    endframe   = 100.0;
+
+    scalar return_value(0);
+    scalar zangle(0);
+    scalar ymaxcyl(0);
+    scalar yc(0);
+    scalar yangle(0);
+    scalar xzlength(0);
+    scalar xrand(0);
+    scalar yrand(0);
+    scalar zrand(0);
+    scalar windx(0);
+    scalar windy(0);
+    scalar windz(0);
+    scalar vc(0);
+    scalar v(0);
+    scalar radcyl(0);
+    scalar radc2(0);
+    scalar radc1(0);
+    scalar rad1(0);
+    scalar r2(0);
+    scalar r(0);
+    scalar length(0);
+    scalar l(0);
+    scalar gravity( -0.2 / 30.0 );
+    scalar fram(0);
+    scalar dz(0);
+    scalar dx(0);
+    scalar drag( 0.5/30.0 ); /*  the drag factor for the particles */
+
+    scalar numpart( 300 );   /*  number of particles  */
+    scalar part(0);          /*  index to particle number  */
+    scalar psize( 0.02 );    /*  particle size  */
+    scalar lifetime( 90.0 ); /*  particle duration (frames)   */
+    array birth[301];        /*  frame # particle comes into existence  */
+    array death[301];        /*  frame # particle ceases to exist       */
+    array x    [301];        /*  particle position     */
+    array y    [301];
+    array z    [301];
+    array vx   [301];        /*  particle velocity    */
+    array vy   [301];
+    array vz   [301];
+
+parameter_curve wind (
+    parameter_vertex(  0.0,0.0,(20.0, 1.0   ),(20.0, 1.0   ),type=AVERAGE_TAN),
+    parameter_vertex( 20.0,1.0,( 1.0, 0.025 ),( 1.0, 0.025 ),type=AVERAGE_TAN),
+    parameter_vertex( 40.0,1.0,( 1.0, 0.015 ),( 1.0, 0.015 ),type=AVERAGE_TAN),
+    parameter_vertex( 60.0,1.6,( 1.0, 0.0   ),( 1.0, 0.0   ),type=AVERAGE_TAN),
+    parameter_vertex( 80.0,1.0,( 1.0,-0.0275),( 1.0,-0.0275),type=AVERAGE_TAN),
+    parameter_vertex(100.0,0.5,(20.0,-0.5   ),(20.0,-0.5   ),type=AVERAGE_TAN) 
+);
+
+shader Red( model = lambert, color = (255.0, 0.0, 0.0) );
+
+shader Fire( model         = lambert,
+             diffuse       = 0.7,
+             color         = (128.0, 110.0, 50.0),
+             incandescence = (128.0, 110.0, 50.0),
+             transparency  = 1.0
+           );
+
+MODEL
+
+{
+    translate(0.0, 1.0, 3.5);
+    light( model=ambient, color=(255.0, 255.0, 255.0), ambient_shade=0.7 );
+}
+{
+    camera( pix      = "pix/roman",
+            eye      = (0.0, 1.0, 3.5),
+            view     = (0.0, 1.8, 0.0),
+            fov      = (75.0),
+            viewport = (xleft, xright, ylow, yhigh),
+            aspect   = ((xright-xleft)+1)/((yhigh-ylow)+1)
+    );
+}
+
+return_value = srand( 0.0 );
+
+/* Define the wind velocity */
+windx = ((animate("wind", frame) - 0.5) / 10.0);
+windy = 0.0;
+windz = 0.0;
+
+ymaxcyl = 1.0;
+radcyl  = 0.2;
+
+if( frame == startframe )   fram = 1.0;
+else                        fram = (frame);
+for( ; (fram <= frame); fram = (fram + 1.0); )
+{
+    for( part = 0.0; (part <= numpart); part = (part + 1.0); )
+    {
+        if( fram == 1.0 )
+        {
+            birth[part] = (rand() + 1.0) * 105.0;
+            death[part] = birth[part] + lifetime;
+            xrand = rand();
+            yrand = rand();
+            zrand = rand();
+            v = ((xrand*xrand) + (yrand*yrand) + (zrand*zrand) + 0.001);
+            v = sqrt( v );
+            v = (((1.0 + (rand() * 0.2)) * 1.5) / (30.0 * v));
+            vx[part] = ( xrand * v);
+            vy[part] = ((yrand * v) + (4.5 / 30.0));
+            vz[part] = ( zrand * v);
+            x[part]  = (0.08 * xrand);
+            y[part]  =  1.00;
+            z[part]  = (0.08 * zrand);
+        }
+        if( fram >= birth[part] )
+        {
+            radc1 = sqrt( (( x[part]*x[part] )+( z[part]*z[part] )) );
+            dx  = ( x[part] + vx[part] );
+            dz  = ( z[part] + vz[part] );
+            r2  = ((dx * dx) + (dz * dz));
+            radc2 = sqrt( r2 );
+            if( ((radc1 < radcyl) && ((y[part]) < ymaxcyl))
+             || ((radc2 < radcyl) && ((y[part] + vy[part]) < ymaxcyl)))
+            {
+                yc = ((y[part])
+                 + ((vy[part]*(radcyl - rad1))/(radc2 - radc1)));
+                if ((yc < ymaxcyl))
+                {
+                    if( r2 < (radcyl*radcyl) )
+                    {
+                        if( r2 > 0.0001 )  r = sqrt( r2 );
+                        else               r = 0.01;
+                        dx = (dx / r);
+                        dz = (dz / r);
+                        l = ((radcyl * 2.0) - r);
+                        x[part] = (dx * l);
+                        z[part] = (dz * l);
+                        vc = ((vx[part] * dz) - (vy[part] * dx));
+                        vx[part] =  (vc * dz);
+                        vz[part] = -(vc * dx);
+                    }
+                }
+            }
+            if( (y[part] + vy[part]) < 0.0 )
+            {
+                death[part] = (death[part] - 40.0);
+                y    [part] = ((y[part] + vy[part]) * -0.3);
+                vy   [part] = (-vy[part] * 0.3);
+            }
+            if( (fram <= death[part]) && (fram == frame) )
+            {
+                xzlength = ((vx[part]*vx[part]) + (vz[part]*vz[part]));
+                length   = ( xzlength + (vy[part] * vy[part]) );
+                length   = sqrt( length );
+                xzlength = sqrt( xzlength );
+                if (((xzlength < 0.000001) && (fabs( vy[part] ) < 0.000001)))
+                     zangle = 0.0;
+                else zangle = atan2d( vy[part], xzlength );
+                if( (fabs( vz[part] ) < 0.000001)
+                 && (fabs( vx[part] ) < 0.000001))
+                     yangle = 0.0;
+                else yangle = -atan2d( vz[part], vx[part] );
+                translate( x[part], y[part], z[part] );
+                rotate    ( yaxis, yangle);
+                rotate    ( zaxis, zangle);
+                scale     ((length + psize), psize, psize);
+                rotate    ( zaxis, -90.0);
+                translate (0.0, 0.5, 0.0);
+                rotate    ( xaxis, -90.0);
+                patch( shader = ( Fire ),
+                       udegree = 3, vdegree = 3,
+                       subdivide = uniform, divisions = (1.0, 1.0),
+                       doublesided = TRUE, casts_shadow = TRUE, active = TRUE,
+                       uknots = ( 0.0,  0.0,  0.0,  1.0,  1.0,  1.0      ),
+                       vknots = ( 0.0,  1.0,  2.0,  3.0,  4.0,
+                                  5.0,  6.0,  7.0,  8.0,  9.0,
+                                 10.0, 11.0, 12.0      ),
+                       cvs = ( (cv(( 0.3918057, -0.3918058,  0.5      ), 1.0),
+                                cv(( 0.554097 ,  0.0      ,  0.5      ), 1.0),
+                                cv(( 0.3918057,  0.3918056,  0.5      ), 1.0),
+                                cv(( 0.0      ,  0.5540967,  0.5      ), 1.0),
+                                cv((-0.3918056,  0.3918054,  0.5      ), 1.0),
+                                cv((-0.5540966,  0.0      ,  0.5      ), 1.0),
+                                cv((-0.3918053, -0.3918054,  0.5      ), 1.0),
+                                cv(( 0.0      , -0.5540963,  0.5      ), 1.0),
+                                cv(( 0.3918054, -0.391805 ,  0.5      ), 1.0),
+                                cv(( 0.5540962,  0.0      ,  0.5      ), 1.0),
+                                cv(( 0.3918048,  0.3918052,  0.5      ), 1.0)),
+                               (cv(( 0.3918057, -0.3918058,  0.1666667), 1.0),
+                                cv(( 0.554097 ,  0.0      ,  0.1666667), 1.0),
+                                cv(( 0.3918057,  0.3918056,  0.1666667), 1.0),
+                                cv(( 0.0      ,  0.5540967,  0.1666667), 1.0),
+                                cv((-0.3918056,  0.3918054,  0.1666667), 1.0),
+                                cv((-0.5540966,  0.0      ,  0.1666667), 1.0),
+                                cv((-0.3918053, -0.3918054,  0.1666667), 1.0),
+                                cv(( 0.0      , -0.5540963,  0.1666667), 1.0),
+                                cv(( 0.3918054, -0.391805 ,  0.1666667), 1.0),
+                                cv(( 0.5540962,  0.0      ,  0.1666667), 1.0),
+                                cv(( 0.3918048,  0.3918052,  0.1666667), 1.0)),
+                               (cv(( 0.3918057, -0.3918058, -0.1666667), 1.0),
+                                cv(( 0.554097 ,  0.0      , -0.1666667), 1.0),
+                                cv(( 0.3918057,  0.3918056, -0.1666667), 1.0),
+                                cv(( 0.0      ,  0.5540967, -0.1666667), 1.0),
+                                cv((-0.3918056,  0.3918054, -0.1666667), 1.0),
+                                cv((-0.5540966,  0.0      , -0.1666667), 1.0),
+                                cv((-0.3918053, -0.3918054, -0.1666667), 1.0),
+                                cv(( 0.0      , -0.5540963, -0.1666667), 1.0),
+                                cv(( 0.3918054, -0.391805 , -0.1666667), 1.0),
+                                cv(( 0.5540962,  0.0      , -0.1666667), 1.0),
+                                cv(( 0.3918048,  0.3918052, -0.1666667), 1.0)),
+                               (cv(( 0.3918057, -0.3918058, -0.5      ), 1.0),
+                                cv(( 0.554097 ,  0.0      , -0.5      ), 1.0),
+                                cv(( 0.3918057,  0.3918056, -0.5      ), 1.0),
+                                cv(( 0.0      ,  0.5540967, -0.5      ), 1.0),
+                                cv((-0.3918056,  0.3918054, -0.5      ), 1.0),
+                                cv((-0.5540966,  0.0      , -0.5      ), 1.0),
+                                cv((-0.3918053, -0.3918054, -0.5      ), 1.0),
+                                cv(( 0.0      , -0.5540963, -0.5      ), 1.0),
+                                cv(( 0.3918054, -0.391805 , -0.5      ), 1.0),
+                                cv(( 0.5540962,  0.0      , -0.5      ), 1.0),
+                                cv(( 0.3918048,  0.3918052, -0.5      ), 1.0))
+                             )
+                     );
+            }
+            x[part]  = x [part] + vx[part];
+            y[part]  = y [part] + vy[part];
+            z[part]  = z [part] + vz[part];
+            vx[part] = vx[part] - ((vx[part] - windx) * drag);
+            vy[part] = vy[part] - ((vy[part] - windy) * drag);
+            vz[part] = vz[part] - ((vz[part] - windz) * drag);
+            vy[part] = vy[part] + gravity;
+        }
+    }
+}
+{
+    translate (0.0, 0.5, 0.0);
+    scale     (0.2, 1.0, 0.2);
+    rotate    ( xaxis, -90.0 );
+    patch( shader = ( Red ),
+           udegree = 3, vdegree = 3,
+           subdivide = uniform, divisions = (2.0, 2.0),
+           doublesided = TRUE, casts_shadow = TRUE, active = TRUE,
+           uknots = ( 0.0,  0.0,  0.0,  1.0,  1.0,  1.0      ),
+           vknots = ( 0.0,  1.0,  2.0,  3.0,  4.0,
+                      5.0,  6.0,  7.0,  8.0,  9.0,
+                     10.0, 11.0, 12.0      ),
+           cvs = ( (cv(( 0.3918057, -0.3918058,  0.5      ), 1.0),
+                    cv(( 0.554097 ,  0.0      ,  0.5      ), 1.0),
+                    cv(( 0.3918057,  0.3918056,  0.5      ), 1.0),
+                    cv(( 0.0      ,  0.5540967,  0.5      ), 1.0),
+                    cv((-0.3918056,  0.3918054,  0.5      ), 1.0),
+                    cv((-0.5540966,  0.0      ,  0.5      ), 1.0),
+                    cv((-0.3918053, -0.3918054,  0.5      ), 1.0),
+                    cv(( 0.0      , -0.5540963,  0.5      ), 1.0),
+                    cv(( 0.3918054, -0.391805 ,  0.5      ), 1.0),
+                    cv(( 0.5540962,  0.0      ,  0.5      ), 1.0),
+                    cv(( 0.3918048,  0.3918052,  0.5      ), 1.0)),
+                   (cv(( 0.3918057, -0.3918058,  0.1666667), 1.0),
+                    cv(( 0.554097 ,  0.0      ,  0.1666667), 1.0),
+                    cv(( 0.3918057,  0.3918056,  0.1666667), 1.0),
+                    cv(( 0.0      ,  0.5540967,  0.1666667), 1.0),
+                    cv((-0.3918056,  0.3918054,  0.1666667), 1.0),
+                    cv((-0.5540966,  0.0      ,  0.1666667), 1.0),
+                    cv((-0.3918053, -0.3918054,  0.1666667), 1.0),
+                    cv(( 0.0      , -0.5540963,  0.1666667), 1.0),
+                    cv(( 0.3918054, -0.391805 ,  0.1666667), 1.0),
+                    cv(( 0.5540962,  0.0      ,  0.1666667), 1.0),
+                    cv(( 0.3918048,  0.3918052,  0.1666667), 1.0)),
+                   (cv(( 0.3918057, -0.3918058, -0.1666667), 1.0),
+                    cv(( 0.554097 ,  0.0      , -0.1666667), 1.0),
+                    cv(( 0.3918057,  0.3918056, -0.1666667), 1.0),
+                    cv(( 0.0      ,  0.5540967, -0.1666667), 1.0),
+                    cv((-0.3918056,  0.3918054, -0.1666667), 1.0),
+                    cv((-0.5540966,  0.0      , -0.1666667), 1.0),
+                    cv((-0.3918053, -0.3918054, -0.1666667), 1.0),
+                    cv(( 0.0      , -0.5540963, -0.1666667), 1.0),
+                    cv(( 0.3918054, -0.391805 , -0.1666667), 1.0),
+                    cv(( 0.5540962,  0.0      , -0.1666667), 1.0),
+                    cv(( 0.3918048,  0.3918052, -0.1666667), 1.0)),
+                   (cv(( 0.3918057, -0.3918058, -0.5      ), 1.0),
+                    cv(( 0.554097 ,  0.0      , -0.5      ), 1.0),
+                    cv(( 0.3918057,  0.3918056, -0.5      ), 1.0),
+                    cv(( 0.0      ,  0.5540967, -0.5      ), 1.0),
+                    cv((-0.3918056,  0.3918054, -0.5      ), 1.0),
+                    cv((-0.5540966,  0.0      , -0.5      ), 1.0),
+                    cv((-0.3918053, -0.3918054, -0.5      ), 1.0),
+                    cv(( 0.0      , -0.5540963, -0.5      ), 1.0),
+                    cv(( 0.3918054, -0.391805 , -0.5      ), 1.0),
+                    cv(( 0.5540962,  0.0      , -0.5      ), 1.0),
+                    cv(( 0.3918048,  0.3918052, -0.5      ), 1.0))
+                 )
+         );
+    patch( shader = ( Red ),
+           subdivide = uniform, divisions = (2.0, 2.0),
+           udegree = 3, vdegree = 3,
+           doublesided = TRUE, casts_shadow = TRUE, active = TRUE,
+           uknots = ( 0.0,  0.0,  0.0,  1.0,  1.0,   1.0      ),
+           vknots = ( 0.0,  1.0,  2.0,  3.0,  4.0,
+                      5.0,  6.0,  7.0,  8.0,  9.0,
+                     10.0, 11.0, 12.0      ),
+           cvs = ( (cv((  0.0      ,   0.0      ,  -0.5      ),   1.0  ),
+                    cv((  0.0      ,   0.0      ,  -0.5      ),   1.0  ),
+                    cv((  0.0      ,   0.0      ,  -0.5      ),   1.0  ),
+                    cv((  0.0      ,   0.0      ,  -0.5      ),   1.0  ),
+                    cv((  0.0      ,   0.0      ,  -0.5      ),   1.0  ),
+                    cv((  0.0      ,   0.0      ,  -0.5      ),   1.0  ),
+                    cv((  0.0      ,   0.0      ,  -0.5      ),   1.0  ),
+                    cv((  0.0      ,   0.0      ,  -0.5      ),   1.0  ),
+                    cv((  0.0      ,   0.0      ,  -0.5      ),   1.0  ),
+                    cv((  0.0      ,   0.0      ,  -0.5      ),   1.0  ),
+                    cv((  0.0      ,   0.0      ,  -0.5      ),   1.0  ) ),
+                   (cv((  0.1306019,   0.130602 ,  -0.5      ),   1.0  ),
+                    cv((  0.184699 ,   0.0      ,  -0.5      ),   1.0  ),
+                    cv((  0.1306019,  -0.1306018,  -0.5      ),   1.0  ),
+                    cv((  0.0      ,  -0.1846989,  -0.5      ),   1.0  ),
+                    cv(( -0.1306018,  -0.1306018,  -0.5      ),   1.0  ),
+                    cv(( -0.1846989,   0.0      ,  -0.5      ),   1.0  ),
+                    cv(( -0.1306018,   0.1306018,  -0.5      ),   1.0  ),
+                    cv((  0.0      ,   0.1846988,  -0.5      ),   1.0  ),
+                    cv((  0.1306018,   0.1306017,  -0.5      ),   1.0  ),
+                    cv((  0.1846987,   0.0      ,  -0.5      ),   1.0  ),
+                    cv((  0.1306016,  -0.1306017,  -0.5      ),   1.0  ) ),
+                   (cv((  0.2612038,   0.2612039,  -0.5      ),   1.0  ),
+                    cv((  0.369398 ,   0.0      ,  -0.5      ),   1.0  ),
+                    cv((  0.2612038,  -0.2612037,  -0.5      ),   1.0  ),
+                    cv((  0.0      ,  -0.3693978,  -0.5      ),   1.0  ),
+                    cv(( -0.2612037,  -0.2612036,  -0.5      ),   1.0  ),
+                    cv(( -0.3693977,   0.0      ,  -0.5      ),   1.0  ),
+                    cv(( -0.2612035,   0.2612036,  -0.5      ),   1.0  ),
+                    cv((  0.0      ,   0.3693975,  -0.5      ),   1.0  ),
+                    cv((  0.2612036,   0.2612033,  -0.5      ),   1.0  ),
+                    cv((  0.3693974,   0.0      ,  -0.5      ),   1.0  ),
+                    cv((  0.2612033,  -0.2612035,  -0.5      ),   1.0  ) ),
+                   (cv((  0.3918057,   0.3918059,  -0.5      ),   1.0  ),
+                    cv((  0.554097 ,   0.0      ,  -0.5      ),   1.0  ),
+                    cv((  0.3918057,  -0.3918055,  -0.5      ),   1.0  ),
+                    cv((  0.0      ,  -0.5540967,  -0.5      ),   1.0  ),
+                    cv(( -0.3918055,  -0.3918054,  -0.5      ),   1.0  ),
+                    cv(( -0.5540966,   0.0      ,  -0.5      ),   1.0  ),
+                    cv(( -0.3918053,   0.3918054,  -0.5      ),   1.0  ),
+                    cv((  0.0      ,   0.5540963,  -0.5      ),   1.0  ),
+                    cv((  0.3918054,   0.391805 ,  -0.5      ),   1.0  ),
+                    cv((  0.5540962,   0.0      ,  -0.5      ),   1.0  ),
+                    cv((  0.3918049,  -0.3918052,  -0.5      ),   1.0  ) )
+                 )
+         );
+}

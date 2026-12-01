@@ -1,0 +1,133 @@
+#!/bin/sh
+##############################################################################
+#                                                                            #
+#            Copyright (C) 1985, 1986, 1987, Alias Research, Inc.            #
+#                                                                            #
+#    These coded instructions,  statements and  computer programs contain    #
+#    unpublished information proprietary to Alias Research, Inc.  and are    #
+#    protected by the Canadian and US Federal copyright law. They may not    #
+#    be disclosed to third parties  or copied  or duplicated, in whole or    #
+#    in part,  without the prior written consent of Alias Research,  Inc.    #
+#                                                                            #
+# Unpublished-rights reserved under the Copyright Laws of the United States. #
+#                                                                            #
+##############################################################################
+
+# 	$Source: /repov/alias_src/Utility/plot/RCS/plotit.sh,v $ $Revision: 1.3 $
+# 	$Author: rjanzen $ $Date: 90/04/12 11:54:15 $
+ 
+#
+#  filename: plotit
+#  purpose : to be called by V2 when V2 has a file it wants to plot
+#
+#  usage:
+#    plotit [-o<lpopt> ...] [-t<type>] [-h<host>] [-d<device>] <plotfile>
+#
+#  where:
+#	 <lpopt>  is an option that will be passed to the lp command using lp's
+#             -o option
+#    <type>   is either postscript or hp (no default)
+#    <host>   is the host to which the plotter device is connected (default
+#             is local host
+#    <device> is the name by which lp knows the plotter (default is default
+#             system printer
+#
+# 
+#	Success of the plot script is indicated by exit codes:
+#
+#	0 - command succeeded
+#	1 - command failed during actual execution of `lp'
+#	    command.
+#	2 - command failed due to insufficient disk space
+#	    in /usr on hostname.
+#	3 - command failed due to unknown hostname or
+#	    hostname is down.
+#	4 - unknown plotter type
+# 
+
+errs=/tmp/plot_errs$$
+remote=""
+
+error()
+{
+	echo $1 1>&2
+	exit 1
+}
+
+while getopts o:t:h:d: arg
+do
+	case $arg in
+	o)	options="$options -o$OPTARG" ;;
+	t)	plottertype="$OPTARG" ;;
+	h)	plotterhost="$OPTARG" ;;
+	d)	plotterdevice="-d$OPTARG" ;;
+	\?)
+		error "invalid plotit option -$arg" ;;
+	esac
+done
+
+#
+#	shift past all options
+#
+shift `expr $OPTIND - 1`
+
+if [ $# -ne 1 ]; then
+	error \
+		'Usage: plotit [-o<lpopt>...] [-t<type>] [-h<host>] [-d<device>] <file>'
+fi
+plotfile=$1
+
+if [ ! -r $plotfile ]; then
+	error "\"$plotfile\" is an invalid file"
+fi
+
+if [ "$plotterhost" -a "$plotterhost" != `hostname` -a \
+	 "$plotterhost" != "localhost" ]; then
+	remote="/usr/bsd/rsh $plotterhost"
+fi
+
+if [ "$remote" ]; then
+#	Verify that plotterhost exists and is up
+	$remote date > /dev/null 2>&1
+	if [ $? -ne 0 ]; then
+		exit 3
+	fi
+fi
+
+usr_free_space=`$remote df -k /usr | awk '$2 == "efs" {print $5}'`
+usr_free_space=`expr $usr_free_space \* 1024`
+plot_file_size=`/bin/ls -l $plotfile | awk '{print $5}'`
+
+# Check for space 25% larger than input file in order to
+# attempt to print the file.
+
+bloated_file_size=`expr $plot_file_size \* 5 / 4`
+if [ $bloated_file_size -ge $usr_free_space ]; then
+	exit 2
+fi
+
+case "$plottertype" in
+	"postscript" )
+		/bin/cat $plotfile | psplotf | \
+		$remote lp $plotterdevice $options > /dev/null 2> $errs ;;
+	"hp" )
+		/bin/cat $plotfile | \
+		$remote lp $plotterdevice $options > /dev/null 2> $errs ;;
+	* )
+		exit 4 ;;
+esac
+status=$?
+
+# the documentation says that we're supposed to blow the file away ...
+
+/bin/rm -f $plotfile
+
+if [ -s $errs -o $status -ne 0 ]; then
+	# send errors to stderr
+	cat $errs 1>&2
+	/bin/rm -f $errs
+	exit 1
+else
+	/bin/rm -f $errs
+	exit 0
+fi

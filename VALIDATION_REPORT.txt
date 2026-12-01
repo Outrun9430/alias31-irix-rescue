@@ -1,0 +1,703 @@
+Alias 3.1 tape rescue - per-file validation report
+Files checked: 696   Result counts: {'OK': 339, 'OK*': 357}
+OK   = structure fully decoded (ECOFF headers/sections, Alias PIX RLE decoded to every pixel,
+       SGI RLE tables in bounds, text is clean 7-bit ASCII)
+OK*  = no public decoder for the format; file is complete per tar header size and checksum
+Note: tar header checksums for every member were verified by the reader on extraction.
+==============================================================================================================
+OK text                                                                     01_loadtape/loadtape
+OK text                                                                     02_system_support_files/Alias.ftr
+OK SGI RGB RLE 90x90x3                                                      02_system_support_files/Alias2.icon
+OK MIPS ECOFF, 6 sections, structure complete (16384 bytes beyond last section) 02_system_support_files/gpib.o
+OK MIPS ECOFF, 7 sections, structure complete (3888 bytes beyond last section) 02_system_support_files/kermit
+OK pack(1) compressed - decompresses cleanly to kermit(1C) man page (18988 bytes) 02_system_support_files/kermit.z
+OK MIPS ECOFF, 5 sections, structure complete (0 bytes beyond last section) 02_system_support_files/libvfr_s
+OK MIPS ECOFF, 10 sections, structure complete (0 bytes beyond last section) 02_system_support_files/quickmodel
+OK MIPS ECOFF, 10 sections, structure complete (0 bytes beyond last section) 02_system_support_files/quickpaint
+OK text                                                                     03_alias3.1/.AliasVariables
+OK text                                                                     03_alias3.1/.cshrc
+OK text                                                                     03_alias3.1/.login
+OK text                                                                     03_alias3.1/.workspace/autostart
+OK text                                                                     03_alias3.1/.workspace/currentTransferDevice
+OK text                                                                     03_alias3.1/.workspace/database
+OK text                                                                     03_alias3.1/.workspace/saveFiles
+OK text                                                                     03_alias3.1/.workspace/timeFile
+OK* Alias menu/module data (proprietary; size matches tar header)           03_alias3.1/Anim/ANanim.M
+OK* Alias menu/module data (proprietary; size matches tar header)           03_alias3.1/Anim/ANanimate.p.M
+OK* Alias menu/module data (proprietary; size matches tar header)           03_alias3.1/Anim/ANanimlock.o.M
+OK* Alias menu/module data (proprietary; size matches tar header)           03_alias3.1/Anim/ANanimstats.o.M
+OK* Alias menu/module data (proprietary; size matches tar header)           03_alias3.1/Anim/ANanimwind.p.M
+OK* Alias menu/module data (proprietary; size matches tar header)           03_alias3.1/Anim/ANapplyparam.o.M
+OK* Alias menu/module data (proprietary; size matches tar header)           03_alias3.1/Anim/ANcopy.p.M
+OK* Alias menu/module data (proprietary; size matches tar header)           03_alias3.1/Anim/ANcpcurves.o.M
+OK* Alias menu/module data (proprietary; size matches tar header)           03_alias3.1/Anim/ANcpobject.o.M
+OK* Alias menu/module data (proprietary; size matches tar header)           03_alias3.1/Anim/ANcycle.o.M
+OK* Alias menu/module data (proprietary; size matches tar header)           03_alias3.1/Anim/ANdelcrvs.o.M
+OK* Alias menu/module data (proprietary; size matches tar header)           03_alias3.1/Anim/ANdelete.p.M
+OK* Alias menu/module data (proprietary; size matches tar header)           03_alias3.1/Anim/ANdelwin.o.M
+OK* Alias menu/module data (proprietary; size matches tar header)           03_alias3.1/Anim/ANfile.p.M
+OK* Alias menu/module data (proprietary; size matches tar header)           03_alias3.1/Anim/ANgoto.p.M
+OK* Alias menu/module data (proprietary; size matches tar header)           03_alias3.1/Anim/ANgraphs.o.M
+OK* Alias menu/module data (proprietary; size matches tar header)           03_alias3.1/Anim/ANmdlpath.o.M
+OK text                                                                     03_alias3.1/Anim/ANmenu.d
+OK* Alias menu/module data (proprietary; size matches tar header)           03_alias3.1/Anim/ANnewlvl.o.M
+OK* Alias menu/module data (proprietary; size matches tar header)           03_alias3.1/Anim/ANparam.p.M
+OK* Alias menu/module data (proprietary; size matches tar header)           03_alias3.1/Anim/ANparamset.o.M
+OK* Alias menu/module data (proprietary; size matches tar header)           03_alias3.1/Anim/ANpick.p.M
+OK* Alias menu/module data (proprietary; size matches tar header)           03_alias3.1/Anim/ANpickname.o.M
+OK* Alias menu/module data (proprietary; size matches tar header)           03_alias3.1/Anim/ANpivot.o.M
+OK* Alias menu/module data (proprietary; size matches tar header)           03_alias3.1/Anim/ANplayback.o.M
+OK* Alias menu/module data (proprietary; size matches tar header)           03_alias3.1/Anim/ANset.p.M
+OK* Alias menu/module data (proprietary; size matches tar header)           03_alias3.1/Anim/ANsetparam.o.M
+OK* Alias menu/module data (proprietary; size matches tar header)           03_alias3.1/Anim/ANshowla.o.M
+OK* Alias menu/module data (proprietary; size matches tar header)           03_alias3.1/Anim/ANsnglcrv.o.M
+OK* Alias menu/module data (proprietary; size matches tar header)           03_alias3.1/Anim/ANstore.o.M
+OK* Alias menu/module data (proprietary; size matches tar header)           03_alias3.1/Anim/ANtan_type.o.M
+OK* Alias menu/module data (proprietary; size matches tar header)           03_alias3.1/Anim/ANtime.p.M
+OK* Alias menu/module data (proprietary; size matches tar header)           03_alias3.1/Anim/ANtline.o.M
+OK* Alias menu/module data (proprietary; size matches tar header)           03_alias3.1/Anim/ANtscale.o.M
+OK* Alias menu/module data (proprietary; size matches tar header)           03_alias3.1/Anim/ANtuse_res.o.M
+OK* Alias menu/module data (proprietary; size matches tar header)           03_alias3.1/Anim/ANupmdlpath.o.M
+OK text                                                                     03_alias3.1/Anim/ANvars.v
+OK* Alias menu/module data (proprietary; size matches tar header)           03_alias3.1/Anim/ANviewframe.o.M
+OK text                                                                     03_alias3.1/Comlib/AL_config.v
+OK* Alias menu/module data (proprietary; size matches tar header)           03_alias3.1/Comlib/ALaccess.M
+OK* Alias menu/module data (proprietary; size matches tar header)           03_alias3.1/Comlib/ALaccess.p.M
+OK* Alias menu/module data (proprietary; size matches tar header)           03_alias3.1/Comlib/ALconfig.M
+OK* Alias menu/module data (proprietary; size matches tar header)           03_alias3.1/Comlib/ALmain.M
+OK text                                                                     03_alias3.1/Comlib/ALmdef.d
+OK text                                                                     03_alias3.1/Comlib/ALmenu.d
+OK* Alias menu/module data (proprietary; size matches tar header)           03_alias3.1/Comlib/ALsv_opt.p.M
+OK* Alias menu/module data (proprietary; size matches tar header)           03_alias3.1/Comlib/ALsymbol.M
+OK text                                                                     03_alias3.1/Comlib/ALvars.v
+OK* Alias menu/module data (proprietary; size matches tar header)           03_alias3.1/Comlib/COcolour.M
+OK* Alias menu/module data (proprietary; size matches tar header)           03_alias3.1/Comlib/COcolour.p.M
+OK text                                                                     03_alias3.1/Comlib/COmenu.d
+OK text                                                                     03_alias3.1/Comlib/COvars.v
+OK* Alias menu/module data (proprietary; size matches tar header)           03_alias3.1/Comlib/FSfilesys.M
+OK* Alias menu/module data (proprietary; size matches tar header)           03_alias3.1/Comlib/FSgoto.p.M
+OK text                                                                     03_alias3.1/Comlib/FSmenu.d
+OK* Alias menu/module data (proprietary; size matches tar header)           03_alias3.1/Comlib/FSprcat.o.M
+OK* Alias menu/module data (proprietary; size matches tar header)           03_alias3.1/Comlib/FSprcat.p.M
+OK* Alias menu/module data (proprietary; size matches tar header)           03_alias3.1/Comlib/FSproj.p.M
+OK* Alias menu/module data (proprietary; size matches tar header)           03_alias3.1/Comlib/FSsort.p.M
+OK* Alias menu/module data (proprietary; size matches tar header)           03_alias3.1/Comlib/FSspace.p.M
+OK* Alias menu/module data (proprietary; size matches tar header)           03_alias3.1/Comlib/FStape.p.M
+OK* Alias menu/module data (proprietary; size matches tar header)           03_alias3.1/Comlib/FStrash.p.M
+OK text                                                                     03_alias3.1/Comlib/FSvars.v
+OK* proprietary binary (size matches tar header; no format decoder)         03_alias3.1/Fonts/Generic1/font01
+OK* proprietary binary (size matches tar header; no format decoder)         03_alias3.1/Fonts/Generic1/metric01
+OK* proprietary binary (size matches tar header; no format decoder)         03_alias3.1/Fonts/Generic2/font01
+OK* proprietary binary (size matches tar header; no format decoder)         03_alias3.1/Fonts/Generic2/metric01
+OK* proprietary binary (size matches tar header; no format decoder)         03_alias3.1/Fonts/Generic3/font01
+OK* proprietary binary (size matches tar header; no format decoder)         03_alias3.1/Fonts/Generic3/metric01
+OK* proprietary binary (size matches tar header; no format decoder)         03_alias3.1/Fonts/Generic4/font01
+OK* proprietary binary (size matches tar header; no format decoder)         03_alias3.1/Fonts/Generic4/metric01
+OK* proprietary binary (size matches tar header; no format decoder)         03_alias3.1/Fonts/Generic5/font01
+OK* proprietary binary (size matches tar header; no format decoder)         03_alias3.1/Fonts/Generic5/metric01
+OK* proprietary binary (size matches tar header; no format decoder)         03_alias3.1/Fonts/Generic6/font01
+OK* proprietary binary (size matches tar header; no format decoder)         03_alias3.1/Fonts/Generic6/metric01
+OK* proprietary binary (size matches tar header; no format decoder)         03_alias3.1/Fonts/Generic7/font01
+OK* proprietary binary (size matches tar header; no format decoder)         03_alias3.1/Fonts/Generic7/metric01
+OK* proprietary binary (size matches tar header; no format decoder)         03_alias3.1/Fonts/Generic8/font01
+OK* proprietary binary (size matches tar header; no format decoder)         03_alias3.1/Fonts/Generic8/metric01
+OK* proprietary binary (size matches tar header; no format decoder)         03_alias3.1/Fonts/Generic9/font01
+OK* proprietary binary (size matches tar header; no format decoder)         03_alias3.1/Fonts/Generic9/metric01
+OK text (numeric table; no final newline in original)                       03_alias3.1/Image/5012_2K.brt
+OK text                                                                     03_alias3.1/Image/5012_2K.brtZ
+OK text                                                                     03_alias3.1/Image/5012_2K.lut
+OK text                                                                     03_alias3.1/Image/5012_2K.lutZ
+OK text (numeric table; no final newline in original)                       03_alias3.1/Image/5012_4K.brt
+OK text                                                                     03_alias3.1/Image/5012_4K.brtZ
+OK text                                                                     03_alias3.1/Image/5012_4K.lut
+OK text                                                                     03_alias3.1/Image/5012_4K.lutZ
+OK text (numeric table; no final newline in original)                       03_alias3.1/Image/5247_2K.brt
+OK text                                                                     03_alias3.1/Image/5247_2K.lut
+OK text (numeric table; no final newline in original)                       03_alias3.1/Image/5247_4K.brt
+OK text                                                                     03_alias3.1/Image/5247_4K.lut
+OK text                                                                     03_alias3.1/Image/559_2K.brtZ
+OK text                                                                     03_alias3.1/Image/559_2K.lutZ
+OK text                                                                     03_alias3.1/Image/559_4K.brtZ
+OK text                                                                     03_alias3.1/Image/559_4K.lutZ
+OK text                                                                     03_alias3.1/Image/6122_2K.brtZ
+OK text                                                                     03_alias3.1/Image/6122_2K.lutZ
+OK text                                                                     03_alias3.1/Image/6122_4K.brtZ
+OK text                                                                     03_alias3.1/Image/6122_4K.lutZ
+OK* Alias menu/module data (proprietary; size matches tar header)           03_alias3.1/Image/FIalign.o.M
+OK* Alias menu/module data (proprietary; size matches tar header)           03_alias3.1/Image/FIcolour.o.M
+OK* Alias menu/module data (proprietary; size matches tar header)           03_alias3.1/Image/FIfile.p.M
+OK* Alias menu/module data (proprietary; size matches tar header)           03_alias3.1/Image/FIfilm.M
+OK* Alias menu/module data (proprietary; size matches tar header)           03_alias3.1/Image/FIfilm.o.M
+OK* Alias menu/module data (proprietary; size matches tar header)           03_alias3.1/Image/FIgoto.p.M
+OK text                                                                     03_alias3.1/Image/FImenu.d
+OK* Alias menu/module data (proprietary; size matches tar header)           03_alias3.1/Image/FIsetup.p.M
+OK text                                                                     03_alias3.1/Image/FIvars.v
+OK text                                                                     03_alias3.1/Image/PRmenu.d
+OK text                                                                     03_alias3.1/Image/PRvars.v
+OK text                                                                     03_alias3.1/Image/README
+OK* Alias menu/module data (proprietary; size matches tar header)           03_alias3.1/Image/TAalign.p.M
+OK* Alias menu/module data (proprietary; size matches tar header)           03_alias3.1/Image/TAcon.p.M
+OK* Alias menu/module data (proprietary; size matches tar header)           03_alias3.1/Image/TAfile.p.M
+OK* Alias menu/module data (proprietary; size matches tar header)           03_alias3.1/Image/TAget.p.M
+OK* Alias menu/module data (proprietary; size matches tar header)           03_alias3.1/Image/TAgoto.p.M
+OK* Alias menu/module data (proprietary; size matches tar header)           03_alias3.1/Image/TAhue.p.M
+OK text                                                                     03_alias3.1/Image/TAmenu.d
+OK* Alias menu/module data (proprietary; size matches tar header)           03_alias3.1/Image/TAmode.p.M
+OK* Alias menu/module data (proprietary; size matches tar header)           03_alias3.1/Image/TAput.p.M
+OK* Alias menu/module data (proprietary; size matches tar header)           03_alias3.1/Image/TAsat.p.M
+OK* Alias menu/module data (proprietary; size matches tar header)           03_alias3.1/Image/TAtarga.M
+OK* Alias menu/module data (proprietary; size matches tar header)           03_alias3.1/Image/TAtarga3.M
+OK* Alias menu/module data (proprietary; size matches tar header)           03_alias3.1/Image/TAtarga4.M
+OK text                                                                     03_alias3.1/Image/TAvars.v
+OK* Alias menu/module data (proprietary; size matches tar header)           03_alias3.1/Image/TAzoom.p.M
+OK* Alias menu/module data (proprietary; size matches tar header)           03_alias3.1/Image/VIacqset.o.M
+OK* Alias menu/module data (proprietary; size matches tar header)           03_alias3.1/Image/VIacquire.p.M
+OK* Alias menu/module data (proprietary; size matches tar header)           03_alias3.1/Image/VIfile.p.M
+OK* Alias menu/module data (proprietary; size matches tar header)           03_alias3.1/Image/VIgoto.p.M
+OK* Alias menu/module data (proprietary; size matches tar header)           03_alias3.1/Image/VIisetup.p.M
+OK* Alias menu/module data (proprietary; size matches tar header)           03_alias3.1/Image/VIisystem.o.M
+OK* Alias menu/module data (proprietary; size matches tar header)           03_alias3.1/Image/VImask.o.M
+OK text                                                                     03_alias3.1/Image/VImenu.d
+OK* Alias menu/module data (proprietary; size matches tar header)           03_alias3.1/Image/VIosetup.p.M
+OK* Alias menu/module data (proprietary; size matches tar header)           03_alias3.1/Image/VIosystem.o.M
+OK* Alias menu/module data (proprietary; size matches tar header)           03_alias3.1/Image/VIpix.o.M
+OK* Alias menu/module data (proprietary; size matches tar header)           03_alias3.1/Image/VIrecord.p.M
+OK* Alias menu/module data (proprietary; size matches tar header)           03_alias3.1/Image/VIrecset.o.M
+OK* Alias menu/module data (proprietary; size matches tar header)           03_alias3.1/Image/VIseq.o.M
+OK* Alias menu/module data (proprietary; size matches tar header)           03_alias3.1/Image/VIsingle.o.M
+OK* Alias menu/module data (proprietary; size matches tar header)           03_alias3.1/Image/VIstripe.o.M
+OK text                                                                     03_alias3.1/Image/VIvars.v
+OK* Alias menu/module data (proprietary; size matches tar header)           03_alias3.1/Image/VIvideo.M
+OK* Alias menu/module data (proprietary; size matches tar header)           03_alias3.1/Image/VIwire.o.M
+OK Alias PIX 1280x1024 24-bit                                               03_alias3.1/Image/bars_1280_1024.pix
+OK Alias PIX 645x486 24-bit                                                 03_alias3.1/Image/bars_645_486.pix
+OK Alias PIX 720x486 24-bit                                                 03_alias3.1/Image/bars_720_486.pix
+OK Alias PIX 720x576 24-bit                                                 03_alias3.1/Image/bars_720_576.pix
+OK Alias PIX 780x576 24-bit                                                 03_alias3.1/Image/bars_780_576.pix
+OK Alias PIX 2048x1536 24-bit                                               03_alias3.1/Image/calibrate_2K.pix
+OK Alias PIX 1536x1152 24-bit                                               03_alias3.1/Image/calibrate_35mm.pix
+OK Alias PIX 4096x3072 24-bit                                               03_alias3.1/Image/calibrate_4K.pix
+OK* Alias menu/module data (proprietary; size matches tar header)           03_alias3.1/Modeling/MOaddcrv.o.M
+OK* Alias menu/module data (proprietary; size matches tar header)           03_alias3.1/Modeling/MOadimen.o.M
+OK* Alias menu/module data (proprietary; size matches tar header)           03_alias3.1/Modeling/MOadjint.o.M
+OK* Alias menu/module data (proprietary; size matches tar header)           03_alias3.1/Modeling/MOadvanced.p.M
+OK* Alias menu/module data (proprietary; size matches tar header)           03_alias3.1/Modeling/MOalign.o.M
+OK* Alias menu/module data (proprietary; size matches tar header)           03_alias3.1/Modeling/MOanim.p.M
+OK* Alias menu/module data (proprietary; size matches tar header)           03_alias3.1/Modeling/MOanimat.o.M
+OK* Alias menu/module data (proprietary; size matches tar header)           03_alias3.1/Modeling/MOassemble.o.M
+OK* Alias menu/module data (proprietary; size matches tar header)           03_alias3.1/Modeling/MOattach.o.M
+OK* Alias menu/module data (proprietary; size matches tar header)           03_alias3.1/Modeling/MObirail.o.M
+OK* Alias menu/module data (proprietary; size matches tar header)           03_alias3.1/Modeling/MObldsur.p.M
+OK* Alias menu/module data (proprietary; size matches tar header)           03_alias3.1/Modeling/MObound.o.M
+OK* Alias menu/module data (proprietary; size matches tar header)           03_alias3.1/Modeling/MOclose.o.M
+OK* Alias menu/module data (proprietary; size matches tar header)           03_alias3.1/Modeling/MOcompcrv.o.M
+OK* Alias menu/module data (proprietary; size matches tar header)           03_alias3.1/Modeling/MOconstr.o.M
+OK* Alias menu/module data (proprietary; size matches tar header)           03_alias3.1/Modeling/MOcopy.o.M
+OK* Alias menu/module data (proprietary; size matches tar header)           03_alias3.1/Modeling/MOcrvcrv.o.M
+OK* Alias menu/module data (proprietary; size matches tar header)           03_alias3.1/Modeling/MOcrvtoo.p.M
+OK* Alias menu/module data (proprietary; size matches tar header)           03_alias3.1/Modeling/MOcurvature.o.M
+OK* Alias menu/module data (proprietary; size matches tar header)           03_alias3.1/Modeling/MOdbg.o.M
+OK* Alias menu/module data (proprietary; size matches tar header)           03_alias3.1/Modeling/MOdbgutil.o.M
+OK* Alias menu/module data (proprietary; size matches tar header)           03_alias3.1/Modeling/MOdelall.o.M
+OK* Alias menu/module data (proprietary; size matches tar header)           03_alias3.1/Modeling/MOdelete.p.M
+OK* Alias menu/module data (proprietary; size matches tar header)           03_alias3.1/Modeling/MOdelwin.o.M
+OK* Alias menu/module data (proprietary; size matches tar header)           03_alias3.1/Modeling/MOdetach.o.M
+OK* Alias menu/module data (proprietary; size matches tar header)           03_alias3.1/Modeling/MOdigiti.o.M
+OK* Alias menu/module data (proprietary; size matches tar header)           03_alias3.1/Modeling/MOdimen.o.M
+OK* Alias menu/module data (proprietary; size matches tar header)           03_alias3.1/Modeling/MOdisassemble.o.M
+OK* Alias menu/module data (proprietary; size matches tar header)           03_alias3.1/Modeling/MOdispGT.p.M
+OK* Alias menu/module data (proprietary; size matches tar header)           03_alias3.1/Modeling/MOdispPIT.p.M
+OK* Alias menu/module data (proprietary; size matches tar header)           03_alias3.1/Modeling/MOdispctl.o.M
+OK* Alias menu/module data (proprietary; size matches tar header)           03_alias3.1/Modeling/MOdispla.p.M
+OK* Alias menu/module data (proprietary; size matches tar header)           03_alias3.1/Modeling/MOdolly.o.M
+OK* Alias menu/module data (proprietary; size matches tar header)           03_alias3.1/Modeling/MOdplcrv.o.M
+OK* Alias menu/module data (proprietary; size matches tar header)           03_alias3.1/Modeling/MOedit_assembly.o.M
+OK* Alias menu/module data (proprietary; size matches tar header)           03_alias3.1/Modeling/MOendtan.o.M
+OK* Alias menu/module data (proprietary; size matches tar header)           03_alias3.1/Modeling/MOenviro.p.M
+OK* Alias menu/module data (proprietary; size matches tar header)           03_alias3.1/Modeling/MOevaltool.p.M
+OK* Alias menu/module data (proprietary; size matches tar header)           03_alias3.1/Modeling/MOextrud.o.M
+OK* Alias menu/module data (proprietary; size matches tar header)           03_alias3.1/Modeling/MOff_fillet.o.M
+OK* Alias menu/module data (proprietary; size matches tar header)           03_alias3.1/Modeling/MOfile.p.M
+OK* Alias menu/module data (proprietary; size matches tar header)           03_alias3.1/Modeling/MOfilep.p.M
+OK* Alias menu/module data (proprietary; size matches tar header)           03_alias3.1/Modeling/MOfillet.o.M
+OK* Alias menu/module data (proprietary; size matches tar header)           03_alias3.1/Modeling/MOfitspl.o.M
+OK* Alias menu/module data (proprietary; size matches tar header)           03_alias3.1/Modeling/MOfparam.o.M
+OK* Alias menu/module data (proprietary; size matches tar header)           03_alias3.1/Modeling/MOfselct.o.M
+OK* Alias menu/module data (proprietary; size matches tar header)           03_alias3.1/Modeling/MOgoto.p.M
+OK* Alias menu/module data (proprietary; size matches tar header)           03_alias3.1/Modeling/MOgrdpre.o.M
+OK* Alias menu/module data (proprietary; size matches tar header)           03_alias3.1/Modeling/MOgrdres.o.M
+OK* Alias menu/module data (proprietary; size matches tar header)           03_alias3.1/Modeling/MOgrdsna.o.M
+OK* Alias menu/module data (proprietary; size matches tar header)           03_alias3.1/Modeling/MOgrdspa.o.M
+OK* Alias menu/module data (proprietary; size matches tar header)           03_alias3.1/Modeling/MOgrid.p.M
+OK* Alias menu/module data (proprietary; size matches tar header)           03_alias3.1/Modeling/MOgroup.o.M
+OK* Alias menu/module data (proprietary; size matches tar header)           03_alias3.1/Modeling/MOhighlight.o.M
+OK* Alias menu/module data (proprietary; size matches tar header)           03_alias3.1/Modeling/MOinsert.o.M
+OK* Alias menu/module data (proprietary; size matches tar header)           03_alias3.1/Modeling/MOldimen.o.M
+OK* Alias menu/module data (proprietary; size matches tar header)           03_alias3.1/Modeling/MOlight.o.M
+OK* Alias menu/module data (proprietary; size matches tar header)           03_alias3.1/Modeling/MOmass.o.M
+OK* Alias menu/module data (proprietary; size matches tar header)           03_alias3.1/Modeling/MOmeasur.o.M
+OK text                                                                     03_alias3.1/Modeling/MOmenu.d
+OK* Alias menu/module data (proprietary; size matches tar header)           03_alias3.1/Modeling/MOminmaxcurv.o.M
+OK* Alias menu/module data (proprietary; size matches tar header)           03_alias3.1/Modeling/MOmodel.M
+OK* Alias menu/module data (proprietary; size matches tar header)           03_alias3.1/Modeling/MOnewcrv.o.M
+OK* Alias menu/module data (proprietary; size matches tar header)           03_alias3.1/Modeling/MOnewwin.o.M
+OK* Alias menu/module data (proprietary; size matches tar header)           03_alias3.1/Modeling/MOnsided.o.M
+OK* Alias menu/module data (proprietary; size matches tar header)           03_alias3.1/Modeling/MOobjdis.p.M
+OK* Alias menu/module data (proprietary; size matches tar header)           03_alias3.1/Modeling/MOobjtoo.p.M
+OK* Alias menu/module data (proprietary; size matches tar header)           03_alias3.1/Modeling/MOoffset.o.M
+OK* Alias menu/module data (proprietary; size matches tar header)           03_alias3.1/Modeling/MOpatch.o.M
+OK* Alias menu/module data (proprietary; size matches tar header)           03_alias3.1/Modeling/MOpick.p.M
+OK* Alias menu/module data (proprietary; size matches tar header)           03_alias3.1/Modeling/MOpickasm.o.M
+OK* Alias menu/module data (proprietary; size matches tar header)           03_alias3.1/Modeling/MOpickname.o.M
+OK* Alias menu/module data (proprietary; size matches tar header)           03_alias3.1/Modeling/MOpivot.o.M
+OK* Alias menu/module data (proprietary; size matches tar header)           03_alias3.1/Modeling/MOplot.o.M
+OK* Alias menu/module data (proprietary; size matches tar header)           03_alias3.1/Modeling/MOpmod.o.M
+OK* Alias menu/module data (proprietary; size matches tar header)           03_alias3.1/Modeling/MOprim.o.M
+OK* Alias menu/module data (proprietary; size matches tar header)           03_alias3.1/Modeling/MOpspgrd.o.M
+OK* Alias menu/module data (proprietary; size matches tar header)           03_alias3.1/Modeling/MOptchpr.o.M
+OK* Alias menu/module data (proprietary; size matches tar header)           03_alias3.1/Modeling/MOqkrnd.o.M
+OK* Alias menu/module data (proprietary; size matches tar header)           03_alias3.1/Modeling/MOqkwire.o.M
+OK* Alias menu/module data (proprietary; size matches tar header)           03_alias3.1/Modeling/MOreopen.o.M
+OK* Alias menu/module data (proprietary; size matches tar header)           03_alias3.1/Modeling/MOretrie.o.M
+OK* Alias menu/module data (proprietary; size matches tar header)           03_alias3.1/Modeling/MOrevdir.o.M
+OK* Alias menu/module data (proprietary; size matches tar header)           03_alias3.1/Modeling/MOrevolv.o.M
+OK* Alias menu/module data (proprietary; size matches tar header)           03_alias3.1/Modeling/MOrotcp.o.M
+OK* Alias menu/module data (proprietary; size matches tar header)           03_alias3.1/Modeling/MOsetcoo.o.M
+OK* Alias menu/module data (proprietary; size matches tar header)           03_alias3.1/Modeling/MOshowla.o.M
+OK* Alias menu/module data (proprietary; size matches tar header)           03_alias3.1/Modeling/MOskin.o.M
+OK* Alias menu/module data (proprietary; size matches tar header)           03_alias3.1/Modeling/MOsla.o.M
+OK* Alias menu/module data (proprietary; size matches tar header)           03_alias3.1/Modeling/MOsmooth.o.M
+OK* Alias menu/module data (proprietary; size matches tar header)           03_alias3.1/Modeling/MOsquare.o.M
+OK* Alias menu/module data (proprietary; size matches tar header)           03_alias3.1/Modeling/MOstats.o.M
+OK* Alias menu/module data (proprietary; size matches tar header)           03_alias3.1/Modeling/MOstore.o.M
+OK* Alias menu/module data (proprietary; size matches tar header)           03_alias3.1/Modeling/MOstoreall.o.M
+OK* Alias menu/module data (proprietary; size matches tar header)           03_alias3.1/Modeling/MOswept.o.M
+OK* Alias menu/module data (proprietary; size matches tar header)           03_alias3.1/Modeling/MOtglcam.o.M
+OK* Alias menu/module data (proprietary; size matches tar header)           03_alias3.1/Modeling/MOtglctl.o.M
+OK* Alias menu/module data (proprietary; size matches tar header)           03_alias3.1/Modeling/MOtglcv.o.M
+OK* Alias menu/module data (proprietary; size matches tar header)           03_alias3.1/Modeling/MOtglgrid.o.M
+OK* Alias menu/module data (proprietary; size matches tar header)           03_alias3.1/Modeling/MOtglmod.o.M
+OK* Alias menu/module data (proprietary; size matches tar header)           03_alias3.1/Modeling/MOtglshd.o.M
+OK* Alias menu/module data (proprietary; size matches tar header)           03_alias3.1/Modeling/MOthincrv.o.M
+OK* Alias menu/module data (proprietary; size matches tar header)           03_alias3.1/Modeling/MOtoggle.o.M
+OK* Alias menu/module data (proprietary; size matches tar header)           03_alias3.1/Modeling/MOtolrnc.o.M
+OK* Alias menu/module data (proprietary; size matches tar header)           03_alias3.1/Modeling/MOttype.o.M
+OK* Alias menu/module data (proprietary; size matches tar header)           03_alias3.1/Modeling/MOtumble.o.M
+OK* Alias menu/module data (proprietary; size matches tar header)           03_alias3.1/Modeling/MOturntable.o.M
+OK* Alias menu/module data (proprietary; size matches tar header)           03_alias3.1/Modeling/MOungroup.o.M
+OK text                                                                     03_alias3.1/Modeling/MOvars.v
+OK* Alias menu/module data (proprietary; size matches tar header)           03_alias3.1/Modeling/MOviewrs.o.M
+OK* Alias menu/module data (proprietary; size matches tar header)           03_alias3.1/Modeling/MOviews.o.M
+OK* Alias menu/module data (proprietary; size matches tar header)           03_alias3.1/Modeling/MOviews.p.M
+OK* Alias menu/module data (proprietary; size matches tar header)           03_alias3.1/Modeling/MOviewsg.o.M
+OK* Alias menu/module data (proprietary; size matches tar header)           03_alias3.1/Modeling/MOvisible.o.M
+OK* Alias menu/module data (proprietary; size matches tar header)           03_alias3.1/Modeling/MOvolume.o.M
+OK* Alias menu/module data (proprietary; size matches tar header)           03_alias3.1/Modeling/MOweight.o.M
+OK* Alias menu/module data (proprietary; size matches tar header)           03_alias3.1/Modeling/MOwindef.o.M
+OK* Alias menu/module data (proprietary; size matches tar header)           03_alias3.1/Modeling/MOwindow.p.M
+OK* Alias menu/module data (proprietary; size matches tar header)           03_alias3.1/Modeling/MOxform.p.M
+OK* Alias menu/module data (proprietary; size matches tar header)           03_alias3.1/Modeling/MOxsect.o.M
+OK* Alias menu/module data (proprietary; size matches tar header)           03_alias3.1/Modeling/TRaddcrv.o.M
+OK* Alias menu/module data (proprietary; size matches tar header)           03_alias3.1/Modeling/TRattach.o.M
+OK* Alias menu/module data (proprietary; size matches tar header)           03_alias3.1/Modeling/TRcrvtoo.p.M
+OK* Alias menu/module data (proprietary; size matches tar header)           03_alias3.1/Modeling/TRdelete.p.M
+OK* Alias menu/module data (proprietary; size matches tar header)           03_alias3.1/Modeling/TRdetach.o.M
+OK* Alias menu/module data (proprietary; size matches tar header)           03_alias3.1/Modeling/TRfile.p.M
+OK* Alias menu/module data (proprietary; size matches tar header)           03_alias3.1/Modeling/TRgoto.p.M
+OK* Alias menu/module data (proprietary; size matches tar header)           03_alias3.1/Modeling/TRisect.o.M
+OK* Alias menu/module data (proprietary; size matches tar header)           03_alias3.1/Modeling/TRlocate.p.M
+OK* Alias menu/module data (proprietary; size matches tar header)           03_alias3.1/Modeling/TRnewcrv.o.M
+OK* Alias menu/module data (proprietary; size matches tar header)           03_alias3.1/Modeling/TRobjtoo.p.M
+OK* Alias menu/module data (proprietary; size matches tar header)           03_alias3.1/Modeling/TRpick.p.M
+OK* Alias menu/module data (proprietary; size matches tar header)           03_alias3.1/Modeling/TRpivot.o.M
+OK* Alias menu/module data (proprietary; size matches tar header)           03_alias3.1/Modeling/TRpmod.o.M
+OK* Alias menu/module data (proprietary; size matches tar header)           03_alias3.1/Modeling/TRproj.o.M
+OK* Alias menu/module data (proprietary; size matches tar header)           03_alias3.1/Modeling/TRretrie.o.M
+OK* Alias menu/module data (proprietary; size matches tar header)           03_alias3.1/Modeling/TRstore.o.M
+OK* Alias menu/module data (proprietary; size matches tar header)           03_alias3.1/Modeling/TRtrim.M
+OK* Alias menu/module data (proprietary; size matches tar header)           03_alias3.1/Modeling/TRtrim.p.M
+OK* Alias menu/module data (proprietary; size matches tar header)           03_alias3.1/Modeling/TRturntable.o.M
+OK* Alias menu/module data (proprietary; size matches tar header)           03_alias3.1/Modeling/TRuvmap.o.M
+OK* Alias menu/module data (proprietary; size matches tar header)           03_alias3.1/Modeling/TRviews.o.M
+OK* Alias menu/module data (proprietary; size matches tar header)           03_alias3.1/Modeling/TRviews.p.M
+OK* Alias menu/module data (proprietary; size matches tar header)           03_alias3.1/Modeling/TRweight.o.M
+OK* Alias menu/module data (proprietary; size matches tar header)           03_alias3.1/Modeling/TRxform.p.M
+OK* Alias menu/module data (proprietary; size matches tar header)           03_alias3.1/Render/REambient.o.M
+OK* Alias menu/module data (proprietary; size matches tar header)           03_alias3.1/Render/REarea.o.M
+OK* Alias menu/module data (proprietary; size matches tar header)           03_alias3.1/Render/REbackfi.o.M
+OK* Alias menu/module data (proprietary; size matches tar header)           03_alias3.1/Render/REcolor.o.M
+OK* Alias menu/module data (proprietary; size matches tar header)           03_alias3.1/Render/REconver.o.M
+OK* Alias menu/module data (proprietary; size matches tar header)           03_alias3.1/Render/REdirect.o.M
+OK* Alias menu/module data (proprietary; size matches tar header)           03_alias3.1/Render/REfile.p.M
+OK* Alias menu/module data (proprietary; size matches tar header)           03_alias3.1/Render/REfilter.p.M
+OK* Alias menu/module data (proprietary; size matches tar header)           03_alias3.1/Render/REgamma.o.M
+OK* Alias menu/module data (proprietary; size matches tar header)           03_alias3.1/Render/REglbprm.o.M
+OK* Alias menu/module data (proprietary; size matches tar header)           03_alias3.1/Render/REgoto.p.M
+OK* Alias menu/module data (proprietary; size matches tar header)           03_alias3.1/Render/REharry.o.M
+OK* Alias menu/module data (proprietary; size matches tar header)           03_alias3.1/Render/RElight.p.M
+OK* Alias menu/module data (proprietary; size matches tar header)           03_alias3.1/Render/RElinear.o.M
+OK* Alias menu/module data (proprietary; size matches tar header)           03_alias3.1/Render/RElitdflt.o.M
+OK* Alias menu/module data (proprietary; size matches tar header)           03_alias3.1/Render/REmdlwire.o.M
+OK text                                                                     03_alias3.1/Render/REmenu.d
+OK* Alias menu/module data (proprietary; size matches tar header)           03_alias3.1/Render/REobjprm.o.M
+OK* Alias menu/module data (proprietary; size matches tar header)           03_alias3.1/Render/REpick.p.M
+OK* Alias menu/module data (proprietary; size matches tar header)           03_alias3.1/Render/REpoint.o.M
+OK* Alias menu/module data (proprietary; size matches tar header)           03_alias3.1/Render/REquality.o.M
+OK* Alias menu/module data (proprietary; size matches tar header)           03_alias3.1/Render/RErender.M
+OK* Alias menu/module data (proprietary; size matches tar header)           03_alias3.1/Render/RErender.o.M
+OK* Alias menu/module data (proprietary; size matches tar header)           03_alias3.1/Render/RErender.p.M
+OK* Alias menu/module data (proprietary; size matches tar header)           03_alias3.1/Render/REresize.o.M
+OK* Alias menu/module data (proprietary; size matches tar header)           03_alias3.1/Render/REshader.p.M
+OK* Alias menu/module data (proprietary; size matches tar header)           03_alias3.1/Render/REshow.o.M
+OK* Alias menu/module data (proprietary; size matches tar header)           03_alias3.1/Render/REshow.p.M
+OK* Alias menu/module data (proprietary; size matches tar header)           03_alias3.1/Render/REspot.o.M
+OK* Alias menu/module data (proprietary; size matches tar header)           03_alias3.1/Render/REstore.o.M
+OK text                                                                     03_alias3.1/Render/REvars.v
+OK* Alias menu/module data (proprietary; size matches tar header)           03_alias3.1/Render/SUbrowse.M
+OK* Alias menu/module data (proprietary; size matches tar header)           03_alias3.1/Render/SUdblsid.p.M
+OK text                                                                     03_alias3.1/Render/SUmenu.d
+OK* Alias menu/module data (proprietary; size matches tar header)           03_alias3.1/Render/SUsurface.M
+OK* Alias menu/module data (proprietary; size matches tar header)           03_alias3.1/Render/SUtstat.p.M
+OK text                                                                     03_alias3.1/Render/SUvars.v
+OK* proprietary binary (size matches tar header; no format decoder)         03_alias3.1/Render/normals.x
+OK* proprietary binary (size matches tar header; no format decoder)         03_alias3.1/ShaderLibrary/Aluminum
+OK* proprietary binary (size matches tar header; no format decoder)         03_alias3.1/ShaderLibrary/Cast_Gold
+OK* proprietary binary (size matches tar header; no format decoder)         03_alias3.1/ShaderLibrary/Pine
+OK* proprietary binary (size matches tar header; no format decoder)         03_alias3.1/ShaderLibrary/Plastic
+OK MIPS ECOFF, 8 sections, structure complete (0 bytes beyond last section) 03_alias3.1/bin.obsolete/dscan_gr
+OK MIPS ECOFF, 8 sections, structure complete (0 bytes beyond last section) 03_alias3.1/bin.obsolete/lfb
+OK MIPS ECOFF, 8 sections, structure complete (0 bytes beyond last section) 03_alias3.1/bin.obsolete/loadnshoot
+OK MIPS ECOFF, 7 sections, structure complete (1856 bytes beyond last section) 03_alias3.1/bin.obsolete/makemask
+OK MIPS ECOFF, 7 sections, structure complete (2176 bytes beyond last section) 03_alias3.1/bin.obsolete/minivas
+OK MIPS ECOFF, 8 sections, structure complete (0 bytes beyond last section) 03_alias3.1/bin.obsolete/set60
+OK MIPS ECOFF, 8 sections, structure complete (0 bytes beyond last section) 03_alias3.1/bin.obsolete/setntsc
+OK MIPS ECOFF, 8 sections, structure complete (0 bytes beyond last section) 03_alias3.1/bin.obsolete/setpal
+OK text                                                                     03_alias3.1/bin.obsolete/shoot
+OK text                                                                     03_alias3.1/bin.obsolete/shooter
+OK MIPS ECOFF, 8 sections, structure complete (0 bytes beyond last section) 03_alias3.1/bin.obsolete/tva
+OK MIPS ECOFF, 7 sections, structure complete (64 bytes beyond last section) 03_alias3.1/bin/RGBpixels
+OK MIPS ECOFF, 7 sections, structure complete (1008 bytes beyond last section) 03_alias3.1/bin/abekas
+OK text                                                                     03_alias3.1/bin/acquire
+OK MIPS ECOFF, 7 sections, structure complete (1616 bytes beyond last section) 03_alias3.1/bin/addlf
+OK MIPS ECOFF, 10 sections, structure complete (0 bytes beyond last section) 03_alias3.1/bin/alias3
+OK text                                                                     03_alias3.1/bin/alias_print
+OK MIPS ECOFF, 7 sections, structure complete (3456 bytes beyond last section) 03_alias3.1/bin/ava_decode
+OK MIPS ECOFF, 7 sections, structure complete (3520 bytes beyond last section) 03_alias3.1/bin/ava_encode
+OK MIPS ECOFF, 7 sections, structure complete (1072 bytes beyond last section) 03_alias3.1/bin/beep
+OK MIPS ECOFF, 7 sections, structure complete (1744 bytes beyond last section) 03_alias3.1/bin/cad_type
+OK MIPS ECOFF, 7 sections, structure complete (3504 bytes beyond last section) 03_alias3.1/bin/convert
+OK MIPS ECOFF, 7 sections, structure complete (1632 bytes beyond last section) 03_alias3.1/bin/dellf
+OK MIPS ECOFF, 8 sections, structure complete (3872 bytes beyond last section) 03_alias3.1/bin/dicrl
+OK MIPS ECOFF, 8 sections, structure complete (3568 bytes beyond last section) 03_alias3.1/bin/dicrun
+OK MIPS ECOFF, 7 sections, structure complete (1728 bytes beyond last section) 03_alias3.1/bin/dxf_info
+OK MIPS ECOFF, 8 sections, structure complete (0 bytes beyond last section) 03_alias3.1/bin/fblast
+OK MIPS ECOFF, 7 sections, structure complete (4000 bytes beyond last section) 03_alias3.1/bin/fdubner
+OK MIPS ECOFF, 7 sections, structure complete (2512 bytes beyond last section) 03_alias3.1/bin/filace
+OK text                                                                     03_alias3.1/bin/findit
+OK MIPS ECOFF, 7 sections, structure complete (2400 bytes beyond last section) 03_alias3.1/bin/fpaste
+OK MIPS ECOFF, 7 sections, structure complete (3264 bytes beyond last section) 03_alias3.1/bin/fqp
+OK text                                                                     03_alias3.1/bin/fromava
+OK MIPS ECOFF, 7 sections, structure complete (2128 bytes beyond last section) 03_alias3.1/bin/fstats
+OK MIPS ECOFF, 7 sections, structure complete (448 bytes beyond last section) 03_alias3.1/bin/ftarga
+OK MIPS ECOFF, 8 sections, structure complete (2832 bytes beyond last section) 03_alias3.1/bin/ftiff
+OK MIPS ECOFF, 7 sections, structure complete (768 bytes beyond last section) 03_alias3.1/bin/gamma
+OK MIPS ECOFF, 7 sections, structure complete (720 bytes beyond last section) 03_alias3.1/bin/get_alias_variable
+OK MIPS ECOFF, 7 sections, structure complete (3008 bytes beyond last section) 03_alias3.1/bin/getid
+OK MIPS ECOFF, 10 sections, structure complete (0 bytes beyond last section) 03_alias3.1/bin/grab
+OK MIPS ECOFF, 7 sections, structure complete (3520 bytes beyond last section) 03_alias3.1/bin/harry
+OK MIPS ECOFF, 7 sections, structure complete (352 bytes beyond last section) 03_alias3.1/bin/iges_info
+OK MIPS ECOFF, 10 sections, structure complete (0 bytes beyond last section) 03_alias3.1/bin/kodaksetup
+OK MIPS ECOFF, 7 sections, structure complete (1040 bytes beyond last section) 03_alias3.1/bin/matteRGB
+OK MIPS ECOFF, 10 sections, structure complete (0 bytes beyond last section) 03_alias3.1/bin/paint
+OK MIPS ECOFF, 7 sections, structure complete (224 bytes beyond last section) 03_alias3.1/bin/pixdiff
+OK MIPS ECOFF, 8 sections, structure complete (0 bytes beyond last section) 03_alias3.1/bin/preview
+OK MIPS ECOFF, 7 sections, structure complete (3168 bytes beyond last section) 03_alias3.1/bin/psplotf
+OK MIPS ECOFF, 10 sections, structure complete (0 bytes beyond last section) 03_alias3.1/bin/qm_to_wire
+OK MIPS ECOFF, 9 sections, structure complete (2192 bytes beyond last section) 03_alias3.1/bin/raytracer
+OK MIPS ECOFF, 7 sections, structure complete (672 bytes beyond last section) 03_alias3.1/bin/readrl
+OK MIPS ECOFF, 10 sections, structure complete (0 bytes beyond last section) 03_alias3.1/bin/recon
+OK text                                                                     03_alias3.1/bin/record
+OK MIPS ECOFF, 9 sections, structure complete (4032 bytes beyond last section) 03_alias3.1/bin/renderer
+OK text                                                                     03_alias3.1/bin/renderit
+OK MIPS ECOFF, 10 sections, structure complete (0 bytes beyond last section) 03_alias3.1/bin/scan
+OK MIPS ECOFF, 8 sections, structure complete (0 bytes beyond last section) 03_alias3.1/bin/showstereo
+OK MIPS ECOFF, 7 sections, structure complete (3520 bytes beyond last section) 03_alias3.1/bin/sla
+OK text                                                                     03_alias3.1/bin/toava
+OK MIPS ECOFF, 8 sections, structure complete (3264 bytes beyond last section) 03_alias3.1/bin/v242_to_v3sdl
+OK MIPS ECOFF, 7 sections, structure complete (1728 bytes beyond last section) 03_alias3.1/bin/vda_info
+OK MIPS ECOFF, 9 sections, structure complete (1424 bytes beyond last section) 03_alias3.1/bin/wireframer
+OK MIPS ECOFF, 8 sections, structure complete (0 bytes beyond last section) 03_alias3.1/bin/wrl
+OK text                                                                     03_alias3.1/cel/Background.cel
+OK text                                                                     03_alias3.1/cel/Ball.cel
+OK text                                                                     03_alias3.1/cel/Bulge.cel
+OK text                                                                     03_alias3.1/cel/CTCurv.cel
+OK text                                                                     03_alias3.1/cel/CTHigh.cel
+OK text                                                                     03_alias3.1/cel/Checker.cel
+OK text                                                                     03_alias3.1/cel/Chrome.cel
+OK text                                                                     03_alias3.1/cel/ColTabLoad.cel
+OK text                                                                     03_alias3.1/cel/ColTabSelect.cel
+OK text                                                                     03_alias3.1/cel/ColTabStriped.cel
+OK text                                                                     03_alias3.1/cel/ColorEditor.cel
+OK text                                                                     03_alias3.1/cel/ColourTable.cel
+OK text                                                                     03_alias3.1/cel/Cube.cel
+OK text                                                                     03_alias3.1/cel/Curvature.cel
+OK text                                                                     03_alias3.1/cel/CurveLegend.cel
+OK text                                                                     03_alias3.1/cel/CurveRelations.cel
+OK text                                                                     03_alias3.1/cel/Fog.cel
+OK text                                                                     03_alias3.1/cel/Fractal.cel
+OK text                                                                     03_alias3.1/cel/GoButton.cel
+OK text                                                                     03_alias3.1/cel/Grid.cel
+OK text                                                                     03_alias3.1/cel/Highlight.cel
+OK text                                                                     03_alias3.1/cel/ImageBrowser.cel
+OK text                                                                     03_alias3.1/cel/KodakSetup.cel
+OK text                                                                     03_alias3.1/cel/Mountain.cel
+OK text                                                                     03_alias3.1/cel/Noise.cel
+OK text                                                                     03_alias3.1/cel/ObjectLightList.cel
+OK text                                                                     03_alias3.1/cel/POP_coltab.cel
+OK text                                                                     03_alias3.1/cel/RaytraceOptions.cel
+OK text                                                                     03_alias3.1/cel/RenderControl.cel
+OK text                                                                     03_alias3.1/cel/ResShaders.cel
+OK text                                                                     03_alias3.1/cel/ResidentShaders.cel
+OK text                                                                     03_alias3.1/cel/Ripple.cel
+OK text                                                                     03_alias3.1/cel/SetLister.cel
+OK text                                                                     03_alias3.1/cel/Shader.cel
+OK text                                                                     03_alias3.1/cel/ShaderBrowser.cel
+OK text                                                                     03_alias3.1/cel/ShaderObject_popup.cel
+OK text                                                                     03_alias3.1/cel/Sky.cel
+OK text                                                                     03_alias3.1/cel/SkyCloud.cel
+OK text                                                                     03_alias3.1/cel/SkyFloor.cel
+OK text                                                                     03_alias3.1/cel/Snow.cel
+OK text                                                                     03_alias3.1/cel/SolidNoise.cel
+OK text                                                                     03_alias3.1/cel/SolidNoise2.cel
+OK text                                                                     03_alias3.1/cel/Sphere.cel
+OK text                                                                     03_alias3.1/cel/TPW.cel
+OK text                                                                     03_alias3.1/cel/TextureBrowser.cel
+OK text                                                                     03_alias3.1/cel/TextureProcedures.cel
+OK text                                                                     03_alias3.1/cel/TxEdCreate.cel
+OK text                                                                     03_alias3.1/cel/Water.cel
+OK text                                                                     03_alias3.1/cel/Wood.cel
+OK text                                                                     03_alias3.1/cel/alias.cel
+OK text                                                                     03_alias3.1/cel/alias1280x1024.cel
+OK text                                                                     03_alias3.1/cel/alias1920x1024.cel
+OK text                                                                     03_alias3.1/cel/alias_popup.cel
+OK text                                                                     03_alias3.1/cel/cluster_lister.cel
+OK text                                                                     03_alias3.1/cel/clustered.cel
+OK text                                                                     03_alias3.1/cel/confirm.cel
+OK text                                                                     03_alias3.1/cel/file.cel
+OK text                                                                     03_alias3.1/cel/fonts.cel
+OK text                                                                     03_alias3.1/cel/history.cel
+OK text                                                                     03_alias3.1/cel/image_popup.cel
+OK text                                                                     03_alias3.1/cel/ir_deflightlist.cel
+OK text                                                                     03_alias3.1/cel/ir_illumlist.cel
+OK text                                                                     03_alias3.1/cel/notice.cel
+OK text                                                                     03_alias3.1/cel/param_cntrl.cel
+OK text                                                                     03_alias3.1/cel/place_pix_test.cel
+OK text                                                                     03_alias3.1/cel/sCloud.cel
+OK text                                                                     03_alias3.1/cel/sFile.cel
+OK text                                                                     03_alias3.1/cel/sFractal.cel
+OK text                                                                     03_alias3.1/cel/sMarble.cel
+OK text                                                                     03_alias3.1/cel/sRock.cel
+OK text                                                                     03_alias3.1/cel/sWood.cel
+OK text                                                                     03_alias3.1/cel/set_editor.cel
+OK text                                                                     03_alias3.1/cel/set_lister.cel
+OK text                                                                     03_alias3.1/cel/shaders_objects.cel
+OK text                                                                     03_alias3.1/cel/shaders_on_pick.cel
+OK text                                                                     03_alias3.1/cel/slider_animator.cel
+OK text                                                                     03_alias3.1/cel/textsample.cel
+OK text                                                                     03_alias3.1/cel/texture_placement.cel
+OK text                                                                     03_alias3.1/cel/texture_popup.cel
+OK text                                                                     03_alias3.1/cel/texture_sample.cel
+OK MIPS ECOFF, 8 sections, structure complete (0 bytes beyond last section) 03_alias3.1/etc/atabletd
+OK text                                                                     03_alias3.1/etc/brup
+OK MIPS ECOFF, 7 sections, structure complete (1088 bytes beyond last section) 03_alias3.1/etc/gpibd
+OK MIPS ECOFF, 8 sections, structure complete (0 bytes beyond last section) 03_alias3.1/etc/hitachid
+OK text                                                                     03_alias3.1/etc/hp-glface
+OK MIPS ECOFF, 7 sections, structure complete (2928 bytes beyond last section) 03_alias3.1/etc/hp7475a
+OK MIPS ECOFF, 7 sections, structure complete (1232 bytes beyond last section) 03_alias3.1/etc/hp7595a
+OK text                                                                     03_alias3.1/etc/install_kodak
+OK text                                                                     03_alias3.1/etc/install_plotter
+OK MIPS ECOFF, 8 sections, structure complete (1696 bytes beyond last section) 03_alias3.1/etc/kodakdriver
+OK text                                                                     03_alias3.1/etc/kodakface
+OK MIPS ECOFF, 8 sections, structure complete (0 bytes beyond last section) 03_alias3.1/etc/kurtad
+OK text                                                                     03_alias3.1/etc/plotit
+OK text                                                                     03_alias3.1/etc/psinterface
+OK MIPS ECOFF, 7 sections, structure complete (3712 bytes beyond last section) 03_alias3.1/etc/qcr_daemon
+OK MIPS ECOFF, 7 sections, structure complete (1632 bytes beyond last section) 03_alias3.1/etc/qcr_notch
+OK MIPS ECOFF, 7 sections, structure complete (1152 bytes beyond last section) 03_alias3.1/etc/qcr_trans
+OK text                                                                     03_alias3.1/etc/remote
+OK MIPS ECOFF, 7 sections, structure complete (208 bytes beyond last section) 03_alias3.1/etc/rlf_qcr
+OK MIPS ECOFF, 7 sections, structure complete (3952 bytes beyond last section) 03_alias3.1/etc/skd
+OK MIPS ECOFF, 8 sections, structure complete (0 bytes beyond last section) 03_alias3.1/etc/wacomd
+OK* proprietary binary (size matches tar header; no format decoder)         03_alias3.1/statwins/REobjprm.win
+OK* proprietary binary (size matches tar header; no format decoder)         03_alias3.1/statwins/am_crv_curvature.win
+OK* proprietary binary (size matches tar header; no format decoder)         03_alias3.1/statwins/am_culocate.win
+OK* proprietary binary (size matches tar header; no format decoder)         03_alias3.1/statwins/am_curvature.win
+OK* proprietary binary (size matches tar header; no format decoder)         03_alias3.1/statwins/am_minmax.win
+OK* proprietary binary (size matches tar header; no format decoder)         03_alias3.1/statwins/am_srf_curvature.win
+OK* proprietary binary (size matches tar header; no format decoder)         03_alias3.1/statwins/am_sulocate.win
+OK* proprietary binary (size matches tar header; no format decoder)         03_alias3.1/statwins/ambientlight.win
+OK* proprietary binary (size matches tar header; no format decoder)         03_alias3.1/statwins/angmeasr.win
+OK* proprietary binary (size matches tar header; no format decoder)         03_alias3.1/statwins/arccurve.win
+OK* proprietary binary (size matches tar header; no format decoder)         03_alias3.1/statwins/arclength.win
+OK* proprietary binary (size matches tar header; no format decoder)         03_alias3.1/statwins/arcsurf.win
+OK* proprietary binary (size matches tar header; no format decoder)         03_alias3.1/statwins/arealight.win
+OK* proprietary binary (size matches tar header; no format decoder)         03_alias3.1/statwins/bbox.win
+OK* proprietary binary (size matches tar header; no format decoder)         03_alias3.1/statwins/camera.win
+OK* proprietary binary (size matches tar header; no format decoder)         03_alias3.1/statwins/clnode.win
+OK* proprietary binary (size matches tar header; no format decoder)         03_alias3.1/statwins/cnode.win
+OK* proprietary binary (size matches tar header; no format decoder)         03_alias3.1/statwins/crvgeom.win
+OK* proprietary binary (size matches tar header; no format decoder)         03_alias3.1/statwins/culocate.win
+OK* proprietary binary (size matches tar header; no format decoder)         03_alias3.1/statwins/cut_bt.win
+OK* proprietary binary (size matches tar header; no format decoder)         03_alias3.1/statwins/cv.win
+OK* proprietary binary (size matches tar header; no format decoder)         03_alias3.1/statwins/dcamera.win
+OK* proprietary binary (size matches tar header; no format decoder)         03_alias3.1/statwins/dcnode.win
+OK* proprietary binary (size matches tar header; no format decoder)         03_alias3.1/statwins/dcv.win
+OK* proprietary binary (size matches tar header; no format decoder)         03_alias3.1/statwins/dimen.win
+OK* proprietary binary (size matches tar header; no format decoder)         03_alias3.1/statwins/directlight.win
+OK* proprietary binary (size matches tar header; no format decoder)         03_alias3.1/statwins/dnode.owin
+OK* proprietary binary (size matches tar header; no format decoder)         03_alias3.1/statwins/dnode.win
+OK* proprietary binary (size matches tar header; no format decoder)         03_alias3.1/statwins/dsnode.win
+OK* proprietary binary (size matches tar header; no format decoder)         03_alias3.1/statwins/ep.win
+OK* proprietary binary (size matches tar header; no format decoder)         03_alias3.1/statwins/extrd_bt.win
+OK* proprietary binary (size matches tar header; no format decoder)         03_alias3.1/statwins/fillet_bt.win
+OK* proprietary binary (size matches tar header; no format decoder)         03_alias3.1/statwins/geom.win
+OK* proprietary binary (size matches tar header; no format decoder)         03_alias3.1/statwins/gnode.win
+OK* proprietary binary (size matches tar header; no format decoder)         03_alias3.1/statwins/light.win
+OK* proprietary binary (size matches tar header; no format decoder)         03_alias3.1/statwins/linelight.win
+OK* proprietary binary (size matches tar header; no format decoder)         03_alias3.1/statwins/linmeasr.win
+OK* proprietary binary (size matches tar header; no format decoder)         03_alias3.1/statwins/lnode.win
+OK* proprietary binary (size matches tar header; no format decoder)         03_alias3.1/statwins/massprop.win
+OK* proprietary binary (size matches tar header; no format decoder)         03_alias3.1/statwins/measr_bt.win
+OK* proprietary binary (size matches tar header; no format decoder)         03_alias3.1/statwins/node.win
+OK* proprietary binary (size matches tar header; no format decoder)         03_alias3.1/statwins/offset.win
+OK* proprietary binary (size matches tar header; no format decoder)         03_alias3.1/statwins/pcurve.win
+OK* proprietary binary (size matches tar header; no format decoder)         03_alias3.1/statwins/playbk.win
+OK* proprietary binary (size matches tar header; no format decoder)         03_alias3.1/statwins/pointlight.win
+OK* proprietary binary (size matches tar header; no format decoder)         03_alias3.1/statwins/refreshes.win
+OK* proprietary binary (size matches tar header; no format decoder)         03_alias3.1/statwins/skin_bt.win
+OK* proprietary binary (size matches tar header; no format decoder)         03_alias3.1/statwins/small_culocate.win
+OK* proprietary binary (size matches tar header; no format decoder)         03_alias3.1/statwins/small_sulocate.win
+OK* proprietary binary (size matches tar header; no format decoder)         03_alias3.1/statwins/splocate.win
+OK* proprietary binary (size matches tar header; no format decoder)         03_alias3.1/statwins/spotlight.win
+OK* proprietary binary (size matches tar header; no format decoder)         03_alias3.1/statwins/srfgeom.win
+OK* proprietary binary (size matches tar header; no format decoder)         03_alias3.1/statwins/sulocate.win
+OK* proprietary binary (size matches tar header; no format decoder)         03_alias3.1/statwins/surf.win
+OK* proprietary binary (size matches tar header; no format decoder)         03_alias3.1/statwins/tcurve.win
+OK* proprietary binary (size matches tar header; no format decoder)         03_alias3.1/statwins/texmap.win
+OK* proprietary binary (size matches tar header; no format decoder)         03_alias3.1/statwins/tnode.win
+OK* proprietary binary (size matches tar header; no format decoder)         03_alias3.1/statwins/trim_bt.win
+OK* proprietary binary (size matches tar header; no format decoder)         03_alias3.1/statwins/tvert.win
+OK* proprietary binary (size matches tar header; no format decoder)         03_alias3.1/statwins/uislocate.win
+OK* proprietary binary (size matches tar header; no format decoder)         03_alias3.1/statwins/uvnode.win
+OK* proprietary binary (size matches tar header; no format decoder)         03_alias3.1/statwins/vislocate.win
+OK* proprietary binary (size matches tar header; no format decoder)         03_alias3.1/statwins/windim.win
+OK* proprietary binary (size matches tar header; no format decoder)         03_alias3.1/sys/NewFont
+OK* proprietary binary (size matches tar header; no format decoder)         03_alias3.1/sys/ame/ame.icon
+OK text                                                                     03_alias3.1/sys/ame/ame.menu
+OK text                                                                     03_alias3.1/sys/ame/ame.msg
+OK* proprietary binary (size matches tar header; no format decoder)         03_alias3.1/sys/ame/ame.prefs
+OK empty file (0 bytes in original tar header too)                          03_alias3.1/sys/install/en
+OK text                                                                     03_alias3.1/sys/install/grabitizer
+OK text                                                                     03_alias3.1/sys/install/hr_bpad_type
+OK text                                                                     03_alias3.1/sys/install/s_video_mode
+OK text                                                                     03_alias3.1/sys/install/video_in_systems
+OK text                                                                     03_alias3.1/sys/install/video_out_systems
+OK Alias PIX 512x512 24-bit                                                 04_renderer_samples/user_data/Samples/pix/BrickWall.A07
+OK Alias PIX 256x256 24-bit                                                 04_renderer_samples/user_data/Samples/pix/Cube.neg.x
+OK Alias PIX 256x256 24-bit                                                 04_renderer_samples/user_data/Samples/pix/Cube.neg.y
+OK Alias PIX 256x256 24-bit                                                 04_renderer_samples/user_data/Samples/pix/Cube.neg.z
+OK Alias PIX 256x256 24-bit                                                 04_renderer_samples/user_data/Samples/pix/Cube.pos.x
+OK Alias PIX 256x256 24-bit                                                 04_renderer_samples/user_data/Samples/pix/Cube.pos.y
+OK Alias PIX 256x256 24-bit                                                 04_renderer_samples/user_data/Samples/pix/Cube.pos.z
+OK Alias PIX 512x512 24-bit                                                 04_renderer_samples/user_data/Samples/pix/Gravel.B25
+OK Alias PIX 512x512 24-bit                                                 04_renderer_samples/user_data/Samples/pix/Leaves.C27
+OK Alias PIX 512x512 24-bit                                                 04_renderer_samples/user_data/Samples/pix/SphereMap
+OK Alias PIX 1024x683 24-bit                                                04_renderer_samples/user_data/Samples/pix/Utah_background
+OK Alias PIX 1024x1024 24-bit                                               04_renderer_samples/user_data/Samples/pix/Utah_sphere
+OK Alias PIX 256x256 24-bit                                                 04_renderer_samples/user_data/Samples/pix/Wrflct.neg.x
+OK Alias PIX 256x256 24-bit                                                 04_renderer_samples/user_data/Samples/pix/Wrflct.neg.y
+OK Alias PIX 256x256 24-bit                                                 04_renderer_samples/user_data/Samples/pix/Wrflct.neg.z
+OK Alias PIX 256x256 24-bit                                                 04_renderer_samples/user_data/Samples/pix/Wrflct.pos.x
+OK Alias PIX 256x256 24-bit                                                 04_renderer_samples/user_data/Samples/pix/Wrflct.pos.y
+OK Alias PIX 256x256 24-bit                                                 04_renderer_samples/user_data/Samples/pix/Wrflct.pos.z
+OK Alias PIX 256x256 8-bit                                                  04_renderer_samples/user_data/Samples/pix/any
+OK Alias PIX 256x256 24-bit                                                 04_renderer_samples/user_data/Samples/pix/boz256
+OK Alias PIX 256x256 8-bit                                                  04_renderer_samples/user_data/Samples/pix/cross
+OK Alias PIX 512x512 24-bit                                                 04_renderer_samples/user_data/Samples/pix/floor
+OK Alias PIX 512x512 8-bit                                                  04_renderer_samples/user_data/Samples/pix/fractalbw8
+OK Alias PIX 512x512 24-bit                                                 04_renderer_samples/user_data/Samples/pix/marble
+OK Alias PIX 256x256 24-bit                                                 04_renderer_samples/user_data/Samples/pix/plaza
+OK Alias PIX 256x256 8-bit                                                  04_renderer_samples/user_data/Samples/pix/ramp
+OK Alias PIX 256x256 24-bit                                                 04_renderer_samples/user_data/Samples/pix/rock256
+OK Alias PIX 512x512 24-bit                                                 04_renderer_samples/user_data/Samples/pix/wood
+OK text                                                                     04_renderer_samples/user_data/Samples/sdl/4way
+OK text                                                                     04_renderer_samples/user_data/Samples/sdl/Bulge
+OK text                                                                     04_renderer_samples/user_data/Samples/sdl/CheckerBW
+OK text                                                                     04_renderer_samples/user_data/Samples/sdl/CheckerRGB
+OK text                                                                     04_renderer_samples/user_data/Samples/sdl/Chrome
+OK text                                                                     04_renderer_samples/user_data/Samples/sdl/Cube
+OK text                                                                     04_renderer_samples/user_data/Samples/sdl/GridBW
+OK text                                                                     04_renderer_samples/user_data/Samples/sdl/GridRGB
+OK text                                                                     04_renderer_samples/user_data/Samples/sdl/NoiseBW
+OK text                                                                     04_renderer_samples/user_data/Samples/sdl/RockRGB
+OK text                                                                     04_renderer_samples/user_data/Samples/sdl/ScloudBW
+OK text                                                                     04_renderer_samples/user_data/Samples/sdl/ScloudRGB
+OK text                                                                     04_renderer_samples/user_data/Samples/sdl/Sky
+OK text                                                                     04_renderer_samples/user_data/Samples/sdl/SmarbleRGB
+OK text                                                                     04_renderer_samples/user_data/Samples/sdl/Sphere
+OK text                                                                     04_renderer_samples/user_data/Samples/sdl/SwoodRGB
+OK text                                                                     04_renderer_samples/user_data/Samples/sdl/colour1
+OK text                                                                     04_renderer_samples/user_data/Samples/sdl/colour2
+OK text                                                                     04_renderer_samples/user_data/Samples/sdl/fog
+OK text                                                                     04_renderer_samples/user_data/Samples/sdl/label
+OK text                                                                     04_renderer_samples/user_data/Samples/sdl/mountain
+OK text                                                                     04_renderer_samples/user_data/Samples/sdl/rel_bump
+OK text                                                                     04_renderer_samples/user_data/Samples/sdl/ripples
+OK text                                                                     04_renderer_samples/user_data/Samples/sdl/snow
+OK text                                                                     04_renderer_samples/user_data/Samples/sdl/waves
+OK text                                                                     05_fcc/README
+OK* proprietary binary (size matches tar header; no format decoder)         05_fcc/cgfonts/CG_Times.s01
+OK text                                                                     05_fcc/cgfonts/cg_conv_table.1
+OK* proprietary binary (size matches tar header; no format decoder)         05_fcc/cgfonts/default.krn
+OK Alias PIX 645x486 24-bit                                                 05_fcc/demo/PoolBalls.als
+OK text                                                                     05_fcc/demo/pages/fcp.cat
+OK MIPS ECOFF, 10 sections, structure complete (0 bytes beyond last section) 05_fcc/fcp/fcp
+OK text                                                                     05_fcc/system.prm
+OK text                                                                     05_fcc/util/epilog.ps
+OK SGI RGB RLE 137x70x3                                                     05_fcc/util/fcplogo.sgi
+OK text                                                                     05_fcc/util/full_scrn.cfg
+OK text                                                                     05_fcc/util/land_page.cfg
+OK text                                                                     05_fcc/util/mode.mem
+OK text                                                                     05_fcc/util/page.cfg
+OK text                                                                     05_fcc/util/pro1.ps
+OK text                                                                     05_fcc/util/pro2.ps
+OK text                                                                     05_fcc/util/proxy.size
+OK text                                                                     05_fcc/util/psrip.cmd
+OK text                                                                     05_fcc/util/slide.cfg
+OK text                                                                     05_fcc/util/slide_portrait.cfg
+OK text                                                                     05_fcc/util/tape_device
+OK text                                                                     05_fcc/util/targa.cfg
+OK SGI RGB RLE 500x500x3                                                    05_fcc/util/title_pg.sgi
+OK text                                                                     05_fcc/util/two_page.cfg
+OK text                                                                     sdl_tutorial_files/user_data/Tutorials/sdl/arm
+OK text                                                                     sdl_tutorial_files/user_data/Tutorials/sdl/chain
+OK text                                                                     sdl_tutorial_files/user_data/Tutorials/sdl/cloth
+OK text                                                                     sdl_tutorial_files/user_data/Tutorials/sdl/colchain
+OK text                                                                     sdl_tutorial_files/user_data/Tutorials/sdl/cproj
+OK text                                                                     sdl_tutorial_files/user_data/Tutorials/sdl/dproj
+OK text                                                                     sdl_tutorial_files/user_data/Tutorials/sdl/dspring
+OK text                                                                     sdl_tutorial_files/user_data/Tutorials/sdl/fire
+OK text                                                                     sdl_tutorial_files/user_data/Tutorials/sdl/fount
+OK text                                                                     sdl_tutorial_files/user_data/Tutorials/sdl/piston
+OK text                                                                     sdl_tutorial_files/user_data/Tutorials/sdl/proj
+OK text                                                                     sdl_tutorial_files/user_data/Tutorials/sdl/roman
+OK text                                                                     sdl_tutorial_files/user_data/Tutorials/sdl/snake
+OK text                                                                     sdl_tutorial_files/user_data/Tutorials/sdl/snow
+OK text                                                                     sdl_tutorial_files/user_data/Tutorials/sdl/spider
+OK text                                                                     sdl_tutorial_files/user_data/Tutorials/sdl/spring
+OK text                                                                     sdl_tutorial_files/user_data/Tutorials/sdl/ssnake
+OK text                                                                     sdl_tutorial_files/user_data/Tutorials/sdl/stereo
+OK text                                                                     sdl_tutorial_files/user_data/Tutorials/sdl/sunrise
+OK text                                                                     sdl_tutorial_files/user_data/Tutorials/sdl/tree
+OK text                                                                     sdl_tutorial_files/user_data/Tutorials/sdl/water_waves
+OK Alias PIX 512x512 8-bit                                                  sdl_tutorial_files/user_data/Tutorials/texture/fractalbw8

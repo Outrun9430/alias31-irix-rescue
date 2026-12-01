@@ -1,0 +1,160 @@
+#!/bin/sh
+#*****************************************************************************
+
+#            Copyright (C) 1989, 1990, Alias Research, Inc.                  *
+#                                                                            *
+#    These coded instructions,  statements and  computer programs contain    *
+#    unpublished information proprietary to Alias Research, Inc.  and are    *
+#    protected by the Canadian and US Federal copyright law. They may not    *
+#    be disclosed to third parties  or copied  or duplicated, in whole or    *
+#    in part,  without the prior written consent of Alias Research,  Inc.    *
+#                                                                            *
+# Unpublished-rights reserved under the Copyright Laws of the United States. *
+#                                                                            *
+#****************************************************************************/
+#
+#	$Source: /nfs/repo/v/alias_src3.1/Utility/kodak/RCS/kodakface.sh.sgi,v $ $Revision: 1.1 $
+#	$Author: rsargent $ $Date: 91/05/03 15:12:13 $
+#
+
+#
+# kodakface - LP interface for Kodak XL7700 printer on IEEE-488 bus
+#
+# Info for lptool:
+#
+# NAME=Kodak XL7700 on IEEE device 1, OPTIONS=DEV=/dev/dev1, DEVICE=IEEE
+# NAME=Kodak XL7700 on IEEE device 4, OPTIONS=DEV=/dev/dev4, DEVICE=IEEE
+# NAME=Kodak XL7700 on IEEE device 5, OPTIONS=DEV=/dev/dev5, DEVICE=IEEE
+# NAME=Kodak XL7700 on IEEE device 6, OPTIONS=DEV=/dev/dev6, DEVICE=IEEE
+# NAME=Kodak XL7700 on IEEE device 9, OPTIONS=DEV=/dev/dev9, DEVICE=IEEE
+#
+# Optional Configuration:
+#
+# LOGFILE may be set to the name of log file for error and status
+# messages.  The default value is /usr/spool/lp/log.
+# 
+# VERBOSE may be set to non-zero to enable logging in $LOGFILE.  The
+# flag may be turned on for individual requests by using the -overbose
+# option on the lp command line.
+#
+# PRINTLIB is the name of the directory containing the filter program.
+
+# DEV will be filled in if the printer is added by lptool, if DEV
+# remains null we will use the default device built into the driver
+#
+# DEV, PRINTLIB, FILTER and ALIAS_LOCATION are filled in by the ALIAS
+# install_kodak script so if you change their names you will have to change
+# the installation script as well
+DEV=
+NAME=
+
+# Change VERBOSE flag to 1 for full logging in LOGFILE
+# If KODAKLOG is non-empty, stuff is written to this file for every attempted
+# print - good for seeing who is printing stuff to the kodak
+VERBOSE=0
+LOGFILE=log
+KODAKLOG=kodaklog
+PRINTLIB=
+FILTER=
+TEMPFILE=/tmp/${FILTER}.$$
+send=$PRINTLIB/$FILTER
+
+trap '/bin/rm -f $TEMPFILE ; exit 0' 1 2 3 15
+
+# have to set ALIAS_LOCATION so that security works properly
+ALIAS_LOCATION=
+export ALIAS_LOCATION
+
+pr=`basename $0`
+
+if [ ! -w "$LOGFILE" ] ; then
+	disable -r"can't access log file $LOGFILE" $pr 1>/dev/console 2>&1
+	exit 1
+fi
+
+if [ "$send" -a ! -x "$send" ]; then
+	disable -r"can't access $send filter" $pr 1>/dev/console 2>&1
+	exit 1
+fi
+
+# parse command line options
+seqid=$1
+name=$2
+title="$3"
+copies=$4
+options=$5
+shift; shift; shift; shift; shift
+files="$*"
+if [ -z "$title" ] ; then
+	title=`basename $1`
+fi
+
+# check through some standard options
+# - all this eval garbage is in case somebody used quotes to keep option
+#   strings with white space in them together
+eval set -- $options
+for j
+do
+	case "$j" in
+		verb*)	VERBOSE=1 ;;
+		erase)	erase=$j ;;
+		*)		# make sure hyphen is in front of all args
+				if expr X$j : 'X-.*' > /dev/null 2>&1; then
+					opts="$opts \"$j\""
+				else
+					opts="$opts \"-$j\""
+				fi
+	esac
+done
+
+# set up to send the job
+if [ ! -x $send ] ; then
+	disable -r"can't execute $send filter" $pr
+	exit 1
+fi
+
+if [ $VERBOSE != 0 ]; then
+	echo $pr: $seqid $name "$title" start - `date` >> $LOGFILE
+fi
+
+# now print the files
+for f in $files; do
+    if [ $VERBOSE != 0 ]; then
+	    echo $pr: $seqid `basename $f` - `date` >> $LOGFILE
+		echo $pr: $send $opts $f - `date` >> $LOGFILE
+    fi
+
+	if [ "$DEV" ]; then
+		eval $send -D$DEV $opts $f 2> $TEMPFILE 
+	else
+		eval $send $opts $f 2> $TEMPFILE 
+	fi
+
+	status=$?
+	if [ $status -ne 0 ]; then
+		if [ "$KODAKLOG" ]; then
+			echo $seqid print of $title by $name failed - `date` >> $KODAKLOG
+			cat $TEMPFILE >> $KODAKLOG
+		fi
+		cat $TEMPFILE >> $LOGFILE
+		reason=`cat $TEMPFILE | sed -n 1p`
+		disable -r"$reason" $pr
+		break
+	else
+		if [ "$KODAKLOG" ]; then
+			echo $seqid print of $title by $name succeeded - `date` >> $KODAKLOG
+		fi
+	fi
+done
+
+/bin/rm -f $TEMPFILE
+
+if [ -n "$erase" ]; then
+    rm -f $files
+fi
+
+if [ $VERBOSE != 0 ]; then
+	echo $pr: $seqid end - `date` >> $LOGFILE
+fi
+
+exit $status

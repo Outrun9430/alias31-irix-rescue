@@ -1,2 +1,107 @@
-# alias31-irix-rescue
-Alias 3.1 for SGI IRIX (1991) QIC tape rescue, reassembly and emulator test
+# Alias V3.1 for SGI IRIX (1991): QIC tape rescue, reassembled
+
+Source: `alias31_rescue_raw.zip`. It holds raw tape-file dumps of two QIC tapes:
+"Alias 3.1 Software" and "ALIAS V3.1 SDL Tutorial Files" (the dump is dated 2002-11-10).
+
+## Finding: the tape was split correctly
+
+The archive's own installer (`loadtape`, a C-shell script) documents the tape layout
+(see the comments near line 1876 in `extracted/01_loadtape/loadtape`):
+
+> The ALIAS V3.1 software tape is split into 5 tar images:
+> 1) Loadtape 2) Optional system support files 3) ALIAS V3.1 software
+> 4) renderer samples (user_data/Samples) 5) Full Color Publisher software
+
+The dump matches this exactly. The script's positioning checks also pass: `mt fsf 1`
+lands on an image whose first file is `quickmodel`, `fsf 2` on one starting with
+`.cshrc`, `fsf 3` on the Samples, and `fsf 4` on FCP. Every tape file is a complete,
+self-contained tar archive:
+
+* All headers have valid checksums.
+* No member spans two tape files.
+* No member is truncated.
+* Each image ends with a proper end-of-archive marker.
+
+The empty last file on each tape (`file.6` and `file...2`) is the end-of-tape marker,
+not lost data. The empty `byte-swap` files are flags left by the dumping tool. The data
+is already in the correct big-endian (MIPS) byte order.
+
+**What probably looked wrong:** every image has non-zero bytes after its
+end-of-archive marker (from 5 KB to 155 KB). I checked every one of these 512-byte
+blocks, and all of them are exact copies of blocks earlier in the same archive. IRIX
+`tar` writes in 10240-byte records and pads the last record with whatever was still in
+its buffer. This is stale-buffer filler, not file data. Any tar reader stops at the
+end marker and never reads it. The tape images below are kept **byte-identical** to
+the raw dump, filler included.
+
+## Layout
+
+| Path | Raw source | Contents | Installed location (per loadtape) |
+|---|---|---|---|
+| `tape_images/Alias_3.1_Software_Tape/01_loadtape.tar` | file.1 | `loadtape` installer script | run from tape |
+| `.../02_system_support_files.tar` | file.2 | quickmodel, quickpaint, kermit, libvfr_s, gpib.o, Alias.ftr, Alias2.icon | `/usr/lib/libvfr_s`, `/usr/lib/filetype/local/Alias.ftr`, `/usr/NeWS/icons/Alias2.icon`, etc. |
+| `.../03_alias3.1_software.tar` | file.3 | Main Alias 3.1 tree (589 entries: bin/alias3, renderer, raytracer, menus, fonts, shaders) | `/<fs>/alias3.1`, symlinked as `/usr/alias` |
+| `.../04_renderer_samples.tar` | file.4 | `user_data/Samples` | `~demo/user_data/Samples` |
+| `.../05_full_color_publisher.tar` | file.5 | Full Color Publisher (demo copy) | `/usr/fcc` |
+| `tape_images/Alias_3.1_SDL_Tutorial_Tape/01_sdl_tutorial_files.tar` | file.20021110.02:49:05.1 | `user_data/Tutorials` (SDL scripts, textures) | `~demo/user_data/Tutorials` |
+
+* `extracted/`: each image unpacked into a matching numbered folder. Timestamps and
+  permissions are kept. The original owner was uid 78 / gid 20, which is not kept.
+* `previews/`: PNG renders of all 41 images (Alias PIX, SGI RGB, the demo
+  `PoolBalls.als`), plus `_contact_sheet.png`.
+* `VALIDATION_REPORT.txt`: the result for each file.
+* `MANIFEST.sha256`: SHA-256 checksums of every tape image and extracted file.
+
+## Validation results (696 files)
+
+* **72 MIPS ECOFF executables** (alias3, renderer, raytracer, paint, fcp, quickmodel …):
+  the file, optional and section headers parse, and every section, relocation table and
+  symbol table lies inside the file. None is truncated.
+* **38 Alias PIX images + 3 SGI RGB images:** RLE decoded down to the last pixel and
+  rendered (see `previews/`).
+* **223 text files** (shell scripts, SDL scripts, `.AliasVariables`, PostScript): clean
+  7-bit ASCII.
+* `kermit.z`: pack(1)-compressed. It decompresses cleanly to the kermit(1C) man page.
+* **357 proprietary binaries** (266 Alias `.M` menu/module files, statwins `.win`,
+  fonts, shader library): there is no public decoder for these formats. They are
+  complete per their tar header sizes and checksums, and their internal headers
+  are consistent with one another.
+* `alias3.1/sys/install/en` is 0 bytes on the tape. This is expected: it is the license
+  ("encryption string") file, which the installer fills in on site.
+* Two valid symlinks: `bin.obsolete/setntsc` and `setpal` point to `set60`.
+
+## Still to do on real hardware or an emulator
+
+* `loadtape` refuses to run on anything other than **IRIX 3.3.2** (SGI 4D / Personal
+  IRIS era). Install with the installer from a tape (or the tape images) so ownership,
+  `/usr/alias`, the workspace and inetd changes are set up as intended.
+* Alias 3.1 is **node-locked**: it needs a license (encryption) string tied to the
+  machine's ID, originally issued by Alias Assist. The program will not run past
+  the license check without one. The installer, tools such as `renderer` and
+  `wireframer`, and the sample data may still be usable for testing.
+* Some textures (`boz256`, `plaza`, `Utah_background`) render upside-down in the
+  previews. That is how they are stored (texture-map orientation), not damage.
+
+## Emulator test (done)
+`emulator_test/RESULTS.md` has the results. Alias 3.1 was installed from the rescued tape
+image by its own `loadtape` on IRIX 3.3.1 in GXemul (Personal IRIS 4D/20). All 663
+installed files match the archive byte-for-byte when checked inside IRIX. QuickModel,
+QuickPaint and Full Color Publisher run. `alias3` and the other main programs start and stop
+at the per-machine license check. `emulator/` holds the tape images, the IRIX 3.3 tape
+builder, and the steps.
+
+## Downloads (release assets)
+The large files are attached to the **v1.0** release of this repository, not committed:
+
+| Asset | What it is |
+|---|---|
+| `irix331_ip6_alias31_disk.img.gz` | The GXemul disk (1000 MB once unpacked): IRIX 3.3 + 3.3.1 with Alias 3.1, QuickModel, QuickPaint and FCP installed by loadtape. Boots to the 4Sight login (root and a3demo have no password). |
+| `irix_vm_config.tar.gz` | `machine.json`, the 4D/20 PROM image (`ip6prom.bin`), NVRAM with the Ethernet address set, and the control-socket helper scripts used for testing |
+| `eoe1.tap` … `vtools.tap` | IRIX 3.3 tapes in SIMH format, fixed (descriptor headers stripped, images in descriptor order) |
+| `alias31_software.tap`, `alias31_sdl_tutorials.tap` | The Alias tapes in SIMH format, for loading in the emulator |
+| `alias31_restored.zip` | Everything in this repository as one zip |
+| `SHA256SUMS` | Checksums of the assets |
+
+To boot the installed system: unpack the disk image and the VM config into one folder,
+rename the disk to `irix.img`, and run `gxemul machine.json`. The tape drive (SCSI ID 7)
+can be pointed at any `.tap` file.

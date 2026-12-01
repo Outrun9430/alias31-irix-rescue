@@ -1,0 +1,400 @@
+#!/bin/sh
+#*****************************************************************************
+#                                                                            *
+#            Copyright (C) 1989, 1990, Alias Research, Inc.                  *
+#                                                                            *
+#    These coded instructions,  statements and  computer programs contain    *
+#    unpublished information proprietary to Alias Research, Inc.  and are    *
+#    protected by the Canadian and US Federal copyright law. They may not    *
+#    be disclosed to third parties  or copied  or duplicated, in whole or    *
+#    in part,  without the prior written consent of Alias Research,  Inc.    *
+#                                                                            *
+# Unpublished-rights reserved under the Copyright Laws of the United States. *
+#                                                                            *
+#****************************************************************************/
+#
+#	$Source: /nfs/repo/v/alias_src3.1/Utility/recon/RCS/record.sh,v $ $Revision: 1.8 $
+#	$Author: mark $ $Date: 91/05/01 15:24:01 $
+#
+
+#
+# This shell script gives a simple standalone interface to the
+# recon language for recording single animations with some
+# support for simple bracketing of the animation with a leader
+# and trailer as well as holding the first and last frames
+#
+
+SCRIPT=/tmp/record.$$
+CONFIG=/tmp/record1.$$
+TEMP=/tmp/record2.$$
+VIDEO_OUT_SYSTEMS=sys/install/video_out_systems
+
+#
+# should this be a full pathname?
+#
+RECON=recon
+
+#
+# setup some traps
+#
+trap "rm -f $CONFIG $TEMP" 0
+trap "rm -f $SCRIPT $CONFIG $TEMP; exit 1" 1 2 3 15
+
+PROGRAMNAME=`basename $0`
+
+#
+# Usage statement
+#
+USAGE="\
+                           r e c o r d
+PURPOSE: record images onto some video output medium
+USAGE:   $PROGRAMNAME [many options] <anim>
+FLAGS:
+    -b#     start recording # frames into output media
+    -B#     start recording # seconds into output media
+    -g#     apply gamma correction, with a gamma of #, to every image
+    -L<str> use pixfile <str> for leader image
+    -l#     record # seconds of leader before animation
+    -h#     hold first frame of animation for # seconds
+    -s#     start animation with pixfile <file>.#
+    -e#     end animation with pixfile <file>.#
+    -k#     skip every # images when recording animation
+    -n#     use # frames for every image in animation
+    -H#     hold last frame of animation for # seconds
+    -T<str> use pixfile <str> for trailer image
+    -t#     record # seconds of trailer after animation
+    -F      do a final take
+    -c#     cycle the animation # times (default is 1)      
+    -S#     stripe the output media for # minutes (device dependant)
+    -V      give lots of status messages when recording
+    -i      interactively select a video output system
+    -f<key> use the video output facility that contains the keyword <key>
+    -v<str> set desired video device to <str>
+    -r<str> set desired record device to <str>
+    -m<str> set desired host machine used for recording to <str>
+    <anim>  root filename for images in animation
+NOTE: The desired video output system has to be contained in the
+      configuration file \"$VIDEO_OUT_SYSTEMS\". If more than
+      one system matches the criterion specified by any -f, -v, -r
+      or -m options, they will be presented to the user, who can then
+      decide which system they would like to use. If the -i option
+      is specified, all systems are listed and the user can select
+      the one they want to use. If none of these options (-f,-v,-r,-m 
+      or -i) are specified, the default video output system will be used.
+      The default video output system is the first system specified
+      in the \"$VIDEO_OUT_SYSTEMS\" configuration file."
+
+#
+# do they want help?
+#
+if [ -z "$1" -o "$1" = "-" ]
+then
+	IFS=''; echo $USAGE
+	exit 0
+fi
+
+#
+# setup the rest of the defaults
+#
+interactive=
+videodevice=
+recorddevice=
+hostmachine=
+facility=					# search VIDEO_OUT_SYSTEMS for a match
+begin=0						# where to start recording
+gamma=						# default is no gamma correction
+leadertime=0				# number of seconds of leader before animation
+leaderpix="[0 0 0]"			# leader pix (default is recon all-black pix)
+holdstart=0					# number of seconds to hold first frame
+startimage="first"			# starting image number 
+endimage="last"				# ending image number
+skipimage=1					# number of images to skip 
+framesperimage=1			# number of frames to use for each image of anim.
+holdend=0					# number of seconds to hold last frame
+trailertime=0				# number of seconds of trailer after animation
+trailerpix="[0 0 0]"		# trailer pix
+animfile=""					# animation file, nothing by default
+stripe=0					# number of minutes to stripe the output media
+verbose="quiet"				# do we spit out status messages
+cycle=1						# number of cycles of animation
+
+#
+# parse any options that were passed in
+#
+while getopts Dif:v:r:m:b:B:g:c:l:L:h:s:e:k:n:H:t:T:S:VF arg
+do
+	case $arg in
+	D)	RECON=cat ;;			# just dump generated script
+	i)	facility=.*				# allow user to select from all video systems
+		interactive=true ;;
+	f)	facility="$OPTARG" ;;
+	v)	videodevice="$OPTARG" ;;
+	r)	recorddevice="$OPTARG" ;;
+	m)	hostmachine="$OPTARG" ;;
+	b)	begin="$OPTARG" ;;
+	B)	begin="$OPTARG seconds" ;;
+	g)  gamma="gamma $OPTARG" ;;
+	c)	cycle="$OPTARG" ;;
+	l)	leadertime=$OPTARG ;;
+	L)	leaderpix=$OPTARG ;;
+	h)	holdstart=$OPTARG ;;
+	s)	startimage=$OPTARG ;;
+	e)	endimage=$OPTARG ;;
+	k)	skipimage=$OPTARG ;;
+	n)	framesperimage=$OPTARG ;;
+	H)	holdend=$OPTARG ;;
+	t)	trailertime=$OPTARG ;;
+	T)	trailerpix=$OPTARG ;;
+	S)	stripe=$OPTARG ;;
+	V)	verbose="verbose" ;;
+	F)	leadertime=10
+		holdstart=3
+		holdend=3
+		trailertime=10 ;;
+	\?)	IFS='' ; echo $USAGE
+		exit 1 ;;
+	esac
+done
+
+#
+# shift past all the options
+#
+shift `expr $OPTIND - 1`
+
+if [ $# -gt 1 ]
+then
+	IFS='' ; echo $USAGE
+	exit 1
+elif [ $# -eq 1 ]
+then
+	animfile=$1
+fi
+
+#
+# valid entries for videodevice, recorddevice and host are contained in
+# VIDEO_OUT_SYSTEMS configuration file
+#
+# Check for the existence of:
+#
+#		a) `get_alias_variable ALIAS_VIDEO_OUT_SYSTEMS`
+#       b) $ALIAS_LOCATION/sys/install/video_out_systems
+#       c) /usr/alias/sys/install/video_out_systems
+#
+# We use the first one found.
+
+configfile=
+if [ -x /usr/alias/bin/get_alias_variable ] && \
+   temp=`get_alias_variable ALIAS_VIDEO_OUT_SYSTEMS`
+then
+	configfile=$temp
+elif [ -n "$ALIAS_LOCATION" -a -r $ALIAS_LOCATION/$VIDEO_OUT_SYSTEMS ]
+then
+	configfile=$ALIAS_LOCATION/$VIDEO_OUT_SYSTEMS
+elif [ -r /usr/alias -a -r /usr/alias/$VIDEO_OUT_SYSTEMS ]
+then
+	configfile=/usr/alias/$VIDEO_OUT_SYSTEMS
+fi
+
+if [ -z "$configfile" ]
+then
+	cat <<- EOF
+	$PROGRAMNAME: couldn't find "$VIDEO_OUT_SYSTEMS" file!
+	$PROGRAMNAME: make sure ALIAS_LOCATION environment variable is set.
+	EOF
+	exit 1
+fi
+
+#
+# strip all comments and blank lines out of config file
+#
+sed -e '/^#/d' -e '/^[ 	]*$/d'  $configfile > $CONFIG
+
+#
+# if user specified nothing about devices, just give them default
+#
+if [ -z "$videodevice" -a -z "$recorddevice" -a -z "$hostmachine" -a \
+	 -z "$facility" ]
+then
+	#
+	# the null arg is there in case the sed command doesn't
+	# generate anything
+	#
+	set "" `sed -n 1p $CONFIG` ; shift 1
+	if [ $# -lt 3 ]
+	then
+		echo $PROGRAMNAME: No default video output system in \
+			\"$VIDEO_OUT_SYSTEMS\"!
+		exit 1
+	fi
+else
+	#
+	# search through config file for matches to what the user requested
+	#
+	selected=`egrep -i "$facility" $CONFIG | \
+	egrep -i '^[ 	]*'$videodevice'[ 	]*'$recorddevice'[ 	]*'$hostmachine | \
+	tee $TEMP | wc -l`
+	
+	if [ $selected -eq 0 ]
+	then
+		if [ "$interactive" ]
+		then
+			echo $PROGRAMNAME: There are no video output systems in \
+				\"$VIDEO_OUT_SYSTEMS\"!
+		else
+			cat <<- EOF
+$PROGRAMNAME: There are no video output systems that match your specifications.
+$PROGRAMNAME: Try the -i option to see the available video output systems.
+			EOF
+		fi
+		exit 1
+	fi
+
+	#
+	# if there was more than one match or if the user wants to interactively
+	# select the video system, ask the user which one they want
+	#
+	if [ $selected -gt 1 -o "$interactive" ]
+	then
+		#
+		# Ask user which video system they want to use
+		# - sorry about the " and ' contortions in the awk script, they are
+		#   needed to get the shell variables into the awk script
+		#
+		awk '
+BEGIN	{
+			n=1 
+			if ( length("'"$interactive"'") > 0 )
+				ps="available"
+			else
+				ps="matching your specification(s)"
+			s='"$selected"'
+			if ( s > 1 )
+				printf "There are %d video output systems %s:\n\n", s, ps
+			else
+				printf "There is %d video output system %s:\n\n", s, ps
+		}
+		{
+			printf "%d) ", n++
+			if ( NF > 3 ) {
+				for ( i = 4; i <= NF; i++ )
+					printf "%s ", $i
+				printf "\n"
+			} else {
+				printf "video device \"%s\" and record device \"%s\" ",$1,$2
+				printf "on host \"%s\"\n",$3
+			}
+		}
+END		{
+			printf "\n%s\n%s\n\n", \
+"To select a video output system, type the associated number and press return.", \
+"Pressing return without typing a number will cancel the record."
+		} ' $TEMP
+
+		echo "What video output system would you like to use? \c"
+		read selected
+	fi
+
+	#
+	# extract the selected system from the configuration file
+	#
+	if [ -n "$selected" ]
+	then
+		#
+		# did they enter a number?
+		#
+		if expr $selected : '[0-9][0-9]*' > /dev/null 2>&1
+		then
+			#
+			# the null arg is there in case the sed command doesn't
+			# generate anything
+			#
+			set "" `sed -n ${selected}p $TEMP` ; shift 1
+		else
+			echo $PROGRAMNAME: Numbers are the only valid response!
+			exit 1
+		fi
+	else
+		exit 0
+	fi
+fi
+
+#
+# if there is a valid system, set up variables.
+#
+if [ $# -ge 3 ]
+then
+	videodevice=$1
+	recorddevice=$2
+	hostmachine=$3
+	shift 3
+	description="$*"
+else
+	echo $PROGRAMNAME: An invalid video output system was specified.
+	exit 1
+fi
+
+if [ $verbose = "verbose" ]
+then
+	if [ -n "$description" ]
+	then
+		echo Using: $description
+	else
+		echo Using: video device \"$videodevice\" and record device \"$recorddevice\" on host \"$hostmachine\"
+	fi
+fi
+
+#
+# start creating the recon script that will do this
+#
+/bin/cat > $SCRIPT <<- EOF
+$verbose
+video_device $videodevice
+record_device $recorddevice
+host $hostmachine
+stripe [0 0 0] $stripe minutes 0
+$gamma
+record $leaderpix $leadertime seconds $begin
+EOF
+
+#
+# if there was an animation file do the animation
+#
+if [ -n "$animfile" ]
+then
+	#
+	# special handling if startimage is "first" or "last"
+	#
+	if [ "$startimage" = "first" -o "$startimage" = "last" ]
+	then
+		echo "record $startimage $animfile $holdstart seconds"
+	else
+		echo "record $animfile.$startimage $holdstart seconds"
+	fi
+
+	#
+	# record the actual animation and hold last frame
+	#
+	while [ $cycle -gt 0 ]; do
+		echo "record $animfile $startimage,$endimage,$skipimage $framesperimage"
+		cycle=`expr $cycle - 1`
+	done
+
+	echo "record current $holdend seconds" >> $SCRIPT
+fi >> $SCRIPT
+
+#
+# add command to record the trailer
+#
+echo "record $trailerpix $trailertime seconds" >> $SCRIPT
+
+#
+# now feed our script into the RECON program
+#
+if $RECON < $SCRIPT
+then
+	/bin/rm $SCRIPT
+	exit 0
+else
+	echo "$RECON failed. The generated script is in \"$SCRIPT\"."
+	exit 1
+fi

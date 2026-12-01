@@ -1,0 +1,603 @@
+#!/bin/sh
+##############################################################################
+#                                                                            #
+#            Copyright (C) 1985, 1986, 1987, 1990, Alias Research, Inc.      #
+#                                                                            #
+#    These coded instructions,  statements and  computer programs contain    #
+#    unpublished information proprietary to Alias Research, Inc.  and are    #
+#    protected by the Canadian and US Federal copyright law. They may not    #
+#    be disclosed to third parties  or copied  or duplicated, in whole or    #
+#    in part,  without the prior written consent of Alias Research,  Inc.    #
+#                                                                            #
+# Unpublished-rights reserved under the Copyright Laws of the United States. #
+#                                                                            #
+##############################################################################
+
+# 	$Source: /nfs/repo/v/alias_src3.1/Utility/plot/RCS/install_plotter.sh_sgi,v $ $Revision: 1.1 $
+# 	$Author: rsargent $ $Date: 91/05/06 16:50:56 $
+ 
+#
+#      filename: install_plotter.sh.sgi
+#      purpose : execute this script file as root to initially install
+#                the plotter spool device, using the software-handshaking
+#                generic HP-GL / IBM-GL plotter or PostScript printer drivers.
+#
+#      SUPER-IMPORTANT USAGE NOTE: when you are logged in as root,
+#                                  it is quite possible that your
+#                                  current directory is *NOT* in your
+#                                  search path.  Thus, to execute this
+#                                  program as root, type ./install_plotter
+#
+#      NOTE #1: we tell the spooler what device it will be using,
+#               via the -v value of the call to lpadmin.  Presently,
+#               we are using the device, /dev/plotter0. If /dev/plotter0
+#				does not exist the script will create it if desired.
+#
+#      NOTE #2: this script can also be used to remove or update the
+#				plotter spooler device.
+#
+#	   NOTE #3: this script has been completely rewritten to do everything
+#				that the old plotter installation scripts did, for most
+#				SGI installations this is the only script that is needed.
+#
+
+#
+# if there is a clash with the all too generic name of plotter, the plotname
+# variable can be changed to something more unique. This could happen if the
+# customer already has another printer named plotter or a device named
+# /dev/plotter0 which is used for something completely different (see the
+# usage, below).
+#
+
+
+usage()
+{
+	echo "usage: `basename $1` [queue_device_suffix] [queue_name]"
+	echo
+	echo
+	echo "queue_name is 'plotter' by default. Specify something else in case"
+	echo "    of conflict with another queue"
+	echo
+	echo "queue_device_suffix is '0' by default. It is appended to the queue"
+	echo "    name to form the queue device name. Specify something else in"
+	echo "    case of conflict (names must be unique) or if more than one queue"
+	echo "    is needed (e.g. plot0 and plot1 for queue plot)."
+	echo
+	echo "Note: queue and device names are truncated after 7 characters."
+	exit $2
+}
+
+
+#
+
+cleanup()
+{
+	#
+	# make sure scheduler is running again
+	#
+	/usr/lib/lpsched > /dev/null 2>&1
+}
+
+goodbye()
+{
+	cleanup
+	exit $1
+}
+
+remove()
+{
+	echo removing $1 ... \\c
+	if /usr/lib/lpadmin -x$1 ; then
+		echo done
+	else
+		echo Could not remove printer named $1
+		goodbye 1
+	fi
+}
+
+
+
+###############################################################################
+# Start here                                                                  #
+###############################################################################
+trap "cleanup; exit 1" 1 2 3 15 
+
+if [ "$1" = "-h" ] ; then
+	usage $0 1
+fi
+
+#
+# Ensure that ALIAS_LOCATION is set.
+#
+if [ "$ALIAS_LOCATION" = "" ] ; then
+	/bin/cat <<- EOF
+
+	The ALIAS_LOCATION environment variable must be specified for this installation
+	to succeed. The command is something like:
+
+		setenv ALIAS_LOCATION /usr/entry_1.1_run
+	
+	Then re-run this installation procedure. If you continue, the
+	default for ALIAS_LOCATION is /usr/entry_1.1_run.
+
+	EOF
+
+	echo Do you wish to continue with this program? [yes] \\c
+	read answer
+	if [ "$answer" -a "$answer" != "yes" ]; then
+		goodbye 0
+	fi
+	ALIAS_LOCATION=/usr/entry_1.1_run
+fi
+	
+whoami=`/usr/bin/whoami`
+whoami=`/bin/grep ":0:" /etc/group | /bin/grep $whoami`
+if [ "$whoami" = "" ]; then
+	echo You need to have root privileges in order to have this program work.
+	echo Do you have root privileges and wish to continue with this program? [yes] \\c
+	read answer
+	if [ "$answer" -a "$answer" != "yes" ]; then
+		exit 0
+	fi
+fi
+
+#
+# *sigh* It seems that "-w" doesn't really check NFS capabilities. e.g.
+# a root user which is not authorized on the machine holding the current
+# directory. And IBM claims that AIX fixes hundreds of shortcomings of
+# Unix :-(  Rather than have a different condition for SGI, just use
+# the same test, since it works.
+#
+#if [ ! -w . ] ; then
+/bin/touch this_is_trash >/dev/null 2>&1
+if [ $? -eq 0 ] ; then
+	/bin/rm this_is_trash
+else
+	echo It appears that you do not have root privileges on this directory.
+	echo This can happen when the directory is on another host and your
+	echo machine has no root access permissions. If you continue, this
+	echo installation procedure will probably fail.
+	echo ""
+	echo Do you wish to continue anyway? [no] \\c
+	read answer
+	if [ "$answer" != "yes" ] ; then
+		exit 0
+	fi
+fi
+
+/bin/cat <<- EOF
+
+Whenever you are asked questions in this program, the default action is
+contained in square brackets. The default action is carried out if you
+just hit the return key in response to the question.
+
+NOTE: This program is only used to install the HP-GL / IBM-GL plotter 
+	  and PostScript printer drivers.
+
+In the event of conflict between the requested queue and device names and
+existing ones, this program will only allow replacement of an exact pair
+matching the queue and device name. For conflicts with other devices and
+or queues, specify the appropriate command line arguments or remove the
+conflicting item prior to running this program.
+
+
+EOF
+
+msg1="Hewlett Packard HP7595A Draftmaster plotter"
+msg2="Hewlett Packard HP7475A plotter"
+msg3="IBM 6182 plotter"
+msg4="IBM 6184 plotter"
+msg5="IBM 6186 plotter"
+msg6="IBM 4019 printer/plotter"
+msg7="PostScript-compatible printer"
+
+/bin/cat <<- EOF
+
+What type of plotter/printer are you installing:
+
+1) ${msg1}
+2) ${msg2}
+3) ${msg3}
+4) ${msg4}
+5) ${msg5}
+6) ${msg6}
+7) ${msg7}
+EOF
+
+plottertype=
+echo \\nEnter number corresponding to your choice: [exit] \\c
+read number
+
+if [ "$number" ]; then
+	case $number in
+	1)  plottertype="HP-7595A"; inst_msg="${msg1}"
+   		def_queue=plotter; interface=hp-glface;
+		pfile=/dev/null; DEF_POPTIONS=""; DEF_OPTIONS="" ;;
+	2)  plottertype="HP-7475A"; inst_msg="${msg2}"
+   		def_queue=plotter; interface=hp-glface;
+		pfile=/dev/null; DEF_POPTIONS=""; DEF_OPTIONS="" ;;
+	3)	plottertype="IBM-6182"; inst_msg="${msg3}"
+   		def_queue=plotter; interface=hp-glface;
+		pfile=/dev/null; DEF_POPTIONS=""; DEF_OPTIONS="" ;;
+	4)	plottertype="IBM-6184"; inst_msg="${msg4}"
+   		def_queue=plotter; interface=hp-glface;
+		pfile=/dev/null; DEF_POPTIONS=""; DEF_OPTIONS="" ;;
+	5)	plottertype="IBM-6186"; inst_msg="${msg5}"
+   		def_queue=plotter; interface=hp-glface;
+		pfile=/dev/null; DEF_POPTIONS=""; DEF_OPTIONS="" ;;
+	6)	plottertype="IBM-4019"; inst_msg="${msg6}"
+   		def_queue=plotter; interface=hp-glface;
+		pfile=/dev/null; DEF_POPTIONS=""; DEF_OPTIONS="-s" ;;
+	7)	plottertype="postscript"; inst_msg="${msg7}"
+ 		def_queue=pscript; interface="psinterface";        
+		pfile=/dev/null; DEF_POPTIONS="-o-h"; DEF_OPTIONS="" ;;
+	*)	echo Invalid entry
+		goodbye 1 ;;
+	esac
+else
+	goodbye 0
+fi
+
+# get the queue name
+if [ "$2" = "" ]; then
+	queue=$def_queue;
+else
+	queue=$2;
+fi
+
+# get the queue device suffix, and append it to queue name
+if [ "$1" = "" ]; then
+	suffix=0;
+else
+	suffix=$1;
+fi
+qdevice=$queue$suffix
+
+plotdevice=/dev/$queue$suffix
+apd_spec=$queue
+plotname=$qdevice
+
+/bin/cat <<- EOF
+
+Installing ${inst_msg}
+        on queue name: $qdevice 
+  using pseudo-device: $plotdevice
+
+EOF
+
+
+
+echo Do you wish to continue with this program? [yes] \\c
+read answer
+if [ "$answer" -a "$answer" != "yes" ]; then
+	exit 0
+fi
+
+#
+# make sure there is a plotter device file and if not ask if we should create
+# one
+#
+if [ ! -c $plotdevice ]; then
+	#
+	# ask what kind of port to hook the plotter to
+	#
+	/bin/cat <<- EOF
+
+	There is no $plotdevice device file. If you wish to create one, you
+	need to know port the plotter will be connected to on the workstation.
+	You need to specify both the port type (e.g. ttyd or cent etc.) and the 
+	port number for that type (e.g. 1 or 2 etc.).
+
+	Note: serial ports are typically /dev/ttyd1 and /dev/ttyd2, etc.
+	Additionally, parallel ports are /dev/cent and /dev/plp.
+
+	EOF
+
+#	type=ttyd
+	echo Enter the port type which will be used by the plotter? [exit] \\c
+	read type
+	if [ "$type" ] ; then
+		LS=`/bin/ls /dev/${type}* 2>&1 | /bin/grep "No such file"`
+		if [ "$LS" ] ; then
+			echo No such device port type.
+			goodbye 1
+		fi
+	else
+		goodbye 1
+	fi
+
+	#
+	# ask which port they want to hook the plotter to
+	# - this stuff assumes that direct ports are numbered from 1
+	#   (ie. port number 1 uses device file /dev/ttyd1)
+	#
+	echo Enter the port number which will be used by the plotter? [none] \\c
+	read port
+	/bin/expr $port : '[0-9][0-9]*' > /dev/null 2>&1
+	valid=$?
+	if [ "$port" = "" -o $valid -eq 0 ] ; then
+		if [ -c /dev/$type$port ]; then
+			echo creating $plotdevice ... \\c
+			if /bin/ln /dev/$type$port $plotdevice; then
+				/bin/chown lp  $plotdevice
+				/bin/chmod 600 $plotdevice
+			else
+				echo could not create $plotdevice device file \
+					 - are you logged in as root?
+				goodbye 1
+			fi
+			echo done.
+		else
+			echo There is no port called /dev/$type$port
+			goodbye 1
+		fi
+	else
+		echo "Numbers (or nothing at all) are the only valid response"
+		goodbye 1
+	fi
+fi
+
+#
+# start and stop lp scheduler
+#
+echo Trying to stop the line printer scheduler ...
+/usr/lib/lpsched	# this doesn't hurt if it already running
+sleep 2				# wait for scheduler to get started
+/usr/lib/lpshut 
+if [ $? -ne 0 ]; then
+	echo "couldn't stop the line printer scheduler - are you logged in as root?"
+	goodbye 1
+fi
+
+#
+# check if lp already thinks there is a plotter device here
+# - since the bourne shell executes loops in subshells any exit within the
+#   while loop will only exit out of the loop :-( therefore I check the
+#   status at the end of the loop and exit if non-zero
+#
+/usr/bin/lpstat -v | sed -ne "/${plotname}/p" | while read line; do
+	#
+	# check if $plotdevice is already here
+	#
+	name=`/bin/expr "$line" : "device for \(.*\): $plotdevice"`
+	if [ "$name" ]; then
+		if [ "$name" = $plotname ]; then
+			/bin/cat <<- EOF
+
+			The Alias plotter spooler already appears to be installed.
+			If you are updating the plotter spooler you should remove it.
+
+			EOF
+
+			echo "Do you want to remove it? [no] \c"
+			read answer < /dev/tty
+			if [ "$answer" = "yes" ]; then
+				remove $name
+				continue
+			else
+				goodbye 1	# will be turned back to zero
+			fi
+		else
+			/bin/cat <<- EOF
+
+			Another printer named "$name" is already using ${plotdevice}.
+			Removing this printer may cause something else to break.
+			If you are in doubt please answer no and ask your system
+			administrator about this or call Alias Assist.
+
+			EOF
+
+			echo "Do you want to remove it? [no] \c"
+			read answer < /dev/tty
+			if [ "$answer" = "yes" ]; then
+				remove $name
+				continue
+			else
+				goodbye 1
+			fi
+		fi
+	fi
+
+	#
+	# check if lp device named $plotname is already there
+	#
+	dev=`/bin/expr "$line" : "device for ${plotname}: \(.*\)"`
+	if [ "$dev" ]; then
+		/bin/cat <<- EOF
+
+		There is already a printer named "$plotname" that uses ${dev}.
+		Removing this printer may cause something else to break.
+		If you are in doubt please answer no and ask the system
+		administrator about this or call Alias Assist.
+
+		EOF
+
+		echo "Do you want to remove it? [no] \c"
+		read answer < /dev/tty
+		if [ "$answer" = "yes" ]; then
+			remove $plotname
+			continue
+		else
+			goodbye 1
+		fi
+	fi
+done
+if [ $? -ne 0 ]; then
+	exit 1
+fi
+
+
+#
+# we have to alter the interface script to do the following:
+# - setup proper path to actual plotter driver program
+# - setup ALIAS_LOCATION so that security works
+#
+if [ "$plottertype" = "postscript" ] ; then
+	if [ -f $interface ]; then
+		#
+		# make copy of interface script and use editor to change it
+		#
+		if /bin/cp $interface $interface$suffix; then
+			/bin/ed $interface$suffix <<- EOF >/dev/null
+			g;^DEV=.*;s;;DEV=$plotdevice;
+			g;^PRINTLIB=.*;s;;PRINTLIB=/bin/;
+			g;^FILTER=.*;s;;FILTER=cat;
+			g;^ALIAS_LOCATION=.*;s;;ALIAS_LOCATION=$ALIAS_LOCATION;
+			w
+			q
+			EOF
+			if [ $? -ne 0 ]; then
+				/bin/cat <<- EOF
+
+				Something went wrong when editing copy of $interface
+				It is very important that $interface is not changed
+				from the version installed with the original operating
+				system.
+
+				EOF
+				goodbye 1
+			else
+				/bin/chmod +x $interface$suffix
+			fi
+		else
+			/bin/cat <<- EOF
+
+			Couldn't copy the "$interface" interface script
+			Are you in the directory which contains this installation script?
+
+			EOF
+			goodbye 1
+		fi
+	else
+		/bin/cat <<- EOF
+
+		Couldn't find the /usr/spool/lp/model/psinterface driver program.
+		Check with your system administrator or contact Alias Assist.
+
+		EOF
+		goodbye 1
+	fi
+	plotdevice=/dev/null
+else
+	driver=hp-gl
+	backend="$ALIAS_LOCATION/etc/$interface$suffix"
+	if [ "$ALIAS_LOCATION" ]; then
+		if [ -x "${ALIAS_LOCATION}/etc/$driver" ]; then
+			#
+			# make copy of interface script and use editor to change it
+			#
+			if /bin/cp $interface $interface$suffix; then
+				/bin/ed $interface$suffix <<- EOF >/dev/null
+				g;^DEV=.*;s;;DEV=$plotdevice;
+				g;^PRINTLIB=.*;s;;PRINTLIB=${ALIAS_LOCATION}/etc/;
+				g;^FILTER=.*;s;;FILTER=$driver;
+				g;^ALIAS_LOCATION=.*;s;;ALIAS_LOCATION=$ALIAS_LOCATION;
+				w
+				q
+				EOF
+				if [ $? -ne 0 ]; then
+					/bin/cat <<- EOF
+	
+					Something went wrong when editing copy of $interface
+					It is very important that $interface is not changed
+					from the version installed by loadtape.
+	
+					EOF
+					goodbye 1
+				else
+					/bin/chmod +x $interface$suffix
+				fi
+			else
+				/bin/cat <<- EOF
+	
+				Couldn't copy the "$interface" interface script
+				Are you in the directory which contains this installation script?
+	
+				EOF
+				goodbye 1
+			fi
+		else
+			/bin/cat <<- EOF
+	
+			Couldn't find the "$driver" driver program
+			Are you in the directory which contains this installation script?
+	
+			EOF
+			goodbye 1
+		fi
+	else
+		echo The ALIAS_LOCATION environment variable has to be set
+		goodbye 1
+	fi
+	plotdevice=/dev/null
+fi
+file=$plotdevice
+
+
+#
+# now we have made sure there is nothing in our way. PostScript
+# printers are already connected to a standard print queue. The
+# HP-GL plotters need a queue setup.
+#
+if [ "$interface" ]; then
+	echo Installing spooled plotter ...
+	if /usr/lib/lpadmin -p$plotname -v$plotdevice -i$interface$suffix; then
+		/usr/bin/enable $plotname
+		/usr/lib/accept $plotname
+		echo done
+	else
+		echo "Error occured when installing plotter driver"
+		goodbye 1
+	fi
+fi
+
+
+#
+# Auto-customize the 'plotit' script for the appropriate device.
+#
+host=`hostname`
+/bin/ed plotit <<- EOF >/dev/null
+g;^DEF_OPTIONS=".*";s;;DEF_OPTIONS="$DEF_OPTIONS";
+g;^DEF_POPTIONS=".*";s;;DEF_POPTIONS="$DEF_POPTIONS";
+g;^DEF_PLOTTERTYPE=".*";s;;DEF_PLOTTERTYPE="$plottertype";
+g;^DEF_PLOTTERHOST=".*";s;;DEF_PLOTTERHOST="$host";
+g;^DEF_PLOTTERDEVICE=".*";s;;DEF_PLOTTERDEVICE="$plotname";
+w
+q
+EOF
+if [ $? -ne 0 ]; then
+	/bin/cat <<- EOF
+
+	Something went wrong when editing copy of the plotit script.
+	It is very important that the plotit script is not changed
+	from the version installed by loadtape.
+
+	EOF
+	goodbye 1
+else
+	/bin/chmod +x plotit
+fi
+
+/bin/cat <<- EOF
+
+To use plotter make sure to set the following Alias Variables to:
+	ALIAS_PLOT_TYPE = $plottertype
+	ALIAS_PLOT_HOST = `hostname`
+	ALIAS_PLOT_DEVICE = $plotname
+
+You may also wish to specify various plot options. Two common
+options are -o-p<paper> and -o-s, which allow you to select a paper
+size different from the default and enable automatic page advance,
+respectively. See the plotter installation documentation for details
+on options for the plotters.
+
+To specify these options, you may either edit your local copy of
+.AliasVariables, or edit the system one, or edit the file 'plotit' 
+in this directory. When specifying the options via .AliasVariables,
+set the appropriate value for ALIAS_PLOT_OPTIONS. When specifying
+the options in 'plotit', modify the definition of the variable 
+DEF_OPTIONS appropriately.
+EOF
+
+goodbye 0
+

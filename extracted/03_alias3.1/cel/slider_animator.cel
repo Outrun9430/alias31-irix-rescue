@@ -1,0 +1,152 @@
+Startcellfile
+
+window {
+	name = "slider_animator";
+	loc = 550, 486;
+	size = 169, 100;
+	displaymode = RGBSINGLE;
+	functionset = "cell_eventhandler",
+			CELLREDRAW;
+	functionset = "cell_draw_border",
+			CELLREDRAW;
+	functionset = "invoker_subwindow_close",
+			CELLCLOSE;
+
+	cell {
+		name = "right";
+		loc	= 163, 6;
+		size	= 6, 73;
+		functionset	= "window_frame_redraw", 
+			CELLREDRAW;
+		functionset	= "window_move", CELLMOUSEDN, CELLMOUSEUP, CELLMOUSEMV;
+	}
+
+	cell {
+		name = "top";
+		loc	= 0, 79;
+		size	= 169, 21;
+		functionset	= "window_frame_redraw", 
+			CELLREDRAW;
+		functionset	= "window_move", CELLMOUSEDN, CELLMOUSEUP, CELLMOUSEMV;
+
+		cell {
+			name = "(null)";
+			loc	= 5, 2;
+			size	= 17, 17;
+			functionset	= "close_box","M:closed", 
+				CELLMESSAGE, CELLREDRAW, CELLENTER, CELLEXIT, 
+				CELLMOUSEUP, CELLCLOSE, CELLFREE;
+		}
+
+		cell {
+			name = "(null)";
+			loc	= 32, 1;
+			size	= 131, 18;
+			label	= 2, 4, "Auto Increment";
+			functionset	= "cell_TITLEredraw", 
+				CELLREDRAW;
+			functionset	= "window_move", CELLMOUSEDN, CELLMOUSEUP, CELLMOUSEMV;
+		}
+	}
+
+	cell {
+		name = "bottom";
+		loc	= 0, 0;
+		size	= 169, 6;
+		functionset	= "window_frame_redraw", 
+			CELLREDRAW;
+		functionset	= "window_move", CELLMOUSEDN, CELLMOUSEUP, CELLMOUSEMV;
+	}
+
+	cell {
+		name = "left";
+		loc	= 0, 6;
+		size	= 6, 73;
+		functionset	= "window_frame_redraw", 
+			CELLREDRAW;
+		functionset	= "window_move", CELLMOUSEDN, CELLMOUSEUP, CELLMOUSEMV;
+	}
+
+	cell {
+		name = "(null)";
+		loc	= 11, 11;
+		size	= 147, 63;
+		label	= 14, 49, "Step";
+		functionset	= "cell_TITLEredraw", 
+			CELLREDRAW;
+
+		cell {
+			name = "inc";
+			loc	= 0, 24;
+			size	= 146, 20;
+			functionset	= "cell_eventhandler", 
+				CELLREDRAW;
+			functionset	= "cellslider_eh","%f > 0.01 < 0.25","M:changevalue", CELLMESSAGE, CELLOPEN, CELLCREATE, 
+				CELLFREE;
+
+			cell {
+				name = "total";
+				loc	= 0, 0;
+				size	= 61, 20;
+				label	= 18, 5, "0.0";
+				functionset	= "input_eventhandler","%f p  3 ","M:changevalue", 
+					CELLMESSAGE, CELLREDRAW, CELLKEYBD, CELLMOUSEDN, 
+					CELLMOUSEUP, CELLMOUSEMV, CELLOPEN, CELLCREATE, CELLFOCUSON, 
+					CELLFOCUSOFF;
+			}
+
+			cell {
+				name = "bar";
+				state = PICKED;
+				loc	= 60, 0;
+				size	= 86, 20;
+				functionset	= "cellsliderbar", 
+					CELLREDRAW, CELLENTER, CELLEXIT, CELLMOUSEDN, 
+					CELLMOUSEUP, CELLMOUSEMV;
+
+				cell {
+					name = "marker";
+					loc	= 42, 0;
+					size	= 11, 20;
+					functionset	= "cellsliderbar", 
+						CELLENTER, CELLEXIT, CELLMOUSEDN, CELLMOUSEUP, 
+						CELLMOUSEMV;
+					functionset	= "cell_redraw", CELLREDRAW;
+				}
+			}
+		}
+
+		cell {
+			name = "anim_radio";
+			type = ED_RADIO;
+			loc	= 0, 0;
+			size	= 146, 21;
+
+			cell {
+				name = "gocell";
+				type = ED_RADIOBUTTON;
+				loc	= 75, 0;
+				size	= 71, 21;
+				label	= 27, 5, "GO";
+				functionset	= "cell_radio_button", 
+					CELLREDRAW, CELLENTER, CELLEXIT, CELLMOUSEUP;
+				functionset	= "slider_animator_eh","M:recurse", 
+					CELLMESSAGE, CELLMOUSEUP;
+			}
+
+			cell {
+				name = "gocell";
+				type = ED_RADIOBUTTON;
+				state = PICKED;
+				loc	= 0, 0;
+				size	= 76, 21;
+				label	= 20, 5, "STOP";
+				functionset	= "cell_radio_button", 
+					CELLREDRAW, CELLENTER, CELLEXIT, CELLMOUSEUP;
+			}
+		}
+	}
+}
+
+
+Endcellfile
