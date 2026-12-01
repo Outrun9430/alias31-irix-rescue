@@ -90,6 +90,16 @@ QuickPaint and Full Color Publisher run. `alias3` and the other main programs st
 at the per-machine license check. `emulator/` holds the tape images, the IRIX 3.3 tape
 builder, and the steps.
 
+## Quick start on a Mac (or Linux)
+```bash
+git clone https://github.com/Outrun9430/alias31-irix-rescue.git
+cd alias31-irix-rescue
+./setup_mac.sh            # builds GXemul and sets everything up in ~/IRIX
+~/IRIX/run_vnc.sh         # then open vnc://localhost:5901 (or ./run.sh with SDL2)
+```
+You need the Xcode command line tools (`xcode-select --install`). With `brew install sdl2`,
+`~/IRIX/run.sh` opens a normal emulator window instead of VNC.
+
 ## Downloads (`downloads/` folder)
 | File | What it is |
 |---|---|
