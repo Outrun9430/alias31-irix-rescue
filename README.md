@@ -90,18 +90,15 @@ QuickPaint and Full Color Publisher run. `alias3` and the other main programs st
 at the per-machine license check. `emulator/` holds the tape images, the IRIX 3.3 tape
 builder, and the steps.
 
-## Downloads (release assets)
-The large files are attached to the **v1.0** release of this repository, not committed:
-
-| Asset | What it is |
+## Downloads (`downloads/` folder)
+| File | What it is |
 |---|---|
 | `irix331_ip6_alias31_disk.img.gz` | The GXemul disk (1000 MB once unpacked): IRIX 3.3 + 3.3.1 with Alias 3.1, QuickModel, QuickPaint and FCP installed by loadtape. Boots to the 4Sight login (root and a3demo have no password). |
 | `irix_vm_config.tar.gz` | `machine.json`, the 4D/20 PROM image (`ip6prom.bin`), NVRAM with the Ethernet address set, and the control-socket helper scripts used for testing |
-| `eoe1.tap` … `vtools.tap` | IRIX 3.3 tapes in SIMH format, fixed (descriptor headers stripped, images in descriptor order) |
-| `alias31_software.tap`, `alias31_sdl_tutorials.tap` | The Alias tapes in SIMH format, for loading in the emulator |
-| `alias31_restored.zip` | Everything in this repository as one zip |
-| `SHA256SUMS` | Checksums of the assets |
+| `irix33_tapes/*.tap` | IRIX 3.3 tapes in SIMH format, fixed (descriptor headers stripped, images in descriptor order): eoe1, eoe2, nfs, dev, ftn, maint1 (3.3.1), vtools |
+| `alias_tapes/*.tap` | The Alias tapes in SIMH format, for loading in the emulator |
+| `SHA256SUMS` | Checksums of the files above |
 
 To boot the installed system: unpack the disk image and the VM config into one folder,
-rename the disk to `irix.img`, and run `gxemul machine.json`. The tape drive (SCSI ID 7)
-can be pointed at any `.tap` file.
+rename the disk to `irix.img`, and run `gxemul machine.json` (https://github.com/rpajarola/gxemul).
+The tape drive (SCSI ID 7) can be pointed at any `.tap` file.
