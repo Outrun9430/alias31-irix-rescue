@@ -51,6 +51,13 @@ regular files on the three image tapes. The 2 symlinks were also created.
 | `getid`, `get_alias_variable`, `renderit`, `fpaste`, `acquire`, `record`, `psplotf`, `qm_to_wire`, `v242_to_v3sdl` | Run and print usage, output, or an error about missing input or devices. |
 | `fqp` | Segmentation fault, even with `-u` (usage). Its checksum matches the tape, so this is not transfer damage. The likely cause is that it was built for IRIX 3.3.2, but this is unconfirmed. |
 
+## 5. SDL tutorial tape (added 2026-12-02)
+Installed as `a3demo` into `/usr/a3demo/user_data/Tutorials` with
+`mt rew; tar xvof /dev/tape`. All **22 of 22 files** match the archive by IRIX `sum`.
+The `o` flag is needed: without it, IRIX 3.3's tar gives the new `Tutorials` folder the
+tape's original owner (uid 78), and a3demo then can't create the subfolders.
+The SDL scripts themselves need the licensed Alias renderer, so they were not run.
+
 ## Limits
 * The full Alias 3.1 modeler, renderer and paint programs can't be tested without the
   per-machine license string (`sys/install/en`) that Alias Assist issued.

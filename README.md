@@ -100,10 +100,26 @@ cd alias31-irix-rescue
 You need the Xcode command line tools (`xcode-select --install`). With `brew install sdl2`,
 `~/IRIX/run.sh` opens a normal emulator window instead of VNC.
 
+## Quick start on Windows 10/11
+Install Git once, from PowerShell (Git's credential manager signs you in to GitHub in
+the browser, which this private repository needs):
+```powershell
+winget install --id Git.Git -e
+```
+Then, in a new PowerShell window:
+```powershell
+git clone https://github.com/Outrun9430/alias31-irix-rescue.git
+cd alias31-irix-rescue
+powershell -ExecutionPolicy Bypass -File .\setup_windows.ps1
+```
+The script downloads the official Windows build of the emulator (no compiling), sets
+everything up in `%USERPROFILE%\IRIX`, and adds an "IRIX 3.3.1 - Alias 3.1" desktop
+shortcut. Change tapes with `load-tape.cmd eoe1` (etc.) or the emulator window's Media menu.
+
 ## Downloads (`downloads/` folder)
 | File | What it is |
 |---|---|
-| `irix331_ip6_alias31_disk.img.gz` | The GXemul disk (1000 MB once unpacked): IRIX 3.3 + 3.3.1 with Alias 3.1, QuickModel, QuickPaint and FCP installed by loadtape. Boots to the 4Sight login (root and a3demo have no password). |
+| `irix331_ip6_alias31_disk.img.gz` | The GXemul disk (1000 MB once unpacked): IRIX 3.3 + 3.3.1 with Alias 3.1, QuickModel, QuickPaint and FCP installed by loadtape, plus the SDL tutorials in `~a3demo/user_data/Tutorials`. Boots to the 4Sight login (root and a3demo have no password). |
 | `irix_vm_config.tar.gz` | `machine.json`, the 4D/20 PROM image (`ip6prom.bin`), NVRAM with the Ethernet address set, and the control-socket helper scripts used for testing |
 | `irix33_tapes/*.tap` | IRIX 3.3 tapes in SIMH format, fixed (descriptor headers stripped, images in descriptor order): eoe1, eoe2, nfs, dev, ftn, maint1 (3.3.1), vtools |
 | `alias_tapes/*.tap` | The Alias tapes in SIMH format, for loading in the emulator |
