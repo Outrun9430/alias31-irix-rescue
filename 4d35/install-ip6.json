@@ -1,0 +1,12 @@
+{
+  "gxemul": 1,
+  "name": "4D/35 installer (IP6 host) - IRIX 3.3.2 + Alias 3.1",
+  "machine": { "type": "sgi", "model": "ip6", "memory_mb": 16 },
+  "boot": { "prom_emulation": false, "rom": "ip6prom.bin", "nvram": "nvram-ip6.bin" },
+  "drives": [
+    { "file": "irix35.img", "kind": "disk", "id": 1 },
+    { "file": "tapes/eoe1.tap", "kind": "tape", "id": 7 }
+  ],
+  "display": { "enabled": false },
+  "network": { "mac": "08:00:69:86:72:d2", "nat": { "enabled": true, "net": "10.0.0.0/8", "gateway": "10.0.0.254" } }
+}

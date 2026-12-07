@@ -90,6 +90,13 @@ QuickPaint and Full Color Publisher run. `alias3` and the other main programs st
 at the per-machine license check. `emulator/` holds the tape images, the IRIX 3.3 tape
 builder, and the steps.
 
+## Personal IRIS 4D/35 (IP12) build
+`4d35/` has a second install, for a 4D/35, made on the emulated 4D/20: its PROM and
+miniroot boot, and inst is told the target machine with
+`inst -m CPUBOARD=IP12 -m GFXBOARD=ECLIPSE -m IP12`. The disk has an IP12 kernel, so it does
+not boot on the 4D/20; it needs a real 4D/30/35 or an emulator with IP12 support (GXemul's
+`ip12` model is only a stub so far). `4d35/README.md` has the full procedure.
+
 ## Quick start on a Mac (or Linux)
 ```bash
 git clone https://github.com/Outrun9430/alias31-irix-rescue.git
@@ -123,6 +130,9 @@ shortcut. Change tapes with `load-tape.cmd eoe1` (etc.) or the emulator window's
 | `irix_vm_config.tar.gz` | `machine.json`, the 4D/20 PROM image (`ip6prom.bin`), NVRAM with the Ethernet address set, and the control-socket helper scripts used for testing |
 | `irix33_tapes/*.tap` | IRIX 3.3 tapes in SIMH format, fixed (descriptor headers stripped, images in descriptor order): eoe1, eoe2, nfs, dev, ftn, maint1 (3.3.1), vtools |
 | `alias_tapes/*.tap` | The Alias tapes in SIMH format, for loading in the emulator |
+| `irix332_ip12_4d35_alias31_disk.img.gz` | A 1000 MB disk for a **Personal IRIS 4D/35 (IP12)**: IRIX 3.3.2 + 4D/30-Series Support 1.1, Alias 3.1 with the host ID neutral overlay, FCP, samples and SDL tutorials. Needs the IP12 PROM; see `4d35/README.md`. |
+| `irix332_tapes/*.tap` | IRIX 3.3.2 tapes in SIMH format: eoe1, eoe2, nfs, dev, ftn, showcase, and the 4D/35 support tape (`4d35.tap`) |
+| `alias_tapes/alias31_hostid_overlay.tap` | The host ID neutral overlay (`4d35/alias31_hostid_overlay/`) as a tar on a tape |
 | `SHA256SUMS` | Checksums of the files above |
 
 To boot the installed system: unpack the disk image and the VM config into one folder,

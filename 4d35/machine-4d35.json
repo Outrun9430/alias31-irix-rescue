@@ -1,0 +1,9 @@
+{
+  "gxemul": 1,
+  "name": "Personal IRIS 4D/35 - IRIX 3.3.2 + Alias 3.1",
+  "machine": { "type": "sgi", "model": "ip12", "memory_mb": 16 },
+  "boot": { "prom_emulation": false, "rom": "ip12prom.bin", "nvram": "nvram-ip12.bin" },
+  "drives": [ { "file": "irix35.img", "kind": "disk", "id": 1 } ],
+  "display": { "enabled": true },
+  "network": { "mac": "08:00:69:86:72:d2", "nat": { "enabled": true, "net": "10.0.0.0/8", "gateway": "10.0.0.254" } }
+}
