@@ -87,7 +87,7 @@ the raw dump, filler included.
 image by its own `loadtape` on IRIX 3.3.1 in GXemul (Personal IRIS 4D/20). All 663
 installed files match the archive byte-for-byte when checked inside IRIX. QuickModel,
 QuickPaint and Full Color Publisher run. `alias3` and the other main programs start and stop
-at the per-machine license check. `emulator/` holds the tape images, the IRIX 3.3 tape
+at the per-machine license check. With the host ID neutral overlay (`4d35/alias31_hostid_overlay/`, now installed on the 4D/20 disk image too), Alias opens its Model views, draws primitives and restores its pop-up menus. `emulator/` holds the tape images, the IRIX 3.3 tape
 builder, and the steps.
 
 ## Personal IRIS 4D/35 (IP12) build
@@ -126,7 +126,7 @@ shortcut. Change tapes with `load-tape.cmd eoe1` (etc.) or the emulator window's
 ## Downloads (`downloads/` folder)
 | File | What it is |
 |---|---|
-| `irix331_ip6_alias31_disk.img.gz` | The GXemul disk (1000 MB once unpacked): IRIX 3.3 + 3.3.1 with Alias 3.1, QuickModel, QuickPaint and FCP installed by loadtape, plus the SDL tutorials in `~a3demo/user_data/Tutorials`. Boots to the 4Sight login (root and a3demo have no password). |
+| `irix331_ip6_alias31_disk.img.gz` | The GXemul disk (1000 MB once unpacked): IRIX 3.3 + 3.3.1 with Alias 3.1, QuickModel, QuickPaint and FCP installed by loadtape, plus the SDL tutorials in `~a3demo/user_data/Tutorials` and the host ID neutral overlay, so `alias3` runs past the license check. The original 37 binaries are kept in `/usr/alias31-bin-before-patch.tar`. Boots to the 4Sight login (root and a3demo have no password). |
 | `irix_vm_config.tar.gz` | `machine.json`, the 4D/20 PROM image (`ip6prom.bin`), NVRAM with the Ethernet address set, and the control-socket helper scripts used for testing |
 | `irix33_tapes/*.tap` | IRIX 3.3 tapes in SIMH format, fixed (descriptor headers stripped, images in descriptor order): eoe1, eoe2, nfs, dev, ftn, maint1 (3.3.1), vtools |
 | `alias_tapes/*.tap` | The Alias tapes in SIMH format, for loading in the emulator |

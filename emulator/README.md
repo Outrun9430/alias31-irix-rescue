@@ -54,6 +54,8 @@ Install order: eoe1, eoe2, then optionally nfs, dev, ftn, vtools, then maint1 la
    * Log in as `a3demo`. Its .cshrc/.login set up the Alias environment.
    * `/usr/alias/bin/alias3`: expect it to stop at the license check (`sys/install/en`
      is empty on the tape, and Alias issued a license key per machine ID).
+     To get past it, install the host ID neutral overlay; see
+     `4d35/alias31_hostid_overlay/README.md`.
    * Tools to try without the GUI: `renderer`, `wireframer`, `fstats`, `pixdiff`,
      `convert`, `iges_info`.
    * `/usr/fcc/fcp/fcp` (FCP demo) and `quickmodel` / `quickpaint`.
