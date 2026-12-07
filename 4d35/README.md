@@ -46,3 +46,4 @@ It was installed on the emulated 4D/20 (IP6), but its kernel and boot programs a
 ## Known gaps (same as a real 4D/35 installed from these tapes)
 - dev has no IP12 `/usr/include/make/defs`; `prf.o` and `xylsio.o` have no IP12 versions.
 - The PROM's NVRAM on the 4D/35 needs its own Ethernet address (`eaddr`) on first boot.
+- `/etc/hosts` and `sendmail.cf` are set for GXemul's NAT network; see "Network settings" in the main README.

@@ -138,3 +138,18 @@ shortcut. Change tapes with `load-tape.cmd eoe1` (etc.) or the emulator window's
 To boot the installed system: unpack the disk image and the VM config into one folder,
 rename the disk to `irix.img`, and run `gxemul machine.json` (https://github.com/rpajarola/gxemul).
 The tape drive (SCSI ID 7) can be pointed at any `.tap` file.
+
+### Network settings on both disk images
+Both disks are set up for GXemul's NAT network (10.0.0.0/8, gateway 10.0.0.254):
+- `/etc/hosts`: `10.0.0.1 IRIS.localdomain IRIS` and `10.0.0.254 gateway.localdomain gateway`.
+  IRIX's default `192.0.2.1` puts the machine in standalone (loopback only) mode.
+- `/usr/lib/sendmail.cf`: SGI ships a template with the placeholders `FOO.COM` and
+  `BAR.FOO.COM`, which makes every address loop ("rewrite: expansion too long").
+  The domain is now `localdomain` and the forwarder `gateway`, so local mail and SMTP
+  from the host are delivered.
+- The originals are kept as `/etc/hosts.O` and `/usr/lib/sendmail.cf.O`.
+
+On a real network, put the machine's own address and name in `/etc/hosts` (full name first,
+as above) and set `DD`, `DF`, `CF` and `ON` in `sendmail.cf` to your domain and mail relay,
+then reboot. Change the address before booting: changing it with `ifconfig` on a running
+system leaves inetd's RPC services timing out.
