@@ -3,8 +3,11 @@
 `irix35.img` is a 1000 MB SCSI disk (ID 1) installed for a **4D/35 (IP12, GR1/ECLIPSE graphics)**.
 It was installed on the emulated 4D/20 (IP6), but its kernel and boot programs are IP12, so it
 **will not boot on the IP6 machine**. Boot it with the IP12 PROM (`ip12prom.bin`, 070-8086-002,
-4.0.1 Rev C) on a real 4D/30/35, or on an emulator once it emulates the IP12 board
-(`machine-4d35.json` is ready for that; GXemul 1.0.36's `ip12` model is only a stub today).
+4.0.1 Rev C) on a real 4D/30/35, or in the IP12 emulator [gxemul-IP12_4D35](https://github.com/Outrun9430/gxemul-IP12_4D35)
+(Windows build in `downloads/gxemul-rp-1.0.36-ip12-windows-x86_64.zip`) with `machine-4d35.json`:
+put `gxemul.exe`, `SDL2.dll`, `ip12prom.bin`, `machine-4d35.json` and `irix35.img` in one folder
+and run `gxemul machine-4d35.json`. It boots to the 4Sight login; the NVRAM file is created
+on first boot.
 
 ## What is on the disk
 - IRIX 3.3.2: eoe1, eoe2 (defaults), nfs, dev, ftn, IRIS Visual Tools, then
