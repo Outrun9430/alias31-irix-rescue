@@ -99,9 +99,9 @@ not boot on the 4D/20; it needs a real 4D/30/35 or the IP12 emulator below.
 
 ### Emulating the 4D/35
 [gxemul-IP12_4D35](https://github.com/Outrun9430/gxemul-IP12_4D35) is a GXemul fork that emulates the 4D/35 CPU board, GR1
-graphics, Ethernet and audio; it boots this disk to the 4Sight login and runs Alias 3.1
-(details in its `IP12.md`). Windows build: [release v1.0.36-ip12.1](https://github.com/Outrun9430/gxemul-IP12_4D35/releases/tag/v1.0.36-ip12.1), also in `downloads/gxemul-rp-1.0.36-ip12.1-windows-x86_64.zip`.
-On a Mac or Linux, build it from source (branch `master`, tag `v1.0.36-ip12.1`).
+graphics, Ethernet and audio (playback and recording); it boots this disk to the 4Sight login and runs Alias 3.1
+(details in its `IP12.md`). Windows build: [release v1.0.36-ip12.2](https://github.com/Outrun9430/gxemul-IP12_4D35/releases/tag/v1.0.36-ip12.2), also in `downloads/gxemul-rp-1.0.36-ip12.2-windows-x86_64.zip`.
+On a Mac or Linux, build it from source (branch `master`, tag `v1.0.36-ip12.2`).
 
 To run the 4D/35 disk: put `gxemul.exe` and `SDL2.dll` from the zip, `4d35/ip12prom.bin`,
 `4d35/machine-4d35.json` and the unpacked disk (renamed `irix35.img`) in one folder, then run
@@ -141,7 +141,7 @@ shortcut. Change tapes with `load-tape.cmd eoe1` (etc.) or the emulator window's
 | `irix33_tapes/*.tap` | IRIX 3.3 tapes in SIMH format, fixed (descriptor headers stripped, images in descriptor order): eoe1, eoe2, nfs, dev, ftn, maint1 (3.3.1), vtools |
 | `alias_tapes/*.tap` | The Alias tapes in SIMH format, for loading in the emulator |
 | `irix332_ip12_4d35_alias31_disk.img.gz` | A 1000 MB disk for a **Personal IRIS 4D/35 (IP12)**: IRIX 3.3.2 + 4D/30-Series Support 1.1, Alias 3.1 with the host ID neutral overlay, FCP, samples and SDL tutorials. Needs the IP12 PROM; see `4d35/README.md`. |
-| `gxemul-rp-1.0.36-ip12.1-windows-x86_64.zip` | GXemul with 4D/35 (IP12) support, including audio, for 64-bit Windows: `gxemul.exe`, `SDL2.dll`, licenses and docs. Source: https://github.com/Outrun9430/gxemul-IP12_4D35 |
+| `gxemul-rp-1.0.36-ip12.2-windows-x86_64.zip` | GXemul with 4D/35 (IP12) support, including audio output and input, for 64-bit Windows: `gxemul.exe`, `SDL2.dll`, licenses and docs. Source: https://github.com/Outrun9430/gxemul-IP12_4D35 |
 | `irix332_tapes/*.tap` | IRIX 3.3.2 tapes in SIMH format: eoe1, eoe2, nfs, dev, ftn, showcase, and the 4D/35 support tape (`4d35.tap`) |
 | `alias_tapes/alias31_hostid_overlay.tap` | The host ID neutral overlay (`4d35/alias31_hostid_overlay/`) as a tar on a tape |
 | `SHA256SUMS` | Checksums of the files above |
