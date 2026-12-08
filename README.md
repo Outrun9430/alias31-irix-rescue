@@ -100,7 +100,7 @@ not boot on the 4D/20; it needs a real 4D/30/35 or the IP12 emulator below.
 ### Emulating the 4D/35
 [gxemul-IP12_4D35](https://github.com/Outrun9430/gxemul-IP12_4D35) is a GXemul fork that emulates the 4D/35 CPU board, GR1
 graphics and Ethernet; it boots this disk to the 4Sight login and runs Alias 3.1
-(details in its `IP12.md`). Windows build: `downloads/gxemul-rp-1.0.36-ip12-windows-x86_64.zip`.
+(details in its `IP12.md`). Windows build: [release v1.0.36-ip12](https://github.com/Outrun9430/gxemul-IP12_4D35/releases/tag/v1.0.36-ip12), also in `downloads/gxemul-rp-1.0.36-ip12-windows-x86_64.zip`.
 On a Mac or Linux, build it from source (branch `master`, tag `v1.0.36-ip12`).
 
 To run the 4D/35 disk: put `gxemul.exe` and `SDL2.dll` from the zip, `4d35/ip12prom.bin`,
