@@ -1,0 +1,39 @@
+{
+  "gxemul": 1,
+  "name": "POWER Series 4D/420 - IRIX 3.3.2 (GT graphics)",
+  "machine": {
+    "type": "sgi",
+    "model": "ip15",
+    "cpus": 2,
+    "memory_mb": 32
+  },
+  "boot": {
+    "prom_emulation": false,
+    "rom": "ip15prom.bin",
+    "nvram": "nvram-ip15-gfx.bin"
+  },
+  "drives": [
+    {
+      "file": "irix-ip15.img",
+      "kind": "disk",
+      "id": 1
+    }
+  ],
+  "slots": {
+    "0": "ioprom-gfx.bin"
+  },
+  "display": {
+    "enabled": true
+  },
+  "network": {
+    "mac": "08:00:69:3d:a9:5b",
+    "nat": {
+      "enabled": true,
+      "net": "10.0.0.0/8",
+      "gateway": "10.0.0.254",
+      "forwards": [
+        "tcp:127.0.0.1:2421-10.0.0.1:23"
+      ]
+    }
+  }
+}
