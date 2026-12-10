@@ -3,8 +3,8 @@
 `irix-ip15.img` is a 1000 MB SCSI disk (ID 1) with IRIX 3.3.2 installed for an SGI
 **POWER Series 4D/4x0** (IP7 CPU boards, IO3 board, GT graphics). It boots in the
 [gxemul-IP12_IP15](https://github.com/Outrun9430/gxemul-IP12_IP15) emulator, machine
-`ip15`: Windows build in `downloads/gxemul-rp-1.0.36-sgi.8-windows-x86_64.zip`
-(release v1.0.36-sgi.8). Alias 3.1 is **not** on this disk; it is a plain IRIX system.
+`ip15`: Windows build in `downloads/gxemul-rp-1.0.36-sgi.9-windows-x86_64.zip`
+(release v1.0.36-sgi.9). Alias 3.1 is **not** on this disk; it is a plain IRIX system.
 
 ## What is emulated
 - 2 CPUs (4D/420) or 4 CPUs (4D/440), 40 MHz R3000 + R3010 FPU each, 32 MB of memory.
@@ -43,8 +43,8 @@ python sgi_ip15_mkioprom.py sash.IP7 ioprom-gfx.bin "dksc(0,1,0)unix" console=g 
 ```
 
 ## Running it on Windows
-1. Unzip `downloads/gxemul-rp-1.0.36-sgi.8-windows-x86_64.zip`. It makes a folder
-   `gxemul-rp-1.0.36-sgi.8-windows-x86_64` with `gxemul.exe` and `SDL2.dll`.
+1. Unzip `downloads/gxemul-rp-1.0.36-sgi.9-windows-x86_64.zip`. It makes a folder
+   `gxemul-rp-1.0.36-sgi.9-windows-x86_64` with `gxemul.exe` and `SDL2.dll`.
 2. Copy every file of this folder (`4d4x0/`) into that folder.
 3. Unpack `downloads/irix332_ip15_4d4x0_disk.img.gz` into the same folder (with 7-Zip, or
    `gunzip -k` in Git Bash) and rename it `irix-ip15.img` (1000 MB).
@@ -121,5 +121,3 @@ The serial port still has a login of its own, in the PowerShell window.
   "Loading Monitor ... Done!" (before "IRIX System V Release"). Closed while IRIX runs, the
   next boot checks and repairs the file systems (fsck), which usually works.
 - Only one emulator at a time should use the disk image.
-- After a reboot from IRIX, `hinv` can list one CPU as "33 MHZ IP7" (a timing artefact of
-  the emulation); a fresh start shows 40 MHz on all CPUs.
