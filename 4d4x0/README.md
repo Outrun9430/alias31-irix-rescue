@@ -3,14 +3,16 @@
 `irix-ip15.img` is a 1000 MB SCSI disk (ID 1) with IRIX 3.3.2 installed for an SGI
 **POWER Series 4D/4x0** (IP7 CPU boards, IO3 board, GT graphics). It boots in the
 [gxemul-IP12_IP15](https://github.com/Outrun9430/gxemul-IP12_IP15) emulator, machine
-`ip15`: Windows build in `downloads/gxemul-rp-1.0.36-sgi.9-windows-x86_64.zip`
-(release v1.0.36-sgi.9). Alias 3.1 is **not** on this disk; it is a plain IRIX system.
+`ip15`: Windows build in `downloads/gxemul-rp-1.0.36-sgi.10-windows-x86_64.zip`
+(release v1.0.36-sgi.10). Alias 3.1 is **not** on this disk; it is a plain IRIX system.
 
 ## What is emulated
 - 2 CPUs (4D/420) or 4 CPUs (4D/440), 40 MHz R3000 + R3010 FPU each, 32 MB of memory.
   IRIX schedules work on all of them (`hinv`, `mpadmin -s`, `runon`).
 - The real CPU board PROM (`ip15prom.bin`, "Version 4.0 IP7 OPT"), its power-on tests
-  and its MP debugger.
+  and its MP debugger. Since release v1.0.36-sgi.10 the emulated CPU board switches are 0
+  by default, so every power-on runs the PROM's full tests. Setting
+  `GXEMUL_IP15_SWITCHES=0x84` (NODIAG) gives the faster boot of earlier releases.
 - The IO3 board: two SCSI controllers, the serial ports (the console is serial port 1),
   NVRAM and clock, and the Ethernet (LANCE). GXemul's NAT network gives IRIX
   10.0.0.1 with the gateway 10.0.0.254; ping, telnet and ftp to the host work.
@@ -43,8 +45,8 @@ python sgi_ip15_mkioprom.py sash.IP7 ioprom-gfx.bin "dksc(0,1,0)unix" console=g 
 ```
 
 ## Running it on Windows
-1. Unzip `downloads/gxemul-rp-1.0.36-sgi.9-windows-x86_64.zip`. It makes a folder
-   `gxemul-rp-1.0.36-sgi.9-windows-x86_64` with `gxemul.exe` and `SDL2.dll`.
+1. Unzip `downloads/gxemul-rp-1.0.36-sgi.10-windows-x86_64.zip`. It makes a folder
+   `gxemul-rp-1.0.36-sgi.10-windows-x86_64` with `gxemul.exe` and `SDL2.dll`.
 2. Copy every file of this folder (`4d4x0/`) into that folder.
 3. Unpack `downloads/irix332_ip15_4d4x0_disk.img.gz` into the same folder (with 7-Zip, or
    `gunzip -k` in Git Bash) and rename it `irix-ip15.img` (1000 MB).
@@ -59,9 +61,21 @@ python sgi_ip15_mkioprom.py sash.IP7 ioprom-gfx.bin "dksc(0,1,0)unix" console=g 
 .\gxemul.exe machine-4d440.json
 ```
 
-The CPU PROM runs its tests, starts sash from the IO3 image, and sash boots IRIX at once.
-The login prompt comes after about 10 seconds with 2 CPUs and 15 with 4. The NVRAM files
-are written by the emulator; keep the two apart (the configs do).
+The CPU PROM runs its power-on tests ("Version 4.0 IP7 OPT ... SGI", "Total of 2 CPUs
+running!", then a list of tests that each end in `PASSED.` and a table of the CPUs with
+"Passed" in each column). Next come "Sizing and clearing 32 Mbytes of memory!" and
+"Loading Monitor ... Done!". It then starts sash from the IO3 image, and sash boots IRIX at
+once. The tests take 1 second with 2 CPUs and 2 with 4. The login prompt comes after about
+7 seconds with 2 CPUs and 14 with 4 (about 4 with a single CPU).
+
+To skip the tests, set the NODIAG switch before starting the emulator. The PROM then
+prints "NODIAG switch was set!" in place of the test list, and the login prompt comes
+about 1 to 2 seconds sooner:
+```powershell
+$env:GXEMUL_IP15_SWITCHES = "0x84"; .\gxemul.exe machine-4d420.json
+```
+(`Remove-Item Env:GXEMUL_IP15_SWITCHES` goes back to the default.) The NVRAM files are
+written by the emulator; keep the two apart (the configs do).
 
 ### Serial console (machine-4d420.json, machine-4d440.json)
 The console is the PowerShell window itself: the PROM's output, then IRIX's, ending at
@@ -76,7 +90,7 @@ reboot. A telnet login (below) is free of them.
 
 ### GT display (machine-4d420-gt.json)
 A window opens with the PROM's and then IRIX's textport (80x40 on a 1280x1024 screen);
-at `IRIS console login:` (after about 10 seconds):
+at `IRIS console login:` (after about 7 seconds):
 - `root` logs in and starts **4Sight**: the desktop with its toolchests and a console
   shell window. Type in a shell window with the mouse pointer over it. Tools > Shell opens
   more; Demos > GL Demos has the demos.
@@ -116,8 +130,11 @@ The serial port still has a login of its own, in the PowerShell window.
   a program with only a `BEGIN` action. Type ^D, or use `< /dev/null`, or `nawk`. With input
   (`echo 1 2 | awk '{print $1+$2}'`) it exits normally.
 - Shut down with `cd /; /etc/shutdown -y -g0 -i0` before closing the emulator, so the file
-  systems are clean at the next boot. The machine then restarts and the IO3 image boots
-  IRIX again: close the emulator while the PROM is running its tests or shows
-  "Loading Monitor ... Done!" (before "IRIX System V Release"). Closed while IRIX runs, the
-  next boot checks and repairs the file systems (fsck), which usually works.
+  systems are clean at the next boot. The machine then restarts at once, without the
+  power-on tests (they run only when the emulator starts): about 3 seconds after "The
+  system is coming down" the PROM shows "Sizing and clearing 32 Mbytes of memory!" and
+  "Loading Monitor ... Done!", and the IO3 image boots IRIX again. Close the emulator
+  (Ctrl-C, then `quit`) once "Loading Monitor" shows and before "IRIX System V Release".
+  Closed while IRIX runs, the next boot checks and repairs the file systems (fsck), which
+  usually works.
 - Only one emulator at a time should use the disk image.
