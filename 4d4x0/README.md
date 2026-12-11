@@ -97,7 +97,11 @@ at `IRIS console login:` (after about 7 seconds):
 - `root NOGRAPHICS=1` logs in on the textport itself, without 4Sight (handy for a quick
   shell, `hinv` and so on).
 
-The serial port still has a login of its own, in the PowerShell window.
+With the display on, the serial ports are not in the PowerShell window: GXemul puts
+them on local telnet ports and says so at start (`[ telnet localhost 4000: serial port 1 ]`,
+`[ telnet localhost 4001: serial port 2 ]`). Serial port 1 still has a login of its own
+(`IRIS login:`): `telnet localhost 4000`. The PROM's output appears there too. The
+PowerShell window shows only GXemul's own messages, such as the broadcast notes above.
 
 ## Logging in
 - `root` has **no password** (as shipped by SGI). Set one with `passwd` if the machine is
